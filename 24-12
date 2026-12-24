@@ -1,0 +1,777 @@
+# Buổi 4 — Tìm kiếm nhị phân (Binary Search) & Tìm kiếm nhị phân trên kết quả
+
+> **Tháng 2 — Basic Technique**
+> Giảng viên: Đinh Nguyên Khôi
+> Buổi sửa bài duyệt bội + giới thiệu thuật toán tìm kiếm nhị phân — mở rộng sang tìm kiếm nhị phân trên kết quả (cả số nguyên lẫn số thực)
+
+---
+
+## Phần 1: Sửa bài về nhà (Buổi 3 — Duyệt bội)
+
+---
+
+### 1. Video Cards
+
+#### 1.1. Đề bài
+
+Cho một dãy số `a` gồm `N` số nguyên dương (mỗi `a[i] >= 2`).
+
+Ta chọn `a[i]` làm **"mốc"**, với mỗi số `a[j]` trong dãy `a`, ta sẽ biến đổi `a[j]` thành số `x` **gần nhất** sao cho `x <= a[j]` và `x` chia hết cho `a[i]`.
+
+**Hỏi:** Chọn mốc như nào để **tổng các số sau khi biến đổi là lớn nhất** có thể?
+
+**Giới hạn:** `1 <= N, a[i] <= 200.000`
+
+#### 1.2. Ví dụ minh họa
+
+```
+N = 10
+a = [2, 8, 4, 3, 3, 6, 2, 9, 7, 5]
+```
+
+**Chọn mốc = 2:**
+
+Với mốc là 2, mỗi số biến thành bội lớn nhất của 2 mà không vượt quá chính nó:
+- `2 → 2` (chia hết cho 2)
+- `8 → 8` (chia hết cho 2)
+- `4 → 4` (chia hết cho 2)
+- `3 → 2` (bội lớn nhất của 2 mà ≤ 3)
+- `3 → 2`
+- `6 → 6` (chia hết cho 2)
+- `2 → 2`
+- `9 → 8` (bội lớn nhất của 2 mà ≤ 9)
+- `7 → 6` (bội lớn nhất của 2 mà ≤ 7)
+- `5 → 4` (bội lớn nhất của 2 mà ≤ 5)
+
+```
+a sau biến đổi: [2, 8, 4, 2, 2, 6, 2, 8, 6, 4]
+```
+
+**Chọn mốc = 3:**
+
+- `2 → 0` (không có bội nào của 3 mà ≤ 2)
+- `8 → 6`
+- `4 → 3`
+- `3 → 3`
+- `3 → 3`
+- `6 → 6`
+- `2 → 0`
+- `9 → 9`
+- `7 → 6`
+- `5 → 3`
+
+```
+a sau biến đổi: [0, 6, 3, 3, 3, 6, 0, 9, 6, 3]
+```
+
+#### 1.3. Ý tưởng ngây thơ
+
+```
+for i: 1 -> n          // chọn a[i] làm mốc
+    for j: 1 -> n      // biến đổi a[j]
+        biến đổi a[j]
+    lấy tổng
+```
+
+Chi phí: **O(N²)** — quá chậm với N = 200.000.
+
+#### 1.4. Nhận xét mấu chốt
+
+> Giảng viên: "Khi ta có một số x làm mốc, những số mà biến đổi thành k * x thì sẽ là những số nằm trong đoạn [k * x ... (k + 1) * x - 1] — tức là chúng tụ tập lại thành một đoạn liên tục."
+
+Ví dụ với `x = 5`:
+
+```
+[5 .. 9]   : tất cả số trong đoạn này đều biến đổi thành 5
+[10 .. 14] : tất cả số trong đoạn này đều biến đổi thành 10
+[15 .. 19] : tất cả số trong đoạn này đều biến đổi thành 15
+```
+
+**Nhận xét:** Thay vì duyệt toàn bộ dãy `a` để biến đổi từng số, ta **duyệt bội** của `x` và **đếm số lượng số** nằm trong mỗi đoạn bội liên tiếp.
+
+#### 1.5. Bài toán đếm phân phối — Xây dựng bảng count
+
+Để đếm nhanh "có bao nhiêu số có giá trị nằm trong đoạn `[L..R]`?", ta xây dựng bảng `count`:
+
+**Bước 1: `count[x]` = số lượng số bằng x**
+
+```
+for i: 1 -> n:
+    count[a[i]]++
+```
+
+Với dãy `a = [2, 8, 4, 3, 3, 6, 2, 9, 7, 5]`:
+
+```
+count[2] = 2, count[3] = 2, count[4] = 1, count[5] = 1
+count[6] = 1, count[7] = 1, count[8] = 1, count[9] = 1
+```
+
+> Giảng viên giải thích rất kỹ quá trình xây dựng: "Đầu tiên toàn bộ bảng count đều là số 0 hết. Gặp số 2 thì tăng count[2] lên một đơn vị, gặp số 8 thì tăng count[8] lên một đơn vị, gặp 4 thì tăng count[4]... Gặp 3 lần đầu tăng lên 1, gặp 3 lần hai tăng thêm thành 2..."
+
+**Bước 2: Đổi vai trò — `count[x]` = số lượng số ≤ x**
+
+> Giảng viên: "Bây giờ mọi người đổi lại vai trò, bây giờ tui hông thích count[x] bằng x nữa, mà count[x] sẽ là số lượng số bé hơn và bằng x."
+
+```
+for x: 1 -> 200000:
+    count[x] = count[x] + count[x - 1]
+```
+
+> Giảng viên: "Ý nghĩa là sao? count[x] bây giờ sẽ là bằng số lượng số đúng x, cộng thêm cho số lượng số bé hơn hoặc bằng x - 1."
+
+Kết quả sau khi đổi vai trò:
+
+```
+c[1] = 0
+c[2] = 2     (có 2 số ≤ 2)
+c[3] = 4     (có 4 số ≤ 3)
+c[4] = 5     (có 5 số ≤ 4)
+c[5] = 6     (có 6 số ≤ 5)
+c[6] = 7     (có 7 số ≤ 6)
+c[7] = 8     (có 8 số ≤ 7)
+c[8] = 9     (có 9 số ≤ 8)
+c[9] = 10    (có 10 số ≤ 9)
+```
+
+**Bước 3: Đếm số lượng số trong đoạn `[L..R]`**
+
+```
+num = count[R] - count[L - 1]
+```
+
+> Giảng viên: "Nó giống như nguyên tắc của thằng prefix sum vậy á mọi người ạ — số lượng số bé hơn hoặc bằng R, trừ đi số lượng số bé hơn hoặc bằng L - 1."
+
+Ví dụ: Có bao nhiêu số trong đoạn `[4..8]`?
+
+```
+count[8] - count[3] = 9 - 4 = 5
+```
+
+#### 1.6. Ý tưởng đúng — Duyệt bội + Đếm
+
+```
+// Chuẩn bị
+for i: 1 -> n: count[a[i]]++
+for x: 1 -> 200000: count[x] = count[x] + count[x - 1]
+
+// Duyệt bội
+visited[x] = true/false
+for i: 1 -> n:
+    đặt x = a[i]
+    nếu visited[x] == true: continue
+    visited[x] = true
+    sum = 0
+    for j: x -> 200000, j = j + x:
+        đặt L = j, R = min(j + x - 1, 200000)
+        numb = count[R] - count[L - 1]
+        sum = sum + numb * j
+    ans = max(ans, sum)
+```
+
+#### 1.7. Tối ưu visited — Tại sao cần?
+
+> Giảng viên: "Nếu mọi người duyệt như thế này thì thật ra nó vẫn sẽ bị quá thời gian. Mọi người hãy nhớ là cái kỹ thuật duyệt bội nó chỉ thật sự chạy nhanh nếu như những giá trị x sẽ là **khác nhau**."
+
+Ví dụ xấu: `a = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]` — nếu không có `visited`, mỗi lần gặp `x = 2` lại duyệt bội một lần nữa → chi phí rất cao.
+
+> Giảng viên: "Nếu đã gặp một thằng và duyệt bội rồi thì lần sau tui gặp lại nó tui không duyệt bội nữa. Chính vì thêm cái visited này thì đầu tiên mình gặp 2 thì oke cái 2 đầu tiên thì chưa bị duyệt bội, nhưng lần sau gặp 2 thêm lần nữa thì oke ghi nhận rồi, kệ nó."
+
+#### 1.8. Trace ví dụ x = 3
+
+Với `a = [2, 8, 4, 3, 3, 6, 2, 9, 7, 5]`, chọn `x = 3`:
+
+```
+Đoạn [3..5]:
+    count[5] - count[2] = 6 - 2 = 4 số
+    sum += 4 * 3 = 12
+
+Đoạn [6..8]:
+    count[8] - count[5] = 9 - 6 = 3 số
+    sum += 3 * 6 = 18
+
+Đoạn [9..11]:
+    count[9] - count[8] = 10 - 9 = 1 số  (chỉ có số 9)
+    sum += 1 * 9 = 9
+
+Tổng sum = 12 + 18 + 9 = 39
+```
+
+---
+
+### 2. Maximum Value
+
+#### 2.1. Đề bài
+
+Cho dãy số `a` gồm `N` số nguyên dương.
+
+Xét tất cả các cặp `a[i] >= a[j]`, hãy cho biết `a[i] mod a[j]` **lớn nhất** là bao nhiêu?
+
+**Giới hạn:** `1 <= N <= 200.000`, `1 <= a[i] <= 1.000.000`
+
+> Giảng viên: "Bài này là một cái bài khá là kinh điển nha mọi người nha, và hình như mình nhớ là đã từng xuất hiện trong phỏng vấn rồi thì phải. Cái vụ duyệt bội này cũng có xuất hiện trong phỏng vấn nha mọi người nha."
+
+#### 2.2. Ví dụ
+
+```
+a = [5, 2, 8, 4, 6]
+
+5 mod 2 = 1
+8 mod 5 = 3
+8 mod 4 = 0
+6 mod 5 = 1
+...
+```
+
+#### 2.3. Nhận xét cốt lõi — Phép mod thực chất là phép trừ
+
+> Giảng viên: "Bài toán kêu a[i] mod gì đó nhưng thật ra lời giải lại **không liên quan gì tới phép mod**."
+
+```
+x mod y = x - k * y
+(tìm bội k * y lớn nhất có thể sao cho k * y <= x)
+```
+
+**Ví dụ:** `23 mod 6`
+
+```
+23 mod 6 = ?
+
+Tìm bội lớn nhất của 6 mà ≤ 23:
+  1 * 6 = 6
+  2 * 6 = 12
+  3 * 6 = 18  ← bội lớn nhất ≤ 23
+  4 * 6 = 24  ← vượt quá 23 rồi
+
+Vậy: 23 mod 6 = 23 - 3*6 = 23 - 18 = 5
+```
+
+> Giảng viên: "Đưa 23 về bội lớn nhất của 6 là 18, cái phần dư có phải là ta lấy 23 trừ cho cái bội này thì ta sẽ được cái phần dư là 5."
+
+#### 2.4. Ý tưởng — Duyệt bội, tìm số lớn nhất trong mỗi đoạn
+
+> Giảng viên: "Thay vì chúng ta tính trực tiếp số dư mà khi xét mọi cặp, thật ra là khó lắm. Thay vào đó mình sẽ nghĩ về ý tưởng là ý tưởng duyệt bội."
+
+Với mỗi `x` (có trong dãy `a`), duyệt bội: mỗi đoạn `[j..j+x-1]`, **tìm số lớn nhất** có trong dãy `a`, rồi trừ cho cận dưới `j` = số dư.
+
+> Giảng viên: "Chúng ta chỉ quan tâm số lớn nhất trong đoạn này thôi. Tại vì cái đoạn này thì cùng nhau sẽ cùng nhau trừ cho cái bội này để ra số dương, thì thật ra ta cần quan tâm thằng lớn nhất là được."
+
+**Ví dụ với x = 6:**
+
+```
+Đoạn [6..11]:
+    Hỏi: số lớn nhất có trong dãy a trong đoạn này?
+    Giả sử trả lời: 8
+    Số dư = 8 - 6 = 2
+
+Đoạn [12..17]:
+    Số lớn nhất có trong dãy a: giả sử 16
+    Số dư = 16 - 12 = 4
+
+Đoạn [18..23]:
+    Số lớn nhất có trong dãy a: giả sử 23
+    Số dư = 23 - 18 = 5
+```
+
+> Giảng viên: "Có nghĩa là thay vì chúng ta tính trực tiếp số dư, chúng ta xếp những khoảng bội, và với một khoảng như vậy chúng ta sẽ hỏi cái số lớn nhất — tại vì thật ra ta chỉ quan tâm số lớn nhất trong cái đoạn này thôi."
+
+#### 2.5. Xây dựng mảng nearest — Tìm số lớn nhất ≤ x
+
+> Giảng viên: "Gọi nearest[x] là giá trị y lớn nhất mà y ≤ x và y có trong dãy a. Nếu y không có thì nearest[x] = -1."
+
+**Cách xây dựng:**
+
+> Giảng viên: "Đặt last = -1. For x: 1 → 1.000.000: nếu visited[x] bằng true thì gán last = x. Rồi nearest[x] = last."
+
+```
+đặt last = -1
+for x: 1 -> 1000000:
+    nếu visited[x] == true: last = x
+    nearest[x] = last
+```
+
+**Trace chi tiết xây dựng nearest:**
+
+Giả sử trong dãy `a` có xuất hiện các giá trị: 3, 5, 9 (đánh dấu `visited`).
+
+Hình dung bảng visited như các ký hiệu X (không có) và O (có):
+
+```
+x:        1   2   3   4   5   6   7   8   9   10  11
+visited:  X   X   O   X   O   X   X   X   O   X   X
+```
+
+> Giảng viên: "Đầu tiên mọi người đặt cho mình cái last bằng -1, tức là cái thằng cuối cùng mà có ghi nhận là có xuất hiện."
+
+```
+x = 1: last = -1, visited[1] = false → nearest[1] = -1
+x = 2: last = -1, visited[2] = false → nearest[2] = -1
+x = 3: visited[3] = true → last = 3,    nearest[3] = 3
+x = 4: last vẫn = 3                   → nearest[4] = 3
+x = 5: visited[5] = true → last = 5,    nearest[5] = 5
+x = 6: last vẫn = 5                   → nearest[6] = 5
+x = 7: last vẫn = 5                   → nearest[7] = 5
+x = 8: last vẫn = 5                   → nearest[8] = 5
+x = 9: visited[9] = true → last = 9,    nearest[9] = 9
+x = 10: last vẫn = 9                  → nearest[10] = 9
+x = 11: last vẫn = 9                  → nearest[11] = 9
+```
+
+> Giảng viên: "nearest[4] bằng 3 — tức là thằng 3 là thằng gần nhất bé hơn bằng 4 mà nó có tồn tại."
+
+#### 2.6. Điều kiện quan trọng: y phải >= L
+
+> Giảng viên: "Mọi người mà lập tức gán answer vào maximum như thế này là chết nha mọi người nha!"
+
+Ví dụ: Gọi `nearest[11]` trả về giá trị `5` (thằng gần nhất bên trái 11 có xuất hiện trong dãy `a`). Nhưng thằng 5 bị **nhỏ hơn** cận dưới 6 → có nghĩa là **từ 6 tới 11 không có thằng nào** xuất hiện trong dãy `a` hết.
+
+> Giảng viên: "Cho nên là nếu y khác -1 và y phải lớn hơn hoặc bằng L thì mới gán answer bằng cái này nha mọi người nha. y khác -1 và y lớn bằng L có nghĩa là: có tồn tại một thằng lớn nhất bé hơn hoặc bằng R, và thằng đó phải nằm trong đoạn [L..R]."
+
+#### 2.7. Mã giả hoàn chỉnh
+
+```
+// Bước 1: Đánh dấu visited
+for i: 1 -> n: visited[a[i]] = true
+
+// Bước 2: Xây dựng nearest
+đặt last = -1
+for x: 1 -> 1000000:
+    nếu visited[x] == true: last = x
+    nearest[x] = last
+
+// Bước 3: Duyệt bội
+for x: 1 -> 1000000:
+    nếu x có tồn tại (visited[x] == true):
+        for j: x -> 1000000, j = j + x:
+            đặt L = j, R = min(j + x - 1, 1000000)
+            y = nearest[R]
+            nếu y != -1 và y >= L:
+                ans = max(ans, y - j)
+```
+
+**Độ phức tạp:** O(1.000.000 × log(1.000.000)) — tổng chi phí duyệt bội (chuỗi điều hòa).
+
+> Giảng viên: "Vậy là xong bài toán Maximum Value. Chi phí sẽ là 1.000.000 nhân log 1.000.000 nha mọi người nha."
+
+---
+
+## Phần 2: Thuật toán tìm kiếm nhị phân
+
+---
+
+### 3. Bài toán tìm kiếm tuần tự
+
+#### 3.1. Đề bài
+
+Cho một dãy số `a` gồm `N` số nguyên dương, và cho số `x`. Hãy cho biết `x` xuất hiện ở **vị trí nào** trong dãy.
+
+#### 3.2. Ý tưởng — Tìm kiếm tuần tự
+
+```
+a = [7, 2, 9, 1, 6, 5, 4, 8, 2, 7]     x = 5
+```
+
+> Giảng viên: "Mọi người chỉ có thể duyệt từng số trong dãy a thôi mọi người ạ."
+
+```
+a[1] = 7 → khác 5
+a[2] = 2 → khác 5
+a[3] = 9 → khác 5
+a[4] = 1 → khác 5
+a[5] = 6 → khác 5
+a[6] = 5 → BẰNG! → ghi nhận vị trí 6, dừng
+```
+
+```
+for i: 1 -> n:
+    nếu a[i] == x:
+        ghi nhận vị trí xuất hiện x là i
+        break
+```
+
+**Độ phức tạp:** O(N) — trong tình huống tệ nhất, `x` nằm ở cuối dãy hoặc không xuất hiện.
+
+#### 3.3. Tại sao không đưa vào BST?
+
+> Giảng viên: "Hiện tại thế giới **không tìm ra được** một cái ý tưởng nào tìm ra được thằng x tốt hơn thuật toán tìm kiếm tuần tự cả."
+
+> Giảng viên: "Có thể các bạn bảo ủa sao mình hông đưa cái đám này vào trong cái cây Binary Search Tree rồi đi tìm kiếm. Thì mọi người cần phải hiểu: nếu mọi người đưa đám này vô BST thì mọi người đã duyệt toàn bộ các phần tử để đưa nó vào BST — mất chi phí là N. Và mỗi thao tác đưa vào BST là mất thêm log N nữa. Tức là đưa toàn bộ vào BST là mất **N log N — nó còn tệ hơn cả tìm kiếm tuần tự**."
+
+**Kết luận:** Với dãy **không được sắp xếp**, thuật toán tìm kiếm tuần tự O(N) là thuật toán tốt nhất hiện có.
+
+---
+
+### 4. Tìm kiếm nhị phân (Binary Search) — Bsearch1
+
+#### 4.1. Đề bài
+
+Cho dãy `a` **đã được sắp xếp không giảm** (`a[i] >= a[i-1]`). Với mỗi truy vấn, cho số `x`, tìm **vị trí đầu tiên** của `x` trong dãy (đánh số từ 0).
+
+#### 4.2. Nhận xét
+
+> Giảng viên: "Dãy a đã là dãy được sắp xếp không giảm — số sau lớn hơn hoặc bằng số trước."
+
+Chính vì dãy đã sắp xếp, ta có thể **loại bỏ một nửa** phạm vi tìm kiếm sau mỗi lần so sánh.
+
+#### 4.3. Ý tưởng thuật toán
+
+> Giảng viên: "Ta đặt lo quản lý đầu và hi quản lý cuối. Lấy thằng chính giữa mid = (lo + hi) / 2. Nếu x lớn hơn a[mid] thì x chỉ có thể nằm bên phải — ta thu hẹp phạm vi tìm kiếm, dời lo lên hơn cả mid một đơn vị."
+
+```
+lo = 0, hi = n - 1
+while lo <= hi:
+    mid = (lo + hi) / 2
+    nếu a[mid] < x:
+        lo = mid + 1       // tìm bên phải
+    else nếu a[mid] > x:
+        hi = mid - 1       // tìm bên trái
+    else:
+        ans = mid           // ghi nhận vị trí
+        hi = mid - 1        // tìm tiếp bên trái cho vị trí đầu tiên
+```
+
+#### 4.4. Trace chi tiết
+
+```
+Dãy a (đánh số từ 0):
+vị trí:  0  1  2  3  4  5  6  7  8  9  10
+giá trị: 2  4  5  6  7  8  9  9  9  7  12
+
+x = 9, tìm vị trí đầu tiên
+```
+
+**Bước 1:** `lo = 0, hi = 10`
+
+```
+mid = (0 + 10) / 2 = 5
+a[5] = 8
+9 > 8 → x lớn hơn → tìm bên phải
+lo = 5 + 1 = 6
+```
+
+**Bước 2:** `lo = 6, hi = 10`
+
+```
+mid = (6 + 10) / 2 = 8
+a[8] = 9
+9 == 9 → BẰNG!
+ans = 8 (vị trí 8 — nhưng chưa chắc là đầu tiên)
+→ ghi nhận, tìm tiếp bên trái
+hi = 8 - 1 = 7
+```
+
+> Giảng viên: "Nếu mà mọi người lập tức đi kết luận là vị trí của 9 ở chỗ này luôn thì không có đúng — tại vì người ta đang cần là vị trí **đầu tiên** xuất hiện số 9."
+
+**Bước 3:** `lo = 6, hi = 7`
+
+```
+mid = (6 + 7) / 2 = 6
+a[6] = 9
+9 == 9 → BẰNG!
+ans = 6 (cập nhật — vị trí 6 sớm hơn vị trí 8)
+→ ghi nhận, tìm tiếp bên trái
+hi = 6 - 1 = 5
+```
+
+> Giảng viên: "Mọi người thấy là khi 2 thằng 9 bằng nhau, mọi người ghi nhận cho mình answer, cập nhật lại — rồi sau đó mọi người tiếp tục tìm bên trái nữa, vì biết đâu bên trái còn thằng bằng 9 nữa thì sao."
+
+**Bước 4:** `lo = 6, hi = 5`
+
+```
+lo > hi → DỪNG thuật toán
+```
+
+> Giảng viên: "Khi lo đã bị lớn hơn hi thì chúng ta dừng thuật toán tìm kiếm."
+
+**Kết quả:** `ans = 6` — vị trí đầu tiên của số 9 trong dãy.
+
+#### 4.5. Độ phức tạp — Tại sao nhanh?
+
+> Giảng viên: "Sau một lần chặt thì nó mất 50% cái dãy số a."
+
+```
+Dãy 1.000.000 phần tử:
+Lần 1: còn 500.000
+Lần 2: còn 250.000
+Lần 3: còn 125.000
+...
+Sau ~18-20 lần chặt: tìm ra kết quả
+```
+
+**Độ phức tạp:** O(log N) — ví dụ dãy 1.000.000 phần tử chỉ cần khoảng **18-20 thao tác** tìm kiếm.
+
+> Giảng viên: "Nếu mà duyệt tuần tự, với mỗi truy vấn duyệt từ đầu cho tới cuối dãy thì nó sẽ rất là dở. Nhưng ở đây mọi người đã lợi dụng vô được là cái dãy này nó đã được sắp xếp tăng dần rồi."
+
+**Lưu ý quan trọng:**
+
+> Giảng viên: "Dãy a mà lộn xộn ùm bà lằn thì thuật toán tìm kiếm tuần tự là thuật toán tốt nhất nha mọi người nhá."
+
+Binary Search chỉ áp dụng được khi **dãy đã được sắp xếp**.
+
+---
+
+## Phần 3: Tìm kiếm nhị phân trên kết quả
+
+---
+
+### 5. Eko — Binary Search trên kết quả (số nguyên)
+
+#### 5.1. Đề bài
+
+Có `N` cây với chiều cao khác nhau. Chọn một mức cưa `H`, cây nào cao hơn `H` thì lấy phần trên (phần vượt quá `H`). Những cây lùn hơn mức cưa thì coi như không cưa.
+
+Yêu cầu: **Tổng lượng gỗ thu được ≥ M**. Tìm `H` **cao nhất** có thể.
+
+> Giảng viên: "Mức cưa mà oke — nếu như tổng lượng gỗ lớn hơn hoặc bằng số M thì cái mức cưa này nó oke. Bây giờ người ta sẽ muốn chọn cho mình cái mức cưa cao nhất có thể."
+
+#### 5.2. Nhận xét mấu chốt — Tính đơn điệu
+
+> Giảng viên: "Gợi ý cho mọi người: mức cưa càng lên cao thì tổng lượng gỗ càng giảm."
+
+- Mức cưa **thấp** → lấy được **nhiều** gỗ (thuận lợi)
+- Mức cưa **cao** → lấy được **ít** gỗ (khó khăn)
+
+**Đây chính là tính chất đơn điệu** → Dùng binary search!
+
+#### 5.3. Tại sao lại là Binary Search?
+
+> Giảng viên: "Bài này mọi người sẽ thấy là nhìn thì có vẻ hông liên quan gì tới tìm kiếm nhị phân đúng không? Bài này không hề hỏi vị trí của cây, bài này cũng không cho mấy cái cây nó tăng dần theo chiều cao nữa. Nhưng mà nó là binary search đó!"
+
+> Giảng viên: "Qua cái bài này mình sẽ muốn giới thiệu cho mọi người về cái tìm kiếm nhị phân **trên kết quả**."
+
+> Giảng viên: "Tìm kiếm nhị phân **không chỉ đơn giản gói gọn** trong cái tìm vị trí phần tử ở một cái dãy số tăng dần, mà nó có thể **mở rộng ra** — đây là ta sử dụng tìm kiếm nhị phân trên kết quả."
+
+#### 5.4. Ý tưởng
+
+Mức cưa `H` nằm trong đoạn `[0..maxHeight]`:
+
+```
+lo = 0, hi = maxHeight
+
+while lo <= hi:
+    mid = (lo + hi) / 2
+    tính tổng lượng gỗ với mức cưa mid
+
+    nếu tổng >= M:
+        ans = mid           // mức cưa mid dùng được
+        lo = mid + 1        // thử mức cao hơn (tìm mức cao nhất)
+    else:
+        hi = mid - 1        // cao quá rồi, phải hạ mức cưa xuống
+```
+
+> Giảng viên: "Tui chỉ tạm thời tui ghi nhận answer bằng mid thôi, nhưng biết đâu bên trên vẫn còn một mức cưa khác tốt hơn thì sao. Cho nên ta ghi nhận answer bằng mid nhưng ta sẽ đi tìm một mức cưa mới cao hơn."
+
+#### 5.5. Nguyên tắc tổng quát — Binary Search trên kết quả
+
+> Giảng viên: "Tức là mọi người thấy là gì — kết quả là một con số nào đó chúng ta không biết, nhưng chúng ta nếu chúng ta đưa ra được một cái nhận xét: khi kết quả càng tăng thì công việc của tui thuận lợi hơn hay khó khăn hơn — nếu mọi người phát hiện ra được cái tính chất này thì mọi người hoàn toàn có thể sử dụng tìm kiếm nhị phân."
+
+Nguyên tắc:
+1. Kết quả nằm trong một khoảng nào đó
+2. **Tính đơn điệu**: khi kết quả tăng, bài toán trở nên thuận lợi hơn HOẶC khó khăn hơn
+3. Thử kết quả → nếu oke → ghi nhận, tìm mức tốt hơn; nếu không oke → thay đổi hướng
+
+> Giảng viên nhắc: "Mấy bạn mà đi phỏng vấn, lưu ý là cái chặt nhị phân này nó cũng quan trọng đó nha mọi người nhá."
+
+---
+
+### 6. Need for Speed — ICPC World Finals 2017 (Binary Search số thực)
+
+#### 6.1. Đề bài
+
+> Giảng viên: "Đây là bài **dễ nhất** của đề ICPC World Finals 2017 nha mọi người nha. Tất nhiên bài khó nhất của World Finals thì quá quá cha ông nội rồi, nhưng mà cũng phải có bài dễ nhất cho thí sinh."
+
+Cho một đoàn xe đua gồm `N` chiếc. Xe thứ `i` sẽ chạy quãng đường `d[i]` với vận tốc `s[i]`.
+
+Ban tổ chức sẽ trao giải thưởng nếu **tổng thời gian** N chiếc xe đua bằng đúng `t`.
+
+Huấn luyện viên yêu cầu toàn bộ các xe đua phải **thay đổi vận tốc thêm `c` đơn vị** (`c` là một **số thực**, `c` có quyền âm).
+
+**Hỏi:** `c` là bao nhiêu để thỏa mãn điều trên?
+
+Vì `c` là số thực nên ta in ra đáp án không nhất thiết phải chính xác, nhưng **chênh lệch so với đáp án ban giám khảo < 0.000001**.
+
+#### 6.2. Ví dụ
+
+```
+d1 = 5,  s1 = 4
+d2 = 10, s2 = 8
+d3 = 7,  s3 = 3
+
+Giả sử c = -2.5:
+  s1 → 4 + (-2.5) = 1.5
+  s2 → 8 + (-2.5) = 5.5
+  s3 → 3 + (-2.5) = 0.5
+
+Tổng thời gian = d1/s1 + d2/s2 + d3/s3
+               = 5/1.5 + 10/5.5 + 7/0.5
+```
+
+#### 6.3. Nhận xét — Tính đơn điệu
+
+> Giảng viên: "C tăng thì mẫu số tăng, mà mẫu số tăng thì tổng thời gian sẽ giảm nha mọi người nha."
+
+```
+Tổng thời gian = d1/(s1 + c) + d2/(s2 + c) + ... + dn/(sn + c)
+```
+
+- `c` **tăng** → mẫu số tăng → tổng thời gian **giảm**
+- `c` **giảm** → mẫu số giảm → tổng thời gian **tăng**
+
+→ Tính đơn điệu → Binary Search trên kết quả!
+
+#### 6.4. Chặn dưới của c
+
+> Giảng viên: "s1 + c phải lớn hơn bằng 0, s2 + c phải lớn bằng 0... vận tốc không được phép âm."
+
+```
+s1 + c >= 0
+s2 + c >= 0
+...
+sn + c >= 0
+
+===> c >= -min(s1, s2, ..., sn)
+```
+
+Vậy:
+- `lo = -min(s1, s2, ..., sn)`
+- `hi = 2.000.000`
+
+#### 6.5. Khác biệt với Eko — Số thực vs Số nguyên
+
+> Giảng viên: "Bài toán này mọi người hãy nhớ cho mình: đây là **số thực** chứ không phải số nguyên."
+
+**Vấn đề 1:** Không thể dùng `lo = mid + 1` / `hi = mid - 1`:
+
+> Giảng viên: "Ví dụ số c bằng 2.5, mà mọi người kêu hông rồi lên 3 — thì khoảng mà độ dài bằng 1 như thế này là nó rất lớn đó. Cho nên mọi người không thể chặt nhị phân theo cái kiểu số nguyên bên trên được."
+
+Phải dùng `lo = mid` / `hi = mid`.
+
+**Vấn đề 2:** Nếu dùng `while lo < hi` thì vòng lặp chạy vô hạn:
+
+> Giảng viên: "Mọi người thấy là thằng lo không bao giờ lớn hơn thằng hi cả — cho nên nếu mọi người cho cái vòng while thì tụi nó sẽ chạy vô hạn lần."
+
+#### 6.6. Giải pháp — Chặt cố định 100 lần
+
+> Giảng viên: "Thật ra mọi người cứ chặt nó cứ chặt, thì tụi nó sẽ gần lại với nhau. Thật ra nó chỉ cần khoảng 50 lần chặt hay là 100 lần chặt thôi thì lo và hi nó sẽ sát rạt lại với nhau."
+
+```
+lo = -min(s1, s2, ..., sn)
+hi = 2000000
+
+for steps: 1 -> 100:
+    mid = (lo + hi) / 2
+    sumT = tổng các (d[i] / (s[i] + mid))
+
+    nếu sumT > t:
+        lo = mid        // cần tăng c → tăng mẫu → giảm tổng thời gian
+    else:
+        hi = mid
+
+đáp án: lo
+```
+
+> Giảng viên giải thích vì sao 100 lần đủ: "Mọi người tưởng tượng ví dụ ban đầu lo và hi cách nhau là **1 tỷ** đơn vị đi. Thì thật ra sau khoảng 30 lần chặt là 2 thằng gần như sát rạt với nhau rồi — đang từ 1 tỷ thì nó cách nhau khoảng còn 1 đơn vị thôi. Huống chi là 100 lần chặt thì tụi nó sẽ sát rạt lại với nhau như thế nào nữa."
+
+#### 6.7. Tại sao đáp án là lo?
+
+> Giảng viên giải thích kỹ cho sinh viên Trang: "C là đáp án, tụi lo và hi càng ngày càng sát rạt lại với nhau và tụi này càng ngày càng thu hẹp về thằng C. Tức là nếu C là đáp án thì nó sẽ thu hẹp về cái khoảng mà em cần tìm. Cho nên sẽ tới cái lúc mà tụi này nó sát rạt lại — sau khoảng 100 lần chặt, 2 thằng này gần như là giống nhau, và em lấy thằng lo hay thằng hi gì đó thì cũng là đáp án bài toán thôi."
+
+#### 6.8. So sánh Binary Search số nguyên vs số thực
+
+| | **Số nguyên** (Eko) | **Số thực** (Need for Speed) |
+|---|---|---|
+| Cập nhật lo/hi | `lo = mid + 1` / `hi = mid - 1` | `lo = mid` / `hi = mid` |
+| Điều kiện dừng | `while lo <= hi` | `for steps: 1 → 100` (cố định) |
+| Đáp án | `ans` (ghi nhận riêng) | `lo` hoặc `hi` (gần như bằng nhau) |
+
+---
+
+### Bài tập mở rộng — Books bằng Binary Search
+
+> Giảng viên: "Đợt mà mọi người học Two Pointers, bài đọc sách — bài Books — mọi người dùng binary search cũng được nha. Ý tưởng là: với sum[right] thì tìm cho mình sum[left] sao cho sum[right] - sum[left - 1] ≤ T, mọi người có thể tìm ra cái left đó bằng binary search. Vì dãy sum nó là cái dãy tăng dần."
+
+> Giảng viên: "Tất nhiên cái lời giải bằng binary search cho cái bài Books đó thì lời giải đó nó sẽ **tệ hơn** so với lời giải Two Pointers nha mọi người nha. Nhưng mà mọi người cũng có thể thử để mà luyện thêm về binary search."
+
+---
+
+## Đúc kết
+
+### Mindmap tổng quan buổi học
+
+```mermaid
+mindmap
+  root["T2 Buoi 4 - Binary Search"]
+    ["Sua bai ve nha - Duyet boi"]
+      ["Video Cards"]
+        ["Chon moc x, bien doi ve boi gan nhat"]
+        ["Nhan xet: so bien thanh k*x nam trong doan lien tuc"]
+        ["Dem phan phoi + prefix sum"]
+        ["Visited de tranh duyet boi trung lap"]
+        ["DPT: O-N ln N"]
+      ["Maximum Value"]
+        ["x mod y = x - k*y"]
+        ["Duyet boi, tim so lon nhat trong moi doan"]
+        ["Xay dung bang nearest"]
+        ["Dieu kien: y != -1 va y >= L"]
+        ["DPT: O-1trieu * log-1trieu"]
+    ["Tim kiem nhi phan co ban"]
+      ["Tim kiem tuan tu: O-N"]
+        ["Khong co gi tot hon voi day chua sap xep"]
+        ["BST con te hon: O-N log N"]
+      ["Binary Search: O-log N"]
+        ["Dieu kien: day da sap xep"]
+        ["lo, hi, mid = lo+hi / 2"]
+        ["Moi lan chat loai 50 phan tram"]
+        ["1 trieu phan tu chi can 18-20 thao tac"]
+    ["Tim kiem nhi phan tren ket qua"]
+      ["Nguyen tac: tinh don dieu"]
+        ["Ket qua tang thi thuan loi hon hay kho khan hon"]
+        ["Thu ket qua, ghi nhan, tim muc tot hon"]
+      ["Eko - so nguyen"]
+        ["Muc cua H cao thi luong go giam"]
+        ["lo = mid + 1, hi = mid - 1"]
+        ["while lo <= hi"]
+      ["Need for Speed - so thuc"]
+        ["ICPC World Finals 2017"]
+        ["C tang thi mau so tang, tong thoi gian giam"]
+        ["lo = mid, hi = mid"]
+        ["for steps 1 den 100"]
+        ["Dap an: lo hoac hi"]
+    ["Lien he"]
+      ["Books co the giai bang binary search"]
+      ["Bua sau: chat 3 phan"]
+```
+
+### Tóm tắt kiến thức cốt lõi
+
+1. **Video Cards** — duyệt bội + đếm phân phối. Chọn mốc `x`, những số biến thành `k*x` nằm trong đoạn liên tục `[k*x .. (k+1)*x - 1]`. Đếm nhanh bằng `count[R] - count[L-1]` (prefix sum trên bảng count). Thêm `visited[]` tránh duyệt bội trùng lặp → O(N ln N).
+
+2. **Maximum Value** — `x mod y = x - k*y`. Duyệt bội, mỗi đoạn tìm số lớn nhất bằng mảng `nearest[x]` (xây dựng bằng 1 vòng for, giữ biến `last`). Điều kiện: `y != -1` và `y >= L`. O(1.000.000 × log(1.000.000)).
+
+3. **Tìm kiếm tuần tự** — O(N), không có gì tốt hơn cho dãy chưa sắp xếp.
+
+4. **Binary Search** — dãy đã sắp xếp, `lo`/`hi`/`mid`. Mỗi lần chặt loại 50% → O(log N). Tìm vị trí đầu tiên: khi `a[mid] == x`, ghi nhận `ans = mid` rồi `hi = mid - 1` (tìm tiếp bên trái).
+
+5. **Eko — Binary Search trên kết quả (số nguyên)** — tính đơn điệu: mức cưa càng cao → gỗ càng ít. Thử mid, nếu oke ghi nhận và tìm mức cao hơn (`lo = mid + 1`).
+
+6. **Need for Speed — Binary Search trên kết quả (số thực)** — `c` tăng → mẫu tăng → tổng thời gian giảm. Chặn: `lo = -min(s)`, `hi = 2.000.000`. Chặt cố định 100 lần, `lo = mid` / `hi = mid`. Đáp án = `lo`.
+
+---
+
+## Lời khuyên từ giảng viên
+
+- **Tìm kiếm nhị phân không chỉ gói gọn trong tìm vị trí phần tử** ở dãy tăng dần — nó có thể mở rộng ra: sử dụng tìm kiếm nhị phân **trên kết quả**. Đây là kỹ thuật rất quan trọng và phổ biến.
+
+- **Khi tấn công bài toán, phải nhìn vào giới hạn dữ liệu** — số N và miền giá trị `a[i]` sẽ cho biết bài cần thuật toán nào.
+
+- **Kỹ thuật duyệt bội chỉ chạy nhanh O(N ln N) khi các giá trị x khác nhau** — nếu trùng lặp mà không có `visited` thì chi phí sẽ rất cao. Luôn nhớ thêm `visited[]`.
+
+- **Binary Search trên kết quả — nhận diện:** khi kết quả càng tăng thì công việc thuận lợi hơn hay khó khăn hơn? Nếu phát hiện ra **tính chất đơn điệu** này thì hoàn toàn có thể dùng binary search.
+
+- **Binary Search số thực khác số nguyên:** không dùng `mid ± 1` mà dùng `lo = mid` / `hi = mid`, và chặt cố định (khoảng 100 lần) thay vì `while`. Sau ~30 lần chặt, khoảng cách 1 tỷ còn ~1 đơn vị. 100 lần là quá đủ.
+
+- **Chặt nhị phân cũng quan trọng cho phỏng vấn** — đặc biệt kỹ thuật duyệt bội và binary search trên kết quả đã từng xuất hiện trong phỏng vấn.
+
+- **Bài Books (Two Pointers) có thể giải bằng Binary Search** — dùng prefix sum + binary search tìm left. Lời giải tệ hơn Two Pointers nhưng tốt để luyện tập.
+
+- **Bữa sau chúng ta học về chặt 3 phân** — preview cho buổi tiếp theo.
