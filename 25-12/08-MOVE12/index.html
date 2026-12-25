@@ -264,29 +264,61 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 2: Tính đơn điệu ===== -->
 <div class="phase-panel" id="ph2">
+  <!-- Bước 1: Đặt vấn đề đơn giản -->
   <div class="p">
-    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
-    <div class="why teacher">Bài này kêu tìm <b>thời điểm sớm nhất</b> — tức tìm <b>giá trị nhỏ nhất</b> thỏa mãn. Hãy kiểm tra tính đơn điệu:</div>
-    <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi thời gian T và quan sát phạm vi cảnh sát mở rộng/thu hẹp:</p>
+    <div class="pt"><span class="icon">🤔</span>Câu hỏi quan trọng</div>
+    <p style="font-size:.95rem;margin-bottom:12px">Ta đã thấy Brute Force (thử hoán vị) quá chậm. Giờ hãy suy nghĩ khác:</p>
+    <div class="why teacher">Thay vì hỏi <b>"gán cảnh sát nào cho cột nào?"</b>,<br>ta hỏi: <b>"Nếu cho thời gian = T, có đủ cảnh sát phủ hết các cột không?"</b></div>
+    <p style="font-size:.9rem;margin:8px 0">Nghĩa là: Với mỗi giá trị T, ta kiểm tra <b>có/không</b>. Hãy thử:</p>
+  </div>
+
+  <!-- Bước 2: Thử T nhỏ -->
+  <div class="p">
+    <div class="pt"><span class="icon">❄️</span>Thử 1: Cho rất ít thời gian (T = 0)</div>
+    <p style="font-size:.88rem;margin-bottom:8px">T = 0 nghĩa là cảnh sát <b>không được đi đâu cả</b>, ai đứng cột nào thì ở nguyên cột đó:</p>
+    <div id="monoGrid0"></div>
+    <p style="font-size:.88rem;margin:8px 0;color:var(--red);font-weight:600">→ Cột 1, 4 không có ai → ❌ KHÔNG phủ hết → T = 0 THẤT BẠI</p>
+  </div>
+
+  <!-- Bước 3: Thử T vừa -->
+  <div class="p">
+    <div class="pt"><span class="icon">🚶</span>Thử 2: Cho thêm thời gian (T = 10)</div>
+    <p style="font-size:.88rem;margin-bottom:8px">T = 10 nghĩa là mỗi cảnh sát được đi <b>T / t[i]</b> bước. Ví dụ CS1 có t=10 → đi 10/10 = <b>1 bước</b>:</p>
+    <div id="monoGrid10"></div>
+    <p style="font-size:.88rem;margin:8px 0;color:var(--green);font-weight:600">→ Mọi cột đều có cảnh sát phủ tới → ✅ T = 10 THÀNH CÔNG!</p>
+  </div>
+
+  <!-- Bước 4: AHA moment -->
+  <div class="p" style="border:2px solid var(--yellow);background:var(--yellow-bg)">
+    <div class="pt"><span class="icon">💡</span>Phát hiện quan trọng!</div>
+    <p style="font-size:.92rem;margin-bottom:10px">Hãy quan sát quy luật:</p>
+    <table class="cx-table" style="font-size:.88rem">
+      <thead><tr><th>T</th><th>Mỗi CS đi được</th><th>Phủ hết?</th><th>Kết quả</th></tr></thead>
+      <tbody id="monoTable"></tbody>
+    </table>
+    <div class="why" style="margin-top:12px;background:var(--green-bg);border-color:var(--green)">
+      <div style="font-weight:700;color:var(--green);margin-bottom:4px">🎯 Quy luật đơn điệu:</div>
+      Khi T <b>tăng</b>, cảnh sát đi được <b>xa hơn</b> → phạm vi <b>rộng hơn</b> → <b>dễ phủ hơn</b>.<br>
+      Khi T <b>giảm</b>, cảnh sát đi được <b>gần hơn</b> → phạm vi <b>hẹp hơn</b> → <b>khó phủ hơn</b>.<br><br>
+      Nghĩa là: có một <b>ngưỡng T*</b> mà:<br>
+      • T < T* → ❌ luôn thất bại<br>
+      • T ≥ T* → ✅ luôn thành công<br><br>
+      <b style="font-size:1rem">→ Dùng Binary Search để tìm T* chỉ trong ~27 bước!</b>
+    </div>
+  </div>
+
+  <!-- Bước 5: Slider để tự khám phá -->
+  <div class="p">
+    <div class="pt"><span class="icon">🎮</span>Tự khám phá: Kéo thử xem!</div>
+    <p style="font-size:.88rem;margin-bottom:6px">Kéo thanh trượt thay đổi T — quan sát lưới thay đổi. Tìm ngưỡng T* (giá trị nhỏ nhất mà ✅):</p>
     <div class="mono-slider-wrap">
-      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>T = 0</span><span id="monoTLabel">T = 0</span><span>T = 50</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text2)"><span>T = 0</span><span id="monoTLabel" style="font-weight:700;font-size:1rem;color:var(--accent)">T = 0</span><span>T = 50</span></div>
       <input type="range" class="mono-slider" id="monoSlider" min="0" max="50" value="0" oninput="updateMono(+this.value)">
     </div>
+    <div id="monoGridDynamic"></div>
     <div class="mono-result" id="monoResult"></div>
-  </div>
-  <div class="p">
-    <div class="pt"><span class="icon">📊</span>Phạm vi cảnh sát với T = <span id="monoT2">0</span></div>
-    <div id="monoSegs"></div>
-  </div>
-  <div class="why insight">
-    <b>T nhỏ</b> → phạm vi hẹp → nhiều cột không được phủ → ❌ KHÔNG khả thi<br>
-    <b>T lớn</b> → phạm vi rộng → tất cả cột đều có cảnh sát phủ → ✅ Khả thi<br><br>
-    Khi T tăng, phạm vi <b>chỉ có thể mở rộng hoặc giữ nguyên</b>, không bao giờ thu hẹp.<br>
-    → <b>Tính đơn điệu!</b> → Dùng <b>Binary Search trên kết quả T</b>!
-  </div>
-  <div class="why">
-    Thay vì thử tất cả T từ 0 đến max, ta dùng BS: mỗi bước loại <b>một nửa</b> không gian tìm kiếm.<br>
-    Chỉ cần <b>~27 lần kiểm tra</b> thay vì hàng triệu giá trị T!
+    <div id="monoSegs" style="display:none"></div>
+    <span id="monoT2" style="display:none">0</span>
   </div>
 </div>
 
@@ -385,7 +417,7 @@ function goPhase(p){
   curPhase=p;
   document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
-  if(p===2) updateMono(+document.getElementById('monoSlider').value);
+  if(p===2){initMonoStatic();updateMono(+document.getElementById('monoSlider').value);}
   if(p===4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -527,22 +559,90 @@ function checkFeasible(T){
   return true;
 }
 
+// Vẽ lưới trực quan: mỗi hàng là 1 CS, ô sáng = CS đi tới được
+function renderMonoGrid(elId, T){
+  const N=n();
+  let segs=computeSegs(T);
+  // Tìm cột nào có ít nhất 1 CS phủ tới
+  let colCovered=new Array(N+1).fill(false);
+  segs.forEach(s=>{for(let c=s.L;c<=s.R;c++)colCovered[c]=true;});
+
+  let h='<table class="grid-table"><tr><td class="hdr" style="width:90px"></td>';
+  for(let c=1;c<=N;c++){
+    let bg=colCovered[c]?'background:var(--green-bg);color:var(--green);font-weight:700':'background:var(--red-bg);color:var(--red);font-weight:700';
+    h+=`<td class="hdr" style="${bg}">Cột ${c} ${colCovered[c]?'✓':'✗'}</td>`;
+  }
+  h+='</tr>';
+  for(let i=0;i<N;i++){
+    let s=segs[i];
+    let steps=Math.floor(T/police[i].t);
+    h+=`<tr><td class="hdr" style="font-size:.7rem;text-align:left;padding-left:4px">👮CS${i+1}<br>c=${s.c}, t=${s.t}<br>đi ${steps} bước</td>`;
+    for(let c=1;c<=N;c++){
+      let isHome=police[i].c===c;
+      let inRange=c>=s.L && c<=s.R;
+      let bg='';let txt='';
+      if(isHome){
+        bg='background:'+COLORS[i%COLORS.length]+';color:#fff;font-weight:700';
+        txt='🏠';
+      }else if(inRange){
+        bg='background:'+COLORS[i%COLORS.length]+'33;border:2px dashed '+COLORS[i%COLORS.length];
+        txt='↔';
+      }
+      h+=`<td style="${bg};font-size:.75rem">${txt}</td>`;
+    }
+    h+='</tr>';
+  }
+  // Dòng tổng kết
+  h+='<tr><td class="hdr" style="font-weight:700;font-size:.75rem">Kết quả</td>';
+  for(let c=1;c<=N;c++){
+    let ok=colCovered[c];
+    h+=`<td style="background:${ok?'var(--green)':'var(--red)'};color:#fff;font-weight:700;font-size:.85rem">${ok?'✅':'❌'}</td>`;
+  }
+  h+='</tr></table>';
+  document.getElementById(elId).innerHTML=h;
+}
+
+function renderMonoTable(){
+  const N=n();
+  let tbody='';
+  let testValues=[0,5,8,9,10,15,20,30];
+  for(let T of testValues){
+    let ok=checkFeasible(T);
+    let stepInfo=police.map((p,i)=>Math.floor(T/p.t)+'bước').join(', ');
+    tbody+=`<tr>
+      <td style="font-weight:700">T = ${T}</td>
+      <td style="font-size:.8rem">${police.map((p,i)=>`CS${i+1}: ${Math.floor(T/p.t)}`).join(' | ')}</td>
+      <td style="font-weight:700;color:${ok?'var(--green)':'var(--red)'}">${ok?'✅ Có':'❌ Không'}</td>
+      <td style="font-weight:700;color:${ok?'var(--green)':'var(--red)'}"><span style="font-size:1.1rem">${ok?'✅':'❌'}</span></td>
+    </tr>`;
+  }
+  document.getElementById('monoTable').innerHTML=tbody;
+}
+
+function initMonoStatic(){
+  renderMonoGrid('monoGrid0', 0);
+  renderMonoGrid('monoGrid10', 10);
+  renderMonoTable();
+}
+
 function updateMono(T){
   document.getElementById('monoTLabel').textContent=`T = ${T}`;
   document.getElementById('monoT2').textContent=T;
   let ok=checkFeasible(T);
+  const N=n();
+
+  renderMonoGrid('monoGridDynamic', T);
+
   let segs=computeSegs(T);
   let coveredCols=new Set();
   segs.forEach(s=>{for(let c=s.L;c<=s.R;c++)coveredCols.add(c);});
-  const N=n();
   let uncovered=[];for(let c=1;c<=N;c++)if(!coveredCols.has(c))uncovered.push(c);
 
   document.getElementById('monoResult').innerHTML=`
-    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${ok?'✅ Khả thi':'❌ Không khả thi'}</div>T = ${T}</div>
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val" style="font-size:1.5rem">${ok?'✅ Phủ hết!':'❌ Chưa phủ hết'}</div><div style="font-size:.85rem">T = ${T}</div></div>
     <div class="mono-card"><div class="val">${coveredCols.size}/${N}</div>Cột được phủ</div>
-    ${uncovered.length?`<div class="mono-card ng"><div class="val">${uncovered.join(', ')}</div>Cột thiếu</div>`:''}
+    ${uncovered.length?`<div class="mono-card ng"><div class="val">${uncovered.join(', ')}</div>Cột chưa có ai</div>`:''}
   `;
-  renderSegChart('monoSegs',T,segs);
 }
 
 function renderSegChart(elId,T,segs,highlightCol,assignMap){
