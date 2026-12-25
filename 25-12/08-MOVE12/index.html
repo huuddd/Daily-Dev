@@ -200,6 +200,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -507,6 +508,98 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+  <div class="sol">
+
+    <h2 style="border-bottom:none;margin-bottom:4px">📝 Mã giả — MOVE12</h2>
+    <p style="color:var(--text2);font-size:.88rem;margin-bottom:16px">Toàn bộ thuật toán gói gọn trong 3 phần: Binary Search + tính đoạn + Greedy Check bằng Min-Heap.</p>
+
+    <!-- Phần 1: Tổng quan -->
+    <div class="p" style="border-left:4px solid var(--accent)">
+      <div class="pt"><span class="icon">🔍</span>Phần 1: Binary Search trên đáp án T</div>
+<pre style="font-size:.88rem;line-height:1.7"><code class="language-plaintext">lo ← 0
+hi ← max(t[i]) × n          <span style="color:var(--text2)">// cận trên: CS chậm nhất đi hết n cột</span>
+ans ← hi
+
+<b>while</b> lo ≤ hi:
+    mid ← (lo + hi) / 2
+    <b>if</b> check(mid):            <span style="color:var(--green)">// ✅ T = mid đủ → thử nhỏ hơn</span>
+        ans ← mid
+        hi ← mid − 1
+    <b>else</b>:                     <span style="color:var(--red)">// ❌ T = mid thiếu → cần lớn hơn</span>
+        lo ← mid + 1
+
+<b>return</b> ans</code></pre>
+      <div class="why">Binary Search hoạt động vì tính <b>đơn điệu</b>: T nhỏ → khó phủ, T lớn → dễ phủ. Có ngưỡng T* mà dưới thì ❌, trên thì ✅. Ta tìm T* trong ~27 bước.</div>
+    </div>
+
+    <!-- Phần 2: Tính đoạn -->
+    <div class="p" style="border-left:4px solid var(--purple)">
+      <div class="pt"><span class="icon">📐</span>Phần 2: Tính phạm vi [L, R] mỗi cảnh sát</div>
+<pre style="font-size:.88rem;line-height:1.7"><code class="language-plaintext"><span style="color:var(--text2)">// Với thời gian T, CS thứ i đi được bao nhiêu bước?</span>
+<b>for</b> i ← 1 to n:
+    steps ← T / t[i]              <span style="color:var(--text2)">// số bước đi được (chia lấy phần nguyên)</span>
+    L[i] ← max(1, c[i] − steps)   <span style="color:var(--text2)">// cột trái nhất có thể tới</span>
+    R[i] ← min(n, c[i] + steps)   <span style="color:var(--text2)">// cột phải nhất có thể tới</span>
+
+<span style="color:var(--text2)">// Sắp xếp theo L tăng dần (cùng L thì R tăng dần)</span>
+sort các đoạn [L[i], R[i]] theo L</code></pre>
+      <div class="why"><b>Ví dụ:</b> CS1 ở cột 5, t=10, T=20 → steps = 20/10 = 2 → L=3, R=5+2=7 (giới hạn n) → phạm vi [3, 5].</div>
+    </div>
+
+    <!-- Phần 3: Greedy Check -->
+    <div class="p" style="border-left:4px solid var(--green)">
+      <div class="pt"><span class="icon">✅</span>Phần 3: Greedy Check — Duyệt cột + Min-Heap</div>
+<pre style="font-size:.88rem;line-height:1.7"><code class="language-plaintext"><b>function</b> check(T):
+    Tính [L[i], R[i]] cho mỗi CS         <span style="color:var(--text2)">// Phần 2 ở trên</span>
+    Sắp xếp theo L tăng dần
+
+    heap ← Min-Heap rỗng (theo R)
+    p ← 0                                 <span style="color:var(--text2)">// con trỏ đoạn</span>
+
+    <b>for</b> col ← 1 to n:                     <span style="color:var(--text2)">// duyệt từng cột trái → phải</span>
+
+        <span style="color:var(--accent)">// Bước 1: Thêm mọi CS có L ≤ col vào heap</span>
+        <b>while</b> p &lt; n <b>and</b> L[p] ≤ col:
+            heap.push(R[p])
+            p ← p + 1
+
+        <span style="color:var(--accent)">// Bước 2: Bỏ CS đã "hết hạn" (R &lt; col)</span>
+        <b>while</b> heap không rỗng <b>and</b> heap.top() &lt; col:
+            heap.pop()
+
+        <span style="color:var(--accent)">// Bước 3: Chọn CS có R nhỏ nhất → gán cho cột</span>
+        <b>if</b> heap rỗng:
+            <b>return</b> false               <span style="color:var(--red)">// ❌ không ai phủ được cột này</span>
+        heap.pop()                        <span style="color:var(--green)">// ✅ lấy CS deadline gấp nhất</span>
+
+    <b>return</b> true                           <span style="color:var(--green)">// ✅ tất cả n cột đều có CS</span></code></pre>
+
+      <div class="why">
+        <b>Tại sao chọn R nhỏ nhất?</b><br>
+        CS có R nhỏ = "deadline gấp" — chỉ dùng được ở vài cột gần. Nếu không dùng ngay, cột tiếp theo nó sẽ hết hạn (R &lt; col) → mất cơ hội vĩnh viễn. CS có R lớn = "deadline xa" — vẫn dùng được ở cột sau → không gấp.
+      </div>
+    </div>
+
+    <!-- Phần 4: Độ phức tạp -->
+    <div class="p" style="border-left:4px solid var(--yellow)">
+      <div class="pt"><span class="icon">⚡</span>Độ phức tạp tổng</div>
+<pre style="font-size:.88rem;line-height:1.7"><code class="language-plaintext">Binary Search:  O(log maxT) ≈ 27 vòng lặp
+  Mỗi vòng:
+    Tính đoạn:  O(n)
+    Sắp xếp:   O(n log n)
+    Greedy:     O(n log n)      <span style="color:var(--text2)">// n lần push/pop heap</span>
+
+<b>Tổng: O(n log n × log maxT)</b>
+     ≈ 10⁴ × 14 × 27 ≈ <b style="color:var(--green)">3.8 × 10⁶ thao tác</b>
+
+So với Brute Force: O(n! × n) ≈ <b style="color:var(--red)">∞</b></code></pre>
+    </div>
+
+  </div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -522,8 +615,10 @@ let n=()=>police.length;
 
 // ===== TABS =====
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 
