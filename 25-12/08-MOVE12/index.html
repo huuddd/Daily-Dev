@@ -324,8 +324,79 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: BS + Greedy ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- ====== GIẢI THÍCH TRỰC QUAN ====== -->
+
+  <!-- Bước 1: Bài toán con -->
   <div class="p">
-    <div class="pt"><span class="icon">🔍</span>Binary Search + Greedy Matching</div>
+    <div class="pt"><span class="icon">🧩</span>Bước 1: Hiểu bài toán con</div>
+    <p style="font-size:.92rem;margin-bottom:10px">Ở Phase 3, ta biết <b>Binary Search trên T</b>. Nhưng mỗi lần thử T, ta phải trả lời:</p>
+    <div class="why teacher" style="font-size:.95rem">
+      <b>"Với thời gian T, có cách gán mỗi cảnh sát vào đúng 1 cột, sao cho mọi cột đều có người không?"</b>
+    </div>
+    <p style="font-size:.88rem;margin:10px 0">Với T cho trước, mỗi cảnh sát đi được một đoạn cột. Ví dụ T = 10:</p>
+    <div id="greedySegVis"></div>
+    <p style="font-size:.88rem;margin-top:8px;color:var(--text2)">Mỗi thanh màu = phạm vi cột mà cảnh sát đó có thể tới. Bài toán: <b>chọn mỗi thanh 1 cột, sao cho 5 cột đều được chọn</b>.</p>
+  </div>
+
+  <!-- Bước 2: Chiến lược tham lam -->
+  <div class="p">
+    <div class="pt"><span class="icon">🤔</span>Bước 2: Tại sao "Deadline sớm nhất trước"?</div>
+    <p style="font-size:.9rem;margin-bottom:10px">Hãy tưởng tượng bạn có <b>5 bài tập</b>, mỗi bài có hạn nộp (deadline) khác nhau. Bạn chỉ làm được <b>1 bài mỗi ngày</b>. Làm bài nào trước?</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0">
+      <div style="flex:1;min-width:200px;padding:12px;border-radius:8px;border:2px solid var(--green);background:var(--green-bg)">
+        <div style="font-weight:700;color:var(--green);margin-bottom:6px">✅ Cách đúng</div>
+        <div style="font-size:.85rem">Làm bài <b>sắp hết hạn trước</b>!<br>Vì nếu không làm ngay, nó sẽ <b>quá hạn</b> → trượt.</div>
+      </div>
+      <div style="flex:1;min-width:200px;padding:12px;border-radius:8px;border:2px solid var(--red);background:var(--red-bg)">
+        <div style="font-weight:700;color:var(--red);margin-bottom:6px">❌ Cách sai</div>
+        <div style="font-size:.85rem">Làm bài còn <b>nhiều thời gian</b> trước → bài sắp hết hạn <b>bị trượt</b>!</div>
+      </div>
+    </div>
+    <div class="why" style="margin-top:8px">
+      Tương tự: mỗi cảnh sát phủ được đoạn [L, <b>R</b>]. Giá trị <b>R</b> chính là "deadline" — cảnh sát có R nhỏ <b>không thể chờ</b>, phải gán sớm. Nếu bỏ qua, sau này sẽ không còn cột nào trong tầm với!
+    </div>
+  </div>
+
+  <!-- Bước 3: Ví dụ cụ thể từng bước -->
+  <div class="p">
+    <div class="pt"><span class="icon">🔬</span>Bước 3: Duyệt từng bước (T = 10)</div>
+    <p style="font-size:.88rem;margin-bottom:6px">Nhấn ▶ để xem từng bước, hoặc nhấn từng nút:</p>
+    <div class="ctrls" style="margin-bottom:10px">
+      <button class="btn primary" id="btnGreedyPlay" onclick="greedyAutoPlay()">▶ Chạy từng bước</button>
+      <button class="btn" onclick="greedyReset()">🔄 Reset</button>
+    </div>
+    <div id="greedyWalkthrough"></div>
+  </div>
+
+  <!-- Bước 4: Counter-example -->
+  <div class="p" id="greedyCounterBox" style="display:none">
+    <div class="pt"><span class="icon">⚠️</span>Nếu KHÔNG chọn R nhỏ nhất thì sao?</div>
+    <div id="greedyCounter"></div>
+  </div>
+
+  <!-- Bước 5: Tổng kết chiến lược -->
+  <div class="p" id="greedySummaryBox" style="display:none;border:2px solid var(--green);background:var(--green-bg)">
+    <div class="pt"><span class="icon">🎯</span>Tóm tắt thuật toán</div>
+    <div style="font-size:.9rem;line-height:1.8">
+      <b>Binary Search</b> trên T (thời gian):<br>
+      &nbsp;&nbsp;1️⃣ Tính đoạn [L<sub>i</sub>, R<sub>i</sub>] cho mỗi cảnh sát<br>
+      &nbsp;&nbsp;2️⃣ <b>Sắp xếp</b> theo L (trái)<br>
+      &nbsp;&nbsp;3️⃣ Duyệt cột 1 → n, dùng <b>Min-Heap</b> theo R:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Thêm vào heap mọi CS có L ≤ cột hiện tại<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Bỏ CS có R < cột (hết hạn)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Lấy CS có <b>R nhỏ nhất</b> → gán cho cột<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• Heap rỗng → ❌ thất bại<br>
+      &nbsp;&nbsp;4️⃣ Duyệt hết → ✅ → thu hẹp hi<br>
+    </div>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <!-- ====== MÔ PHỎNG TƯƠNG TÁC (giữ nguyên) ====== -->
+  <div class="p" style="border-top:3px solid var(--accent)">
+    <div class="pt"><span class="icon">🎮</span>Mô phỏng tương tác: Tự chạy Binary Search</div>
+    <p style="font-size:.85rem;color:var(--text2);margin-bottom:10px">Đã hiểu nguyên lý? Giờ xem thuật toán chạy trên dữ liệu thực!</p>
     <div class="ctrls">
       <button class="btn primary" id="btnPlayBS" onclick="togglePlayBS()">▶ Chạy</button>
       <button class="btn" id="btnStepBS" onclick="doStepBS()">⏭ Bước BS</button>
@@ -418,6 +489,7 @@ function goPhase(p){
   document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
   if(p===2){initMonoStatic();updateMono(+document.getElementById('monoSlider').value);}
+  if(p===3){initGreedyExplain();}
   if(p===4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -678,6 +750,209 @@ function renderSegChart(elId,T,segs,highlightCol,assignMap){
   });
   h+='</div>';
   document.getElementById(elId).innerHTML=h;
+}
+
+// ===== GREEDY WALKTHROUGH (concrete example) =====
+let greedyStep=0, greedyTimer=null;
+
+function initGreedyExplain(){
+  // Show segments for T=10
+  const T=10, N=n();
+  let segs=computeSegs(T);
+  let sortedSegs=[...segs].sort((a,b)=>a.L-b.L||a.R-b.R);
+
+  // Segment visualization
+  let h='<div style="margin:8px 0">';
+  sortedSegs.forEach((s,idx)=>{
+    let col=COLORS[s.id%COLORS.length];
+    let steps=Math.floor(T/s.t);
+    let cells='';
+    for(let c=1;c<=N;c++){
+      let inR=c>=s.L&&c<=s.R;
+      let isHome=c===s.c;
+      let bg=isHome?col:inR?col+'44':'var(--bg3)';
+      let brd=inR?`2px solid ${col}`:'1px solid var(--border)';
+      let txt=isHome?'🏠':inR?'·':'';
+      cells+=`<td style="width:40px;height:32px;text-align:center;background:${bg};border:${brd};border-radius:4px;color:${isHome?'#fff':'var(--text2)'};font-size:.75rem">${txt}</td>`;
+    }
+    h+=`<div style="display:flex;align-items:center;gap:6px;margin:3px 0">
+      <div style="width:120px;font-size:.78rem;text-align:right;color:var(--text2);flex-shrink:0">👮CS${s.id+1} [${s.L}..${s.R}]<br><span style="font-size:.7rem">R=<b style="color:${col}">${s.R}</b></span></div>
+      <table style="border-collapse:separate;border-spacing:2px"><tr>${cells}</tr></table>
+    </div>`;
+  });
+  // Column headers
+  h+='<div style="display:flex;align-items:center;gap:6px;margin-top:4px"><div style="width:120px"></div><table style="border-collapse:separate;border-spacing:2px"><tr>';
+  for(let c=1;c<=N;c++) h+=`<td style="width:40px;text-align:center;font-size:.72rem;font-weight:700;color:var(--text2)">Cột ${c}</td>`;
+  h+='</tr></table></div></div>';
+  document.getElementById('greedySegVis').innerHTML=h;
+
+  greedyReset();
+}
+
+function greedyReset(){
+  greedyStep=0;
+  if(greedyTimer){clearInterval(greedyTimer);greedyTimer=null;}
+  document.getElementById('btnGreedyPlay').textContent='▶ Chạy từng bước';
+  document.getElementById('greedyCounterBox').style.display='none';
+  document.getElementById('greedySummaryBox').style.display='none';
+  renderGreedyStep();
+}
+
+function renderGreedyStep(){
+  const T=10, N=n();
+  let segs=computeSegs(T).sort((a,b)=>a.L-b.L||a.R-b.R);
+  // segs order for default data: CS4[1,3], CS5[2,2], CS2[2,4], CS3[3,3], CS1[4,5]
+
+  // Simulate greedy up to greedyStep
+  let heap=[], p=0, assigned={}, heapLog=[], colsDone=0;
+  let steps=[];
+
+  for(let col=1;col<=N;col++){
+    let added=[];
+    while(p<N&&segs[p].L<=col){
+      heap.push({R:segs[p].R, id:segs[p].id});
+      added.push(segs[p]);
+      p++;
+    }
+    // Remove expired
+    heap=heap.filter(x=>x.R>=col);
+    heap.sort((a,b)=>a.R-b.R);
+
+    let chosen=null;
+    if(heap.length>0){
+      chosen=heap.shift();
+      assigned[col]={csId:chosen.id, R:chosen.R};
+    }
+
+    steps.push({col, added, heapBefore:[...heap], chosen, heapAfter:[...heap], failed:!chosen});
+    if(!chosen) break;
+  }
+
+  // Render up to greedyStep
+  let maxStep=Math.min(greedyStep, steps.length);
+  let h='';
+
+  // Header: column status
+  h+='<div style="display:flex;gap:2px;margin-bottom:10px">';
+  for(let c=1;c<=N;c++){
+    let done=false,csName='';
+    for(let s=0;s<maxStep;s++){
+      if(steps[s].col===c && steps[s].chosen){
+        done=true; csName=`CS${steps[s].chosen.id+1}`;
+      }
+    }
+    let isActive=maxStep<steps.length && steps[maxStep] && steps[maxStep].col===c;
+    let bg=done?'var(--green)':isActive?'var(--yellow)':'var(--bg3)';
+    let clr=done?'#fff':isActive?'var(--text)':'var(--text2)';
+    h+=`<div style="flex:1;text-align:center;padding:8px 4px;border-radius:8px;background:${bg};color:${clr};font-weight:700;font-size:.85rem;transition:.3s">
+      Cột ${c}<br><span style="font-size:.75rem">${done?'✅'+csName:isActive?'👈 đang xét':'—'}</span>
+    </div>`;
+  }
+  h+='</div>';
+
+  // Show each completed step
+  for(let s=0;s<maxStep;s++){
+    let st=steps[s];
+    let col=COLORS[st.chosen?st.chosen.id%COLORS.length:0];
+    h+=`<div style="padding:10px;margin:6px 0;border-radius:8px;border-left:4px solid ${st.chosen?'var(--green)':'var(--red)'};background:var(--bg3);font-size:.85rem">`;
+    h+=`<b>Cột ${st.col}:</b> `;
+    if(st.added.length>0){
+      h+=`Thêm vào heap: ${st.added.map(a=>`<span style="color:${COLORS[a.id%COLORS.length]};font-weight:700">CS${a.id+1}[${a.L}..${a.R}]</span>`).join(', ')}. `;
+    }
+    if(st.chosen){
+      h+=`Heap có ${st.heapAfter.length+1} phần tử → chọn <b style="color:var(--green)">R=${st.chosen.R} (CS${st.chosen.id+1})</b> vì R nhỏ nhất → ✅`;
+    }else{
+      h+=`<b style="color:var(--red)">Heap rỗng → ❌ THẤT BẠI</b>`;
+    }
+    h+='</div>';
+  }
+
+  // Show current step preview
+  if(maxStep < steps.length && greedyStep>0){
+    // Will be shown on next click
+  }
+
+  if(maxStep===0){
+    h+=`<div style="padding:12px;text-align:center;color:var(--text2);font-size:.88rem">
+      Nhấn <b>"▶ Chạy từng bước"</b> để bắt đầu duyệt từ cột 1 → cột ${N}
+    </div>`;
+  }
+
+  if(maxStep>=N){
+    h+=`<div style="padding:12px;margin-top:10px;border-radius:8px;background:var(--green-bg);border:2px solid var(--green);text-align:center;font-size:.95rem">
+      ✅ <b>Tất cả ${N} cột đều có cảnh sát!</b> → T = 10 khả thi → Binary Search thu hẹp hi
+    </div>`;
+    document.getElementById('greedyCounterBox').style.display='block';
+    renderGreedyCounter();
+    document.getElementById('greedySummaryBox').style.display='block';
+  }
+
+  document.getElementById('greedyWalkthrough').innerHTML=h;
+}
+
+function greedyAutoPlay(){
+  if(greedyTimer){
+    clearInterval(greedyTimer);greedyTimer=null;
+    document.getElementById('btnGreedyPlay').textContent='▶ Tiếp tục';
+    return;
+  }
+  document.getElementById('btnGreedyPlay').textContent='⏸ Dừng';
+  greedyTimer=setInterval(()=>{
+    greedyStep++;
+    renderGreedyStep();
+    if(greedyStep>=n()){
+      clearInterval(greedyTimer);greedyTimer=null;
+      document.getElementById('btnGreedyPlay').textContent='✅ Xong';
+    }
+  },1200);
+}
+
+function renderGreedyCounter(){
+  // Show what happens if we DON'T pick smallest R at column 2
+  const T=10,N=n();
+  let segs=computeSegs(T).sort((a,b)=>a.L-b.L||a.R-b.R);
+  // At col 2: heap has CS5(R=2) and CS2(R=4). Correct: pick CS5(R=2).
+  // Wrong: pick CS2(R=4). Then at col 3: heap has CS5(R=2) but R=2 < 3 → expired! CS3(R=3). Only CS3.
+  // Col 4: nothing left that reaches col 4 (CS1[4,5] added). Ok CS1 → col4.
+  // Col 5: heap empty → FAIL!
+
+  let h=`<div style="font-size:.88rem;margin-bottom:10px">Ở <b>Cột 2</b>, heap có: <span style="color:var(--green);font-weight:700">CS5(R=2)</span> và <span style="color:var(--accent);font-weight:700">CS2(R=4)</span>.</div>`;
+
+  h+=`<div style="display:flex;gap:12px;flex-wrap:wrap">`;
+
+  // Correct choice
+  h+=`<div style="flex:1;min-width:220px;padding:12px;border:2px solid var(--green);border-radius:8px;background:var(--green-bg)">
+    <div style="font-weight:700;color:var(--green);margin-bottom:6px">✅ Chọn R nhỏ nhất (CS5, R=2)</div>
+    <div style="font-size:.82rem;line-height:1.6">
+      Cột 2 → CS5 (R=2, dùng ngay trước khi hết hạn)<br>
+      Cột 3 → CS3 hoặc CS2 (vẫn còn nhiều lựa chọn)<br>
+      Cột 4 → CS2 (R=4, vẫn trong tầm)<br>
+      Cột 5 → CS1 (R=5) ✅<br>
+      <b>→ Thành công! Phủ hết 5 cột</b>
+    </div>
+  </div>`;
+
+  // Wrong choice
+  h+=`<div style="flex:1;min-width:220px;padding:12px;border:2px solid var(--red);border-radius:8px;background:var(--red-bg)">
+    <div style="font-weight:700;color:var(--red);margin-bottom:6px">❌ Chọn R lớn (CS2, R=4) — sai!</div>
+    <div style="font-size:.82rem;line-height:1.6">
+      Cột 2 → CS2 (R=4, lãng phí — vẫn còn hạn lâu)<br>
+      Cột 3 → CS5? <b style="color:var(--red)">KHÔNG! R=2 < 3 → hết hạn rồi!</b><br>
+      Cột 3 → CS3 (R=3, bắt buộc)<br>
+      Cột 4 → CS1 (R=5)<br>
+      Cột 5 → <b style="color:var(--red)">HEAP RỖNG → THẤT BẠI!</b><br>
+      <b>→ Lẽ ra phủ được mà bị hỏng vì chọn sai!</b>
+    </div>
+  </div>`;
+
+  h+=`</div>`;
+
+  h+=`<div class="why" style="margin-top:10px">
+    <b>Bài học:</b> CS5 có R=2, nghĩa là nó CHỈ dùng được ở cột 1 hoặc 2. Nếu ở cột 2 không dùng nó, thì <b>mãi mãi mất cơ hội</b>. Trong khi CS2 (R=4) vẫn dùng được ở cột 3, 4 → không gấp.<br><br>
+    <b style="color:var(--accent)">→ Luôn ưu tiên "deadline gấp nhất" = R nhỏ nhất = Min-Heap!</b>
+  </div>`;
+
+  document.getElementById('greedyCounter').innerHTML=h;
 }
 
 // ===== BINARY SEARCH + GREEDY =====
