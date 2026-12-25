@@ -10,462 +10,780 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
 <style>
-:root {
-  --bg: #f8fafc; --bg2: #ffffff; --bg3: #f1f5f9;
-  --text: #1e293b; --text2: #64748b; --text3: #94a3b8;
-  --accent: #3b82f6; --accent2: #60a5fa; --accent-bg: #eff6ff;
-  --green: #22c55e; --red: #ef4444; --yellow: #f59e0b; --purple: #a855f7;
-  --border: #e2e8f0; --shadow: 0 1px 3px rgba(0,0,0,.08);
-  --radius: 10px;
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
 }
-@media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;
-    --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
-    --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
-    --green:#4ade80;--red:#f87171;--yellow:#fbbf24;--purple:#c084fc;
-    --border:#334155;--shadow:0 1px 3px rgba(0,0,0,.3);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
   --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
   --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
-  --green:#4ade80;--red:#f87171;--yellow:#fbbf24;--purple:#c084fc;
-  --border:#334155;--shadow:0 1px 3px rgba(0,0,0,.3);
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
 }
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
-.container{max-width:960px;margin:0 auto;padding:16px;}
-h1{font-size:1.5rem;margin-bottom:8px;text-align:center;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.subtitle{text-align:center;color:var(--text2);font-size:.9rem;margin-bottom:16px;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-voi{background:var(--red-bg);color:var(--red)}
+.badge-bs{background:var(--accent-bg);color:var(--accent)}
+.badge-greedy{background:var(--green-bg);color:var(--green)}
 
 /* Tabs */
-.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid var(--border);padding-bottom:0;}
-.tab{padding:10px 20px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.95rem;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;}
-.tab:hover{color:var(--text);}
-.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
-.tab-content{display:none;}
-.tab-content.active{display:block;}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
 
-/* Simulation Panel */
-.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);}
-.panel-title{font-weight:600;font-size:.95rem;margin-bottom:10px;color:var(--accent);}
+/* Panels */
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
 
-/* Grid */
-.grid-container{position:relative;margin:16px 0;}
-.grid-wrap{overflow-x:auto;}
-.grid{display:inline-grid;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
-.cell{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;background:var(--bg2);transition:.3s;}
-.cell.header{background:var(--bg3);color:var(--text2);font-size:.7rem;}
-.cell.police{background:var(--accent-bg);color:var(--accent);position:relative;}
-.cell.police::after{content:'👮';font-size:1.1rem;}
-.cell.target{outline:2px dashed var(--yellow);outline-offset:-2px;}
-.cell.covered{background:rgba(34,197,94,.15);}
-.cell.range{background:rgba(96,165,250,.1);}
-.cell.assigned{background:rgba(34,197,94,.25);}
-.cell.failed{background:rgba(239,68,68,.15);}
+/* Phase navigation */
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+/* WHY box */
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+/* Grid vis */
+.grid-vis{overflow-x:auto;margin:10px 0}
+.grid-table{border-collapse:separate;border-spacing:2px}
+.grid-table td{width:44px;height:44px;text-align:center;border-radius:6px;font-size:.72rem;font-weight:600;border:1px solid var(--border);background:var(--bg2);transition:.3s;position:relative}
+.grid-table td.hdr{background:var(--bg3);color:var(--text2);font-size:.68rem}
+.grid-table td.police-cell{background:var(--accent-bg);color:var(--accent)}
+.grid-table td.target-col{box-shadow:inset 0 -3px 0 var(--yellow)}
+.grid-table td.in-range{background:rgba(96,165,250,.12)}
+.grid-table td.assigned-cell{background:var(--green-bg);color:var(--green)}
+.grid-table td.failed-cell{background:var(--red-bg)}
+
+/* Brute force */
+.perm-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.perm-card{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.78rem;background:var(--bg2);transition:.3s;min-width:120px}
+.perm-card.best{border-color:var(--green);background:var(--green-bg)}
+.perm-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.perm-card .perm-time{font-weight:700;font-size:.9rem}
+.perm-card .perm-assign{color:var(--text2);font-size:.7rem}
+.counter-box{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg3);border-radius:8px;font-size:.88rem;margin:6px 0}
+.counter-box .big{font-size:1.4rem;font-weight:800;color:var(--red)}
+
+/* Monotonicity slider */
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--red),var(--yellow),var(--green));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+.mono-result{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.mono-card{flex:1;min-width:140px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem;border:2px solid var(--border)}
+.mono-card.ok{border-color:var(--green);background:var(--green-bg)}
+.mono-card.ng{border-color:var(--red);background:var(--red-bg)}
+.mono-card .val{font-size:1.3rem;font-weight:800}
+
+/* Segment bars */
+.seg-chart{position:relative;margin:12px 0}
+.seg-row{display:flex;align-items:center;gap:6px;margin:4px 0;height:28px}
+.seg-label{width:72px;font-size:.75rem;color:var(--text2);text-align:right;flex-shrink:0}
+.seg-track{flex:1;height:28px;position:relative;background:var(--bg3);border-radius:4px;overflow:hidden}
+.seg-bar{position:absolute;top:2px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;color:#fff;transition:.4s}
+.seg-home{position:absolute;top:0;width:3px;height:28px;background:var(--text);border-radius:2px;z-index:2}
+.col-marker{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--yellow);z-index:3}
+.col-marker-label{position:absolute;top:-18px;font-size:.65rem;font-weight:700;color:var(--yellow);transform:translateX(-50%)}
+
+/* Heap vis */
+.heap-wrap{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:10px;background:var(--bg3);border-radius:8px;align-items:center}
+.heap-chip{padding:5px 12px;border-radius:16px;font-size:.8rem;font-weight:700;color:#fff;transition:.3s}
+.heap-chip.top{transform:scale(1.1);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+/* BS vis */
+.bs-track{position:relative;height:36px;margin:20px 0 30px;background:var(--bg3);border-radius:18px;overflow:visible}
+.bs-range{position:absolute;top:0;height:100%;border-radius:18px;transition:.4s}
+.bs-ptr{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;transition:.4s;z-index:2}
+.bs-ptr-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap}
+.bs-ptr-val{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--text2);white-space:nowrap}
+.bs-history{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.bs-step{padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:600}
+.bs-step.ok{background:var(--green-bg);color:var(--green)}
+.bs-step.ng{background:var(--red-bg);color:var(--red)}
+
+/* Complexity chart */
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
 
 /* Controls */
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;}
-.btn{padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.85rem;transition:.2s;}
-.btn:hover{background:var(--accent-bg);border-color:var(--accent);}
-.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
-.btn.primary:hover{opacity:.85;}
-.btn:disabled{opacity:.4;cursor:not-allowed;}
-select,input[type=range]{padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);font-size:.85rem;}
-
-/* BS Number Line */
-.bs-line{position:relative;height:40px;margin:16px 0;background:var(--bg3);border-radius:20px;overflow:hidden;}
-.bs-fill{position:absolute;top:0;height:100%;background:var(--accent-bg);transition:.4s;border-radius:20px;}
-.bs-marker{position:absolute;top:-6px;width:2px;height:52px;transition:.4s;}
-.bs-label{position:absolute;top:-24px;font-size:.7rem;font-weight:600;white-space:nowrap;transform:translateX(-50%);}
-.bs-val{position:absolute;bottom:-20px;font-size:.65rem;color:var(--text2);transform:translateX(-50%);}
-
-/* Segments */
-.seg-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.8rem;}
-.seg-bar{height:20px;border-radius:4px;position:relative;transition:.3s;}
-.seg-bar .seg-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:.65rem;font-weight:600;color:#fff;white-space:nowrap;}
-
-/* Heap */
-.heap-container{display:flex;flex-wrap:wrap;gap:4px;min-height:36px;padding:8px;background:var(--bg3);border-radius:6px;}
-.heap-item{padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600;background:var(--accent);color:#fff;transition:.3s;}
-.heap-item.removing{opacity:.3;transform:scale(.8);}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
 
 /* Log */
-.log{max-height:200px;overflow-y:auto;font-size:.8rem;padding:8px;background:var(--bg3);border-radius:6px;font-family:'Fira Code',monospace;}
-.log-entry{padding:2px 0;border-bottom:1px solid var(--border);}
-.log-entry.ok{color:var(--green);}
-.log-entry.fail{color:var(--red);}
-.log-entry.info{color:var(--accent);}
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
 
-/* Status */
-.status{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;}
-.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.85rem;}
-.stat .val{font-weight:700;color:var(--accent);}
-.stat.ok .val{color:var(--green);}
-.stat.ng .val{color:var(--red);}
+/* Stats row */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
 
-/* Input editor */
-.input-editor{display:grid;gap:6px;margin:8px 0;}
-.input-row{display:flex;gap:6px;align-items:center;font-size:.85rem;}
-.input-row input{width:60px;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;}
-.input-row label{min-width:70px;color:var(--text2);}
+/* Input */
+.input-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin:8px 0}
+.input-card{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);font-size:.82rem;display:flex;gap:6px;align-items:center}
+.input-card input{width:50px;padding:3px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;font-size:.82rem}
 
-/* Solution tab */
-.solution-content{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
-.solution-content h1{font-size:1.6rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:24px 0 12px;}
-.solution-content h2{font-size:1.3rem;color:var(--accent);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
-.solution-content h3{font-size:1.1rem;margin:16px 0 8px;}
-.solution-content h4{font-size:1rem;margin:12px 0 6px;}
-.solution-content p{margin:8px 0;}
-.solution-content ul,.solution-content ol{margin:8px 0 8px 20px;}
-.solution-content blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:12px 0;background:var(--accent-bg);border-radius:0 6px 6px 0;color:var(--text);}
-.solution-content pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:12px 0;}
-.solution-content code{font-family:'Fira Code',monospace;font-size:.85rem;}
-.solution-content :not(pre)>code{background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:.85em;}
-.solution-content table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem;}
-.solution-content th,.solution-content td{border:1px solid var(--border);padding:8px 12px;text-align:left;}
-.solution-content th{background:var(--bg3);font-weight:600;}
-.solution-content .mermaid{margin:16px 0;text-align:center;}
-.solution-content img{max-width:100%;}
+/* Solution */
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>Bài 08 — MOVE12 — Điều động (VOI 2012)</h1>
-  <p class="subtitle">Binary Search trên kết quả · Greedy Matching · Priority Queue</p>
+<div class="wrap">
+<h1 class="title">Bài 08 — MOVE12 — Điều động (VOI 2012)</h1>
+<p class="subtitle">
+  <span class="badge badge-voi">VOI 2012</span>
+  <span class="badge badge-bs">Binary Search</span>
+  <span class="badge badge-greedy">Greedy + Heap</span>
+</p>
 
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
-    <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
-  </div>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
 
-  <!-- TAB MÔ PHỎNG -->
-  <div id="tab-sim" class="tab-content active">
-    <div class="panel">
-      <div class="panel-title">📋 Nhập dữ liệu</div>
-      <div id="inputEditor" class="input-editor"></div>
-      <div class="controls">
-        <button class="btn" onclick="addPolice()">+ Thêm CS</button>
-        <button class="btn" onclick="removePolice()">− Bớt CS</button>
-        <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
-      </div>
-    </div>
+<!-- ==================== MÔ PHỎNG ==================== -->
+<div id="tab-sim" class="tc active">
 
-    <div class="panel">
-      <div class="panel-title">🔍 Binary Search trên thời gian T</div>
-      <div class="status" id="bsStatus"></div>
-      <div class="bs-line" id="bsLine"></div>
-      <div style="height:28px"></div>
-      <div class="controls">
-        <button class="btn primary" id="btnPlay" onclick="togglePlay()">▶ Chạy</button>
-        <button class="btn" id="btnStep" onclick="stepBS()">⏭ Bước BS</button>
-        <button class="btn" id="btnStepCheck" onclick="stepCheck()">⏭ Bước Check</button>
-        <button class="btn" onclick="resetSim()">🔄 Reset</button>
-        <label style="font-size:.85rem;color:var(--text2)">Tốc độ</label>
-        <input type="range" id="speed" min="1" max="10" value="5" style="width:100px">
-      </div>
-    </div>
+<!-- Phase nav -->
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Tính đơn điệu</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>BS + Greedy</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
 
-    <div class="panel">
-      <div class="panel-title">🏢 Lưới n × n — Phạm vi cảnh sát với T = <span id="currentT">?</span></div>
-      <div id="segmentViz"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title">📦 Min-Heap (theo cận phải) — Cột đang xét: <span id="currentCol">?</span></div>
-      <div class="heap-container" id="heapViz"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title">📝 Nhật ký thực thi</div>
-      <div class="log" id="logArea"></div>
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:10px">Lưới <b>n × n</b>. Có <b>n cảnh sát</b>, mỗi người ở 1 hàng riêng. Cảnh sát hàng i đứng tại cột <b>c[i]</b>, di chuyển ngang 1 ô mất <b>t[i]</b> thời gian.</p>
+    <p style="font-size:.9rem;margin-bottom:10px"><b>Mục tiêu:</b> Mỗi cột phải có đúng 1 cảnh sát. Tìm <b>thời điểm sớm nhất</b> hoàn thành.</p>
+    <div class="input-grid" id="inputArea"></div>
+    <div class="ctrls">
+      <button class="btn" onclick="addCS()">+ Thêm CS</button>
+      <button class="btn" onclick="removeCS()">− Bớt CS</button>
+      <button class="btn" onclick="loadEx()">📥 Ví dụ mẫu</button>
     </div>
   </div>
-
-  <!-- TAB LỜI GIẢI -->
-  <div id="tab-sol" class="tab-content">
-    <div class="solution-content" id="solutionContent">Đang tải...</div>
+  <div class="p">
+    <div class="pt"><span class="icon">🏢</span>Lưới ban đầu</div>
+    <div class="grid-vis" id="gridInit"></div>
+    <div class="why">Mỗi cảnh sát chỉ di chuyển <b>ngang</b> (cùng hàng). Cảnh sát ở cột 5 với t=10 thì qua 1 cột mất 10 đơn vị thời gian. Qua 2 cột mất 20. Vì vậy thời gian phụ thuộc vào khoảng cách × tốc độ.</div>
   </div>
 </div>
 
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử tất cả hoán vị</div>
+    <p style="font-size:.88rem">Thử mọi cách gán cảnh sát → cột. Mỗi hoán vị tính thời gian max → lấy hoán vị tốt nhất.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy Brute Force</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="6" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+    <div class="perm-grid" id="bfPerms"></div>
+  </div>
+  <div class="why">
+    Với n=5: <b>5! = 120</b> hoán vị → ổn.<br>
+    Nhưng n=10: <b>10! = 3,628,800</b> hoán vị → chậm.<br>
+    n=15: <b>15! = 1,307,674,368,000</b> → <b>KHÔNG THỂ!</b><br><br>
+    <b>O(n! × n)</b> tăng nhanh hơn mọi hàm mũ. Phải tìm cách khác!
+  </div>
+  <div class="p" id="bfExplosion" style="display:none">
+    <div class="pt"><span class="icon">💥</span>Bùng nổ giai thừa</div>
+    <div class="cx-chart" id="factChart"></div>
+    <div class="why teacher">Với n chỉ cần lớn hơn 12 một chút là đã không thể duyệt hết. Giai thừa tăng nhanh khủng khiếp — cần một cách tiếp cận hoàn toàn khác!</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Tính đơn điệu ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
+    <div class="why teacher">Bài này kêu tìm <b>thời điểm sớm nhất</b> — tức tìm <b>giá trị nhỏ nhất</b> thỏa mãn. Hãy kiểm tra tính đơn điệu:</div>
+    <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi thời gian T và quan sát phạm vi cảnh sát mở rộng/thu hẹp:</p>
+    <div class="mono-slider-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>T = 0</span><span id="monoTLabel">T = 0</span><span>T = 50</span></div>
+      <input type="range" class="mono-slider" id="monoSlider" min="0" max="50" value="0" oninput="updateMono(+this.value)">
+    </div>
+    <div class="mono-result" id="monoResult"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Phạm vi cảnh sát với T = <span id="monoT2">0</span></div>
+    <div id="monoSegs"></div>
+  </div>
+  <div class="why insight">
+    <b>T nhỏ</b> → phạm vi hẹp → nhiều cột không được phủ → ❌ KHÔNG khả thi<br>
+    <b>T lớn</b> → phạm vi rộng → tất cả cột đều có cảnh sát phủ → ✅ Khả thi<br><br>
+    Khi T tăng, phạm vi <b>chỉ có thể mở rộng hoặc giữ nguyên</b>, không bao giờ thu hẹp.<br>
+    → <b>Tính đơn điệu!</b> → Dùng <b>Binary Search trên kết quả T</b>!
+  </div>
+  <div class="why">
+    Thay vì thử tất cả T từ 0 đến max, ta dùng BS: mỗi bước loại <b>một nửa</b> không gian tìm kiếm.<br>
+    Chỉ cần <b>~27 lần kiểm tra</b> thay vì hàng triệu giá trị T!
+  </div>
+</div>
+
+<!-- ===== PHASE 3: BS + Greedy ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Binary Search + Greedy Matching</div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnPlayBS" onclick="togglePlayBS()">▶ Chạy</button>
+      <button class="btn" id="btnStepBS" onclick="doStepBS()">⏭ Bước BS</button>
+      <button class="btn" id="btnStepCk" onclick="doStepCheck()">⏭ Bước Check</button>
+      <button class="btn" onclick="resetBS()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bsSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bsStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Binary Search: tìm T nhỏ nhất</div>
+    <div class="bs-track" id="bsTrack"></div>
+    <div class="bs-history" id="bsHist"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Phạm vi cảnh sát — T = <span id="bsT">?</span></div>
+    <div id="bsSegs"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📦</span>Min-Heap — Cột đang xét: <span id="bsCol">?</span></div>
+    <div class="why" style="margin-top:0;margin-bottom:8px">Tại sao chọn cận phải <b>nhỏ nhất</b>? Vì đoạn có R nhỏ sẽ <b>hết hạn sớm</b> — nếu không dùng ngay, sau này không dùng được. Giống "earliest deadline first"!</div>
+    <div class="heap-wrap" id="bsHeap"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="bsLog"></div>
+  </div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>So sánh độ phức tạp</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Chọn n:</label>
+      <input type="range" id="cxN" min="3" max="20" value="5" oninput="updateCX(+this.value)" style="width:150px">
+      <span id="cxNLabel" style="font-weight:700">n = 5</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Binary Search</td><td>O(log maxT) ≈ 27</td><td>Chặt trên [0..10⁸]</td></tr>
+        <tr><td>Check: sắp xếp</td><td>O(N log N)</td><td>Sắp xếp N đoạn</td></tr>
+        <tr><td>Check: greedy</td><td>O(N log N)</td><td>Min-heap, N push/pop</td></tr>
+        <tr class="fast"><td><b>Tổng BS+Greedy</b></td><td class="fast"><b>O(N log N × log maxT)</b></td><td class="fast">≈ 4 × 10⁶ thao tác</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(n! × n)</b></td><td class="slow">❌ Bùng nổ giai thừa</td></tr>
+      </tbody>
+    </table>
+    <div id="cxCompare"></div>
+  </div>
+  <div class="why insight">
+    Với n = 10⁴:<br>
+    • <b>Brute Force:</b> 10000! thao tác — con số có <b>hàng chục nghìn chữ số</b> — vũ trụ cũng không đủ thời gian.<br>
+    • <b>BS + Greedy:</b> 10⁴ × 14 × 27 ≈ <b>3.8 × 10⁶</b> thao tác — chạy trong <b>vài mili giây</b>.<br><br>
+    Nhanh hơn <b>hàng tỷ tỷ tỷ... lần</b>. Đó là sức mạnh của tư duy thuật toán!
+  </div>
+</div>
+
+</div><!-- tab-sim -->
+
+<!-- ==================== LỜI GIẢI ==================== -->
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div><!-- wrap -->
+
 <script>
-// ===== TAB SWITCHING =====
+// ===== GLOBAL =====
+const COLORS=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4','#ef4444','#84cc16','#f97316','#6366f1'];
+let police=[{c:5,t:10},{c:3,t:10},{c:3,t:20},{c:2,t:9},{c:2,t:15}];
+let n=()=>police.length;
+
+// ===== TABS =====
 function switchTab(t){
   document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.getElementById('tab-sim').classList.toggle('active',t==='sim');
-  document.getElementById('tab-sol').classList.toggle('active',t==='sol');
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 
-// ===== DATA =====
-let police=[{c:5,t:10},{c:3,t:10},{c:3,t:20},{c:2,t:9},{c:2,t:15}];
-let n=5;
+// ===== PHASES =====
+let curPhase=0;
+function goPhase(p){
+  curPhase=p;
+  document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
+  document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===2) updateMono(+document.getElementById('monoSlider').value);
+  if(p===4) updateCX(+document.getElementById('cxN').value);
+}
 
-// BS state
-let bsLo,bsHi,bsMid,bsAns,bsState,bsPhase;
-// Check state
-let segments,sortedSegs,heap,checkCol,checkP,checkOk,checkSteps;
-let playing=false,playTimer=null;
-
-function getSpeed(){return 1100-document.getElementById('speed').value*100;}
-
-// ===== INPUT EDITOR =====
+// ===== INPUT =====
 function renderInput(){
-  n=police.length;
-  let h='<div class="input-row"><label><b>Cảnh sát</b></label><label><b>Cột</b></label><label><b>Tốc độ t</b></label></div>';
+  let h='';
   police.forEach((p,i)=>{
-    h+=`<div class="input-row"><label>CS ${i+1}</label><input type="number" min="1" max="20" value="${p.c}" onchange="police[${i}].c=+this.value;n=police.length"><input type="number" min="1" max="100" value="${p.t}" onchange="police[${i}].t=+this.value"></div>`;
+    h+=`<div class="input-card">👮 CS${i+1} &nbsp; c=<input type="number" min="1" max="20" value="${p.c}" onchange="police[${i}].c=+this.value;refreshAll()"> t=<input type="number" min="1" max="100" value="${p.t}" onchange="police[${i}].t=+this.value;refreshAll()"></div>`;
   });
-  document.getElementById('inputEditor').innerHTML=h;
+  document.getElementById('inputArea').innerHTML=h;
+  renderGridInit();
 }
-function addPolice(){if(police.length<10){police.push({c:1,t:10});renderInput();}}
-function removePolice(){if(police.length>2){police.pop();renderInput();}}
-function loadExample(){police=[{c:5,t:10},{c:3,t:10},{c:3,t:20},{c:2,t:9},{c:2,t:15}];renderInput();resetSim();}
+function addCS(){if(police.length<8){police.push({c:1,t:10});renderInput();}}
+function removeCS(){if(police.length>2){police.pop();renderInput();}}
+function loadEx(){police=[{c:5,t:10},{c:3,t:10},{c:3,t:20},{c:2,t:9},{c:2,t:15}];renderInput();resetBS();}
+function refreshAll(){renderGridInit();}
 
-// ===== BINARY SEARCH =====
-function resetSim(){
-  stopPlay();
-  n=police.length;
-  bsLo=0;bsHi=0;
-  police.forEach(p=>bsHi=Math.max(bsHi,n*p.t));
-  bsHi=Math.min(bsHi,200);
-  bsMid=-1;bsAns=-1;bsState='ready';bsPhase='bs';
-  segments=[];sortedSegs=[];heap=[];checkCol=0;checkP=0;checkOk=true;checkSteps=[];
-  document.getElementById('logArea').innerHTML='';
-  renderBS();renderSegments(-1);renderHeap();
-  document.getElementById('currentT').textContent='?';
-  document.getElementById('currentCol').textContent='?';
-}
-
-function renderBS(){
-  let range=Math.max(bsHi-bsLo,1);
-  let maxRange=0;police.forEach(p=>maxRange=Math.max(maxRange,n*p.t));
-  maxRange=Math.min(maxRange,200);
-  const pct=v=>((v/maxRange)*100).toFixed(1);
-  let h=`<div class="bs-fill" style="left:${pct(bsLo)}%;width:${pct(bsHi-bsLo)}%"></div>`;
-  // lo marker
-  h+=`<div class="bs-marker" style="left:${pct(bsLo)}%;background:var(--green)"><div class="bs-label" style="color:var(--green)">lo</div><div class="bs-val">${bsLo}</div></div>`;
-  // hi marker
-  h+=`<div class="bs-marker" style="left:${pct(bsHi)}%;background:var(--red)"><div class="bs-label" style="color:var(--red)">hi</div><div class="bs-val">${bsHi}</div></div>`;
-  // mid marker
-  if(bsMid>=0){
-    h+=`<div class="bs-marker" style="left:${pct(bsMid)}%;background:var(--yellow);width:3px"><div class="bs-label" style="color:var(--yellow)">mid</div><div class="bs-val">${bsMid}</div></div>`;
+// ===== GRID INIT =====
+function renderGridInit(){
+  const N=n();
+  let h='<table class="grid-table"><tr><td class="hdr"></td>';
+  for(let c=1;c<=N;c++) h+=`<td class="hdr">Cột ${c}</td>`;
+  h+='</tr>';
+  for(let r=0;r<N;r++){
+    h+=`<tr><td class="hdr">Hàng ${r+1}</td>`;
+    for(let c=1;c<=N;c++){
+      let isP=police[r].c===c;
+      h+=`<td class="${isP?'police-cell':''}">${isP?'👮':''}</td>`;
+    }
+    h+='</tr>';
   }
-  // ans marker
-  if(bsAns>=0){
-    h+=`<div class="bs-marker" style="left:${pct(bsAns)}%;background:var(--purple);width:3px"><div class="bs-label" style="color:var(--purple)">ans</div><div class="bs-val">${bsAns}</div></div>`;
-  }
-  document.getElementById('bsLine').innerHTML=h;
-
-  let s='';
-  s+=`<div class="stat"><span class="val">${bsLo}</span> lo</div>`;
-  s+=`<div class="stat"><span class="val">${bsHi}</span> hi</div>`;
-  if(bsMid>=0) s+=`<div class="stat"><span class="val">${bsMid}</span> mid</div>`;
-  if(bsAns>=0) s+=`<div class="stat ok"><span class="val">${bsAns}</span> ans</div>`;
-  if(bsState==='done') s+=`<div class="stat ok"><span class="val">✓ Hoàn thành</span></div>`;
-  document.getElementById('bsStatus').innerHTML=s;
+  h+='</table>';
+  document.getElementById('gridInit').innerHTML=h;
 }
 
-// ===== SEGMENTS VISUALIZATION =====
-function computeSegments(T){
-  let segs=[];
-  for(let i=0;i<n;i++){
+// ===== BRUTE FORCE =====
+let bfRunning=false,bfTimer=null;
+function permutations(arr){
+  if(arr.length<=1)return[arr];
+  let res=[];
+  for(let i=0;i<arr.length;i++){
+    let rest=[...arr.slice(0,i),...arr.slice(i+1)];
+    for(let p of permutations(rest)) res.push([arr[i],...p]);
+  }
+  return res;
+}
+function calcTime(perm){
+  let maxT=0;
+  for(let i=0;i<perm.length;i++){
+    let dist=Math.abs(police[i].c-perm[i]);
+    let time=dist*police[i].t;
+    maxT=Math.max(maxT,time);
+  }
+  return maxT;
+}
+
+function resetBF(){
+  bfRunning=false;if(bfTimer)clearTimeout(bfTimer);
+  document.getElementById('bfPerms').innerHTML='';
+  document.getElementById('bfStats').innerHTML='';
+  document.getElementById('bfExplosion').style.display='none';
+}
+
+function runBF(){
+  if(bfRunning)return;
+  resetBF();bfRunning=true;
+  const N=n();
+  let cols=[];for(let i=1;i<=N;i++)cols.push(i);
+  let perms=permutations(cols);
+  let best=Infinity,bestIdx=-1,count=0;
+  let container=document.getElementById('bfPerms');
+  let statsEl=document.getElementById('bfStats');
+
+  function step(idx){
+    if(!bfRunning||idx>=perms.length){
+      bfRunning=false;
+      statsEl.innerHTML=`<div class="stat ok"><span class="v">${best}</span><span class="l">Đáp án</span></div><div class="stat hl"><span class="v">${perms.length}</span><span class="l">Hoán vị đã thử</span></div>`;
+      document.getElementById('bfExplosion').style.display='block';
+      renderFactChart();
+      return;
+    }
+    let p=perms[idx];
+    let t=calcTime(p);
+    count++;
+    if(t<best){best=t;bestIdx=idx;}
+    let cls=idx===bestIdx?'best':'';
+    if(container.children.length>idx){
+      let card=container.children[idx];
+      card.className='perm-card current';
+      card.innerHTML=`<div class="perm-assign">${p.map((c,i)=>`CS${i+1}→${c}`).join(' ')}</div><div class="perm-time"${t===best?' style="color:var(--green)"':''}>T=${t}</div>`;
+      setTimeout(()=>{card.classList.remove('current');if(idx===bestIdx)card.classList.add('best');},200);
+    }else{
+      let card=document.createElement('div');
+      card.className=`perm-card current ${cls}`;
+      card.innerHTML=`<div class="perm-assign">${p.map((c,i)=>`CS${i+1}→${c}`).join(' ')}</div><div class="perm-time"${t===best?' style="color:var(--green)"':''}>T=${t}</div>`;
+      container.appendChild(card);
+      setTimeout(()=>card.classList.remove('current'),200);
+    }
+    statsEl.innerHTML=`<div class="stat hl"><span class="v">${count}/${perms.length}</span><span class="l">Đã thử</span></div><div class="stat ok"><span class="v">${best}</span><span class="l">Best</span></div>`;
+    let spd=550-document.getElementById('bfSpeed').value*50;
+    bfTimer=setTimeout(()=>step(idx+1),spd);
+  }
+  step(0);
+}
+
+function renderFactChart(){
+  let data=[{n:3,f:6},{n:5,f:120},{n:8,f:40320},{n:10,f:3628800},{n:12,f:479001600}];
+  let maxH=200,maxF=data[data.length-1].f;
+  let h='';
+  data.forEach(d=>{
+    let ht=Math.max(4,Math.log10(d.f+1)/Math.log10(maxF+1)*maxH);
+    h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${ht}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label">${d.f>=1e6?(d.f/1e6).toFixed(1)+'M':d.f.toLocaleString()}</div></div><div class="cx-bar-bottom">n=${d.n}</div></div>`;
+  });
+  document.getElementById('factChart').innerHTML=h;
+}
+
+// ===== MONOTONICITY =====
+function computeSegs(T){
+  let segs=[];const N=n();
+  for(let i=0;i<N;i++){
     let steps=Math.floor(T/police[i].t);
     let L=Math.max(1,police[i].c-steps);
-    let R=Math.min(n,police[i].c+steps);
+    let R=Math.min(N,police[i].c+steps);
     segs.push({id:i,L,R,c:police[i].c,t:police[i].t});
   }
   return segs;
 }
-
-function renderSegments(T,highlightCol,assignedCols){
-  if(T<0){document.getElementById('segmentViz').innerHTML='<div style="color:var(--text2);font-size:.85rem">Nhấn "Bước BS" để bắt đầu</div>';return;}
-  let segs=computeSegments(T);
-  assignedCols=assignedCols||{};
-  let colors=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4','#ef4444','#84cc16','#f97316','#6366f1'];
-  let h='<div style="overflow-x:auto">';
-  // Column headers
-  h+='<div style="display:flex;align-items:center;margin-bottom:4px;gap:0">';
-  h+='<div style="width:80px;flex-shrink:0;font-size:.75rem;color:var(--text2);font-weight:600">Cảnh sát</div>';
-  for(let c=1;c<=n;c++){
-    let isHL=c===highlightCol;
-    let isAssigned=assignedCols[c];
-    let bg=isHL?'var(--yellow)':isAssigned?'var(--green)':'var(--bg3)';
-    let clr=isHL||isAssigned?'#fff':'var(--text2)';
-    h+=`<div style="width:48px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;background:${bg};color:${clr};border-radius:4px;margin:0 1px">Cột ${c}</div>`;
+function checkFeasible(T){
+  const N=n();
+  let segs=computeSegs(T).sort((a,b)=>a.L-b.L||a.R-b.R);
+  let heap=[],p=0;
+  for(let col=1;col<=N;col++){
+    while(p<N&&segs[p].L<=col){heap.push(segs[p].R);p++;}
+    heap.sort((a,b)=>a-b);
+    heap=heap.filter(r=>r>=col);
+    if(heap.length===0)return false;
+    heap.shift();
   }
-  h+='</div>';
+  return true;
+}
 
-  // Each police segment
-  segs.sort((a,b)=>a.L-b.L||a.R-b.R);
+function updateMono(T){
+  document.getElementById('monoTLabel').textContent=`T = ${T}`;
+  document.getElementById('monoT2').textContent=T;
+  let ok=checkFeasible(T);
+  let segs=computeSegs(T);
+  let coveredCols=new Set();
+  segs.forEach(s=>{for(let c=s.L;c<=s.R;c++)coveredCols.add(c);});
+  const N=n();
+  let uncovered=[];for(let c=1;c<=N;c++)if(!coveredCols.has(c))uncovered.push(c);
+
+  document.getElementById('monoResult').innerHTML=`
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${ok?'✅ Khả thi':'❌ Không khả thi'}</div>T = ${T}</div>
+    <div class="mono-card"><div class="val">${coveredCols.size}/${N}</div>Cột được phủ</div>
+    ${uncovered.length?`<div class="mono-card ng"><div class="val">${uncovered.join(', ')}</div>Cột thiếu</div>`:''}
+  `;
+  renderSegChart('monoSegs',T,segs);
+}
+
+function renderSegChart(elId,T,segs,highlightCol,assignMap){
+  const N=n();
+  assignMap=assignMap||{};
+  let maxCol=N;
+  let h='<div class="seg-chart">';
+  // Column markers
+  h+='<div class="seg-row"><div class="seg-label" style="font-size:.7rem;color:var(--text3)">Cột:</div><div class="seg-track" style="background:transparent;display:flex">';
+  for(let c=1;c<=N;c++){
+    let w=100/N;
+    let bg=highlightCol===c?'var(--yellow)':assignMap[c]?'var(--green-bg)':'transparent';
+    let brd=highlightCol===c?'2px solid var(--yellow)':'1px solid var(--border)';
+    h+=`<div style="flex:1;text-align:center;font-size:.7rem;font-weight:600;padding:3px 0;background:${bg};border:${brd};border-radius:4px;margin:0 1px;color:${highlightCol===c?'var(--text)':'var(--text2)'}">${c}</div>`;
+  }
+  h+='</div></div>';
+  // Segment bars
   segs.forEach((s,idx)=>{
-    let col=colors[s.id%colors.length];
-    h+='<div style="display:flex;align-items:center;gap:0;margin:2px 0">';
-    h+=`<div style="width:80px;flex-shrink:0;font-size:.75rem;color:var(--text2)">CS${s.id+1} (c=${s.c})</div>`;
-    for(let c=1;c<=n;c++){
-      let inRange=c>=s.L&&c<=s.R;
-      let isHome=c===s.c;
-      let bg=inRange?col+'33':'transparent';
-      let border=isHome?`2px solid ${col}`:'1px solid var(--border)';
-      let content=isHome?'🏠':inRange?'·':'';
-      h+=`<div style="width:48px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.7rem;background:${bg};border:${border};border-radius:4px;margin:0 1px">${content}</div>`;
-    }
-    h+=`<div style="font-size:.7rem;color:var(--text2);margin-left:4px">[${s.L}..${s.R}]</div>`;
-    h+='</div>';
+    let col=COLORS[s.id%COLORS.length];
+    let left=((s.L-1)/N*100).toFixed(1);
+    let width=((s.R-s.L+1)/N*100).toFixed(1);
+    let homePos=((s.c-0.5)/N*100).toFixed(1);
+    h+=`<div class="seg-row">
+      <div class="seg-label">CS${s.id+1} (c=${s.c}, t=${s.t})</div>
+      <div class="seg-track">
+        <div class="seg-bar" style="left:${left}%;width:${width}%;background:${col}88">
+          <span class="seg-label" style="position:static;color:#fff;font-size:.68rem">[${s.L}..${s.R}]</span>
+        </div>
+        <div class="seg-home" style="left:${homePos}%;background:${col}"></div>
+        ${highlightCol?`<div class="col-marker" style="left:${((highlightCol-0.5)/N*100).toFixed(1)}%"></div>`:''}
+      </div>
+    </div>`;
   });
   h+='</div>';
-  document.getElementById('segmentViz').innerHTML=h;
+  document.getElementById(elId).innerHTML=h;
 }
 
-// ===== HEAP =====
-function renderHeap(){
-  let h='';
-  if(heap.length===0) h='<div style="color:var(--text2);font-size:.8rem">Heap rỗng</div>';
-  else{
-    let sorted=[...heap].sort((a,b)=>a-b);
-    sorted.forEach((v,i)=>{
-      h+=`<div class="heap-item"${i===0?' style="background:var(--green)"':''}>R=${v}</div>`;
-    });
-  }
-  document.getElementById('heapViz').innerHTML=h;
+// ===== BINARY SEARCH + GREEDY =====
+let bsLo,bsHi,bsMid,bsAns,bsPhase2,bsPlaying=false,bsTimer=null;
+let ckSegs,ckHeap,ckCol,ckP,ckOk,ckAssign;
+let bsHistoryArr=[];
+
+function resetBS(){
+  stopBS();
+  const N=n();
+  bsLo=0;bsHi=0;
+  police.forEach(p=>bsHi=Math.max(bsHi,N*p.t));
+  bsMid=-1;bsAns=-1;bsPhase2='bs';
+  ckSegs=[];ckHeap=[];ckCol=0;ckP=0;ckOk=true;ckAssign={};
+  bsHistoryArr=[];
+  document.getElementById('bsLog').innerHTML='';
+  document.getElementById('bsHist').innerHTML='';
+  renderBSTrack();renderBSStats();
+  document.getElementById('bsT').textContent='?';
+  document.getElementById('bsCol').textContent='?';
+  document.getElementById('bsSegs').innerHTML='<span style="color:var(--text2);font-size:.85rem">Nhấn "Bước BS" để bắt đầu</span>';
+  document.getElementById('bsHeap').innerHTML='<span style="color:var(--text2);font-size:.8rem">Heap rỗng</span>';
 }
 
-// ===== LOG =====
-function addLog(msg,cls){
-  let d=document.getElementById('logArea');
-  d.innerHTML+=`<div class="log-entry ${cls||''}">${msg}</div>`;
+function renderBSTrack(){
+  let maxT=0;police.forEach(p=>maxT=Math.max(maxT,n()*p.t));
+  if(maxT===0)maxT=1;
+  const pct=v=>Math.min(100,Math.max(0,(v/maxT)*100));
+  let h=`<div class="bs-range" style="left:${pct(bsLo)}%;width:${pct(bsHi-bsLo)}%;background:var(--accent-bg)"></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsLo)}%;background:var(--green)"><div class="bs-ptr-label" style="color:var(--green)">lo</div><div class="bs-ptr-val">${bsLo}</div></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsHi)}%;background:var(--red)"><div class="bs-ptr-label" style="color:var(--red)">hi</div><div class="bs-ptr-val">${bsHi}</div></div>`;
+  if(bsMid>=0) h+=`<div class="bs-ptr" style="left:${pct(bsMid)}%;background:var(--yellow);width:20px;height:20px"><div class="bs-ptr-label" style="color:var(--yellow)">mid</div><div class="bs-ptr-val">${bsMid}</div></div>`;
+  if(bsAns>=0) h+=`<div class="bs-ptr" style="left:${pct(bsAns)}%;background:var(--purple);width:14px;height:14px"><div class="bs-ptr-label" style="color:var(--purple)">ans</div><div class="bs-ptr-val">${bsAns}</div></div>`;
+  document.getElementById('bsTrack').innerHTML=h;
+}
+
+function renderBSStats(){
+  let h=`<div class="stat hl"><span class="v">${bsLo}</span><span class="l">lo</span></div>`;
+  h+=`<div class="stat hl"><span class="v">${bsHi}</span><span class="l">hi</span></div>`;
+  if(bsMid>=0) h+=`<div class="stat"><span class="v">${bsMid}</span><span class="l">mid (T)</span></div>`;
+  if(bsAns>=0) h+=`<div class="stat ok"><span class="v">${bsAns}</span><span class="l">ans</span></div>`;
+  if(bsLo>bsHi) h+=`<div class="stat ok"><span class="v">✓ Xong!</span><span class="l">Đáp án = ${bsAns}</span></div>`;
+  document.getElementById('bsStats').innerHTML=h;
+}
+
+function renderBSHist(){
+  let h='';bsHistoryArr.forEach(s=>{
+    h+=`<div class="bs-step ${s.ok?'ok':'ng'}">T=${s.mid} ${s.ok?'✓':'✗'}</div>`;
+  });
+  document.getElementById('bsHist').innerHTML=h;
+}
+
+function renderBSHeap(){
+  if(ckHeap.length===0){document.getElementById('bsHeap').innerHTML='<span style="color:var(--text2);font-size:.8rem">Heap rỗng</span>';return;}
+  let sorted=[...ckHeap].sort((a,b)=>a-b);
+  let h='';sorted.forEach((v,i)=>{
+    let col=i===0?'var(--green)':'var(--accent)';
+    h+=`<div class="heap-chip${i===0?' top':''}" style="background:${col}">R=${v}${i===0?' ← min':''}</div>`;
+  });
+  document.getElementById('bsHeap').innerHTML=h;
+}
+
+function bsLog(msg,cls){
+  let d=document.getElementById('bsLog');
+  d.innerHTML+=`<div class="log-e ${cls||''}">${msg}</div>`;
   d.scrollTop=d.scrollHeight;
 }
 
-// ===== BS STEP =====
-function stepBS(){
-  if(bsState==='done')return;
-  if(bsPhase==='check'){addLog('⚠ Đang trong check — dùng "Bước Check"','info');return;}
-  if(bsLo>bsHi){
-    bsState='done';
-    addLog(`✅ BS xong! ans = ${bsAns}`,'ok');
-    renderBS();return;
-  }
-  bsMid=Math.floor((bsLo+bsHi)/2);
-  bsState='checking';bsPhase='check';
-  addLog(`── BS: lo=${bsLo}, hi=${bsHi}, mid=${bsMid} ──`,'info');
+function doStepBS(){
+  if(bsLo>bsHi){bsLog('✅ BS hoàn thành! Đáp án = '+bsAns,'ok');renderBSStats();return;}
+  if(bsPhase2==='check'){bsLog('⚠ Đang check — nhấn "Bước Check"','warn');return;}
 
-  // Init check
-  let segs=computeSegments(bsMid);
-  sortedSegs=segs.sort((a,b)=>a.L-b.L||a.R-b.R);
-  heap=[];checkCol=1;checkP=0;checkOk=true;checkSteps=[];
-  document.getElementById('currentT').textContent=bsMid;
-  document.getElementById('currentCol').textContent='1';
-  renderBS();renderSegments(bsMid,1,{});renderHeap();
+  bsMid=Math.floor((bsLo+bsHi)/2);
+  bsPhase2='check';
+  bsLog(`━━ BS: lo=${bsLo} hi=${bsHi} → mid=${bsMid} ━━`,'info');
+  bsLog(`❓ Hỏi: Với T=${bsMid}, có phủ được ${n()} cột không?`,'info');
+
+  ckSegs=computeSegs(bsMid).sort((a,b)=>a.L-b.L||a.R-b.R);
+  ckHeap=[];ckCol=1;ckP=0;ckOk=true;ckAssign={};
+
+  document.getElementById('bsT').textContent=bsMid;
+  document.getElementById('bsCol').textContent='1';
+  renderBSTrack();renderBSStats();
+  renderSegChart('bsSegs',bsMid,ckSegs,1,{});
+  renderBSHeap();
 }
 
-// ===== CHECK STEP =====
-let assignedCols={};
-function stepCheck(){
-  if(bsPhase!=='check')return;
-  if(!checkOk||checkCol>n){
-    // Finish check
-    if(checkOk){
+function doStepCheck(){
+  if(bsPhase2!=='check')return;
+  const N=n();
+
+  if(!ckOk||ckCol>N){
+    if(ckOk){
       bsAns=bsMid;bsHi=bsMid-1;
-      addLog(`→ T=${bsMid}: tất cả ${n} cột phủ được ✓ → ans=${bsMid}, hi=${bsHi}`,'ok');
+      bsLog(`→ T=${bsMid}: ✅ Tất cả ${N} cột phủ được! → ans=${bsMid}, hi=${bsHi}`,'ok');
+      bsHistoryArr.push({mid:bsMid,ok:true});
     }else{
       bsLo=bsMid+1;
-      addLog(`→ T=${bsMid}: KHÔNG phủ được cột ${checkCol} ✗ → lo=${bsLo}`,'fail');
+      bsLog(`→ T=${bsMid}: ❌ Thất bại tại cột ${ckCol} → lo=${bsLo}`,'ng');
+      bsHistoryArr.push({mid:bsMid,ok:false});
     }
-    bsPhase='bs';
-    renderBS();renderSegments(bsMid,null,assignedCols);renderHeap();
-    if(bsLo>bsHi){bsState='done';addLog(`✅ BS hoàn thành! Đáp án = ${bsAns}`,'ok');renderBS();}
+    bsPhase2='bs';
+    renderBSTrack();renderBSStats();renderBSHist();
+    renderSegChart('bsSegs',bsMid,ckSegs,null,ckAssign);
+    if(bsLo>bsHi){bsLog(`🎉 BS hoàn thành! Đáp án = ${bsAns}`,'ok');renderBSStats();}
     return;
   }
 
-  let col=checkCol;
-  document.getElementById('currentCol').textContent=col;
+  let col=ckCol;
+  document.getElementById('bsCol').textContent=col;
 
   // Remove expired
-  heap=heap.filter(r=>r>=col);
+  ckHeap=ckHeap.filter(r=>r>=col);
 
-  // Add segments with L <= col
-  while(checkP<sortedSegs.length&&sortedSegs[checkP].L<=col){
-    heap.push(sortedSegs[checkP].R);
-    addLog(`  Cột ${col}: thêm CS${sortedSegs[checkP].id+1} [${sortedSegs[checkP].L}..${sortedSegs[checkP].R}] → heap`);
-    checkP++;
+  // Add segs with L <= col
+  while(ckP<N&&ckSegs[ckP].L<=col){
+    ckHeap.push(ckSegs[ckP].R);
+    bsLog(`  Cột ${col}: + CS${ckSegs[ckP].id+1} [${ckSegs[ckP].L}..${ckSegs[ckP].R}] vào heap`);
+    ckP++;
   }
-  heap.sort((a,b)=>a-b);
+  ckHeap.sort((a,b)=>a-b);
 
-  if(heap.length===0){
-    checkOk=false;
-    addLog(`  Cột ${col}: heap rỗng → THẤT BẠI ✗`,'fail');
-    renderHeap();renderSegments(bsMid,col,assignedCols);
+  if(ckHeap.length===0){
+    ckOk=false;
+    bsLog(`  Cột ${col}: Heap rỗng → ❌ THẤT BẠI`,'ng');
+    renderBSHeap();renderSegChart('bsSegs',bsMid,ckSegs,col,ckAssign);
     return;
   }
 
-  let chosen=heap.shift();
-  assignedCols[col]=true;
-  addLog(`  Cột ${col}: pop R=${chosen} → gán ✓`,'ok');
+  let chosen=ckHeap.shift();
+  ckAssign[col]=true;
+  bsLog(`  Cột ${col}: pop R=${chosen} → ✅ gán thành công (heap còn ${ckHeap.length})`,'ok');
+  ckCol++;
 
-  renderHeap();renderSegments(bsMid,col,assignedCols);
-  checkCol++;
+  renderBSHeap();renderSegChart('bsSegs',bsMid,ckSegs,col,ckAssign);
 }
 
-// ===== AUTO PLAY =====
-function togglePlay(){
-  if(playing)stopPlay();
-  else{playing=true;document.getElementById('btnPlay').textContent='⏸ Dừng';autoStep();}
+function togglePlayBS(){
+  if(bsPlaying)stopBS();
+  else{bsPlaying=true;document.getElementById('btnPlayBS').textContent='⏸ Dừng';autoBS();}
 }
-function stopPlay(){playing=false;if(playTimer)clearTimeout(playTimer);playTimer=null;document.getElementById('btnPlay').textContent='▶ Chạy';}
-function autoStep(){
-  if(!playing)return;
-  if(bsState==='done'){stopPlay();return;}
-  if(bsPhase==='check'){
-    if(!checkOk||checkCol>n){stepCheck();playTimer=setTimeout(autoStep,getSpeed());}
-    else{stepCheck();playTimer=setTimeout(autoStep,getSpeed());}
-  }else{
-    stepBS();playTimer=setTimeout(autoStep,getSpeed());
-  }
+function stopBS(){bsPlaying=false;if(bsTimer)clearTimeout(bsTimer);bsTimer=null;document.getElementById('btnPlayBS').textContent='▶ Chạy';}
+function autoBS(){
+  if(!bsPlaying)return;
+  if(bsLo>bsHi){stopBS();return;}
+  let spd=550-document.getElementById('bsSpeed').value*50;
+  if(bsPhase2==='check'){
+    if(!ckOk||ckCol>n())doStepCheck();
+    else doStepCheck();
+  }else doStepBS();
+  bsTimer=setTimeout(autoBS,spd);
+}
+
+// ===== COMPLEXITY =====
+function factorial(x){let r=1;for(let i=2;i<=x;i++)r*=i;return r;}
+function updateCX(nVal){
+  document.getElementById('cxNLabel').textContent=`n = ${nVal}`;
+  let bf=factorial(nVal)*nVal;
+  let opt=nVal*Math.ceil(Math.log2(nVal+1))*27;
+  let maxH=180;
+  let logBF=Math.log10(bf+1);
+  let logOpt=Math.log10(opt+1);
+  let maxLog=Math.max(logBF,logOpt,1);
+
+  let h='';
+  // BF bar
+  let hBF=Math.max(8,logBF/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bf>1e12?bf.toExponential(1):bf.toLocaleString()}</div></div><div class="cx-bar-bottom">Brute Force<br>O(n! × n)</div></div>`;
+  // Opt bar
+  let hOpt=Math.max(8,logOpt/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hOpt}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${opt.toLocaleString()}</div></div><div class="cx-bar-bottom">BS + Greedy<br>O(NlogN × logT)</div></div>`;
+  document.getElementById('cxChart').innerHTML=h;
+
+  let ratio=bf/opt;
+  document.getElementById('cxCompare').innerHTML=`
+    <div class="why insight" style="text-align:center;margin-top:12px">
+      Với n = ${nVal}: BS + Greedy nhanh hơn Brute Force <b style="font-size:1.2rem;color:var(--green)">${ratio>1e9?ratio.toExponential(1):Math.round(ratio).toLocaleString()} lần</b>!
+    </div>`;
 }
 
 // ===== SOLUTION TAB =====
 let solLoaded=false;
 async function loadSolution(){
   try{
-    const resp=await fetch('08-MOVE12.md');
-    if(!resp.ok)throw new Error('Không tìm thấy file');
-    const md=await resp.text();
-    marked.setOptions({
-      highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value;}catch(e){return code;}},
-      breaks:false,gfm:true
-    });
-    document.getElementById('solutionContent').innerHTML=marked.parse(md);
-    // Render mermaid
-    document.querySelectorAll('.solution-content pre code.language-mermaid').forEach(el=>{
-      let div=document.createElement('div');
-      div.className='mermaid';
-      div.textContent=el.textContent;
-      el.closest('pre').replaceWith(div);
-    });
-    // Also handle ```mermaid blocks that marked might render as <code class="language-mermaid">
-    document.querySelectorAll('.solution-content code').forEach(el=>{
-      if(el.parentElement.tagName==='PRE'){
-        let cls=el.className||'';
-        if(cls.includes('mermaid')||cls.includes('language-mermaid')){
-          let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
-          el.closest('pre').replaceWith(div);
-        }
+    const r=await fetch('08-MOVE12.md');
+    if(!r.ok)throw new Error('File not found');
+    const md=await r.text();
+    marked.setOptions({highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value}catch(e){return code}},breaks:false,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(md);
+    document.querySelectorAll('.sol pre code').forEach(el=>{
+      let cls=el.className||'';
+      if(cls.includes('mermaid')||cls.includes('language-mermaid')){
+        let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
+        el.closest('pre').replaceWith(div);
       }
     });
     mermaid.initialize({startOnLoad:false,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default',securityLevel:'loose'});
-    mermaid.run({querySelector:'.solution-content .mermaid'});
+    mermaid.run({querySelector:'.sol .mermaid'});
     solLoaded=true;
   }catch(e){
-    document.getElementById('solutionContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
+    document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
   }
 }
 
 // ===== INIT =====
-renderInput();
-resetSim();
+renderInput();resetBS();
 </script>
 </body>
 </html>
