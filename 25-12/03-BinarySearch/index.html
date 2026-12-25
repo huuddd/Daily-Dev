@@ -188,6 +188,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -339,6 +340,84 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<div class="p" style="border-left:4px solid var(--accent)">
+  <div class="pt"><span class="icon">📝</span>Mã giả — Binary Search (Tìm kiếm nhị phân)</div>
+  <p style="font-size:.88rem;color:var(--text2)">Thuật toán O(log N): Chia đôi vùng tìm kiếm mỗi bước, tìm vị trí đầu tiên của x trong dãy đã sắp xếp.</p>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+  <div class="pt"><span class="icon">1️⃣</span>Bước 1: Sắp xếp mảng (nếu chưa sắp xếp)</div>
+<pre><code>// Điều kiện tiên quyết: dãy phải được sắp xếp không giảm
+sort(a)                      // O(N log N) — chỉ cần làm 1 lần
+</code></pre>
+  <div class="why">Binary Search <b>chỉ hoạt động</b> trên dãy đã sắp xếp. Nếu dãy lộn xộn, ta không thể loại bỏ một nửa vì không biết x nằm bên nào. Hiện tại thế giới không có thuật toán tìm kiếm nào tốt hơn O(N) cho dãy không sắp xếp.</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+  <div class="pt"><span class="icon">2️⃣</span>Bước 2: Tìm kiếm nhị phân — chia đôi vùng tìm kiếm</div>
+<pre><code>// Tìm vị trí ĐẦU TIÊN của x trong dãy a[0..n-1]
+function binarySearch(a, n, x):
+    lo  ← 0                  // cận trái vùng tìm kiếm
+    hi  ← n - 1              // cận phải vùng tìm kiếm
+    ans ← -1                 // chưa tìm thấy
+
+    while lo ≤ hi:
+        mid ← ⌊(lo + hi) / 2⌋    // lấy điểm giữa
+
+        if a[mid] < x:
+            // x nằm bên PHẢI mid → loại nửa trái
+            lo ← mid + 1
+
+        else if a[mid] > x:
+            // x nằm bên TRÁI mid → loại nửa phải
+            hi ← mid - 1
+
+        else:  // a[mid] == x
+            // TÌM THẤY! Nhưng chưa chắc là vị trí đầu tiên
+            ans ← mid             // ghi nhận kết quả
+            hi  ← mid - 1        // tìm tiếp bên trái
+
+    return ans
+</code></pre>
+  <div class="why">Khi <code>a[mid] == x</code>, tại sao không dừng ngay? Vì đề bài yêu cầu <b>vị trí đầu tiên</b> — có thể bên trái còn phần tử bằng x nữa. Ta ghi nhận ans rồi tiếp tục tìm bên trái cho đến khi lo &gt; hi.</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+  <div class="pt"><span class="icon">3️⃣</span>Bước 3: Trả kết quả</div>
+<pre><code>if ans == -1:
+    output "Không tìm thấy"  // x không có trong dãy
+else:
+    output ans                // vị trí đầu tiên của x
+</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+  <div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code>Mỗi bước: loại bỏ một nửa vùng tìm kiếm
+  N → N/2 → N/4 → ... → 1
+
+Số bước = log₂(N)
+
+Ví dụ:
+  N = 1.000.000  → log₂(10⁶)  ≈ 20 bước
+  N = 10⁹        → log₂(10⁹)  ≈ 30 bước
+  N = 10¹⁸       → log₂(10¹⁸) ≈ 60 bước
+
+So sánh:
+  Tuần tự O(N):       1.000.000 phép so sánh
+  Binary Search O(log N): ~20 phép so sánh
+  → Nhanh hơn 50.000 lần!
+</code></pre>
+  <div class="why">Mỗi bước chia đôi → sau k bước còn N/2ᵏ phần tử. Dừng khi N/2ᵏ = 1 → k = log₂(N). Dãy 1 tỷ phần tử chỉ cần ~30 bước — sức mạnh của phép chia đôi!</div>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -367,8 +446,10 @@ function loadExample(i){
 
 // ===== TABS =====
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

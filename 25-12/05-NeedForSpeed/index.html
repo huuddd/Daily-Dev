@@ -191,6 +191,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -389,6 +390,73 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🧩</span>Khung Binary Search trên số thực</div>
+<pre><code class="language-plaintext">// Tìm C sao cho tổng thời gian = T
+// C là SỐ THỰC → dùng vòng lặp cố định, không dùng lo ≤ hi
+lo ← 0                    // C tối thiểu (hoặc -min(s[]) + EPS)
+hi ← 1e18                 // C tối đa (đủ lớn)
+
+for step ← 1 to 100:      // lặp cố định 100 lần
+    mid ← (lo + hi) / 2   // thử giá trị C ở giữa
+
+    if check(mid):         // tổng thời gian ≤ T?
+        hi ← mid           // C quá lớn → giảm C
+    else:
+        lo ← mid           // C quá nhỏ → tăng C
+
+// Sau 100 bước: lo ≈ hi ≈ C (sai số ≈ 0)
+return lo                  // hoặc hi, hoặc (lo+hi)/2</code></pre>
+<div class="why">Khác với BS số nguyên: <b>không dùng</b> <code>mid + 1</code> hay <code>mid - 1</code> vì C là số thực — giữa mid và mid+1 còn vô số giá trị! Thay vào đó dùng <code>lo = mid</code> / <code>hi = mid</code>.</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">✅</span>Hàm check — Kiểm tra giá trị C</div>
+<pre><code class="language-plaintext">function check(C):
+    totalTime ← 0
+
+    for i ← 0 to N-1:                 // duyệt từng đoạn đường
+        speed ← s[i] + C              // vận tốc hiệu dụng
+        totalTime += d[i] / speed     // thời gian = quãng đường / vận tốc
+
+    return totalTime ≤ T              // kịp giờ hay không?</code></pre>
+<div class="why">C tăng → mẫu số (s[i]+C) tăng → thời gian mỗi đoạn giảm → tổng giảm. Đây là tính <b>đơn điệu nghịch</b>: C càng lớn thì tổng thời gian càng nhỏ.</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">⚠️</span>Lưu ý về số thực (floating point)</div>
+<pre><code class="language-plaintext">// CÁCH 1: Vòng lặp cố định (khuyên dùng)
+for step ← 1 to 100:   // 100 lần chặt đôi
+    ...                  // Miền ban đầu / 2¹⁰⁰ ≈ 0 → đủ chính xác
+
+// CÁCH 2: Dùng epsilon (cẩn thận hơn)
+EPS ← 1e-9
+while hi - lo > EPS:    // dừng khi khoảng cách đủ nhỏ
+    ...
+
+// ⚠️ Tại sao nên dùng cách 1?
+// - Không lo EPS quá nhỏ gây vòng lặp vô hạn
+// - Không lo EPS quá lớn gây sai số
+// - 100 bước luôn đủ chính xác cho mọi bài</code></pre>
+<div class="why insight">Sau 100 lần chặt đôi, miền tìm kiếm thu hẹp từ 10¹⁸ xuống 10¹⁸ / 2¹⁰⁰ ≈ <b>10⁻¹²</b> — sai số cực nhỏ, thừa đủ cho yêu cầu 10⁻⁶ của đề bài.</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">📊</span>Độ phức tạp</div>
+<pre><code class="language-plaintext">// Binary Search: O(100) — cố định 100 bước
+// Hàm check: O(N) — duyệt N đoạn đường
+//
+// TỔNG: O(100 × N) ≈ 10⁴ thao tác
+//   → Rất nhanh! ✅</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -407,8 +475,10 @@ function minS(){return Math.min(...segs.map(s=>s.s));}
 
 // ===== TABS =====
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

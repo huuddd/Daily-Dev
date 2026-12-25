@@ -211,6 +211,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -435,6 +436,84 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Hai Hàng Cảm Biến</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🔍</span>Bước 1: Binary Search trên D</div>
+<p>Tìm giá trị <b>D nhỏ nhất</b> sao cho có thể ghép n cảm biến hàng A với n cảm biến hàng B, mỗi cặp cách nhau không quá D.</p>
+<pre><code class="language-plaintext">// Binary Search trên khoảng cách tối đa D
+lo ← 0
+hi ← max(a[], b[]) - min(a[], b[])    // khoảng cách lớn nhất có thể
+ans ← hi
+
+while lo ≤ hi:
+    mid ← (lo + hi) / 2
+
+    if check(mid) = TRUE:       // ghép được với D = mid?
+        ans ← mid               // ghi nhận đáp án
+        hi  ← mid - 1           // thử D nhỏ hơn
+    else:
+        lo  ← mid + 1           // D quá nhỏ, tăng lên
+
+return ans</code></pre>
+</div>
+
+<div class="why">Binary Search hoạt động vì tính <b>đơn điệu</b>: nếu ghép được với D = k thì chắc chắn ghép được với D = k+1 (phạm vi rộng hơn). Nên dãy kết quả có dạng ❌❌...❌✅✅...✅ → tìm điểm chuyển bằng BS!</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">📏</span>Bước 2: Sắp xếp hai dãy</div>
+<p>Cả hai dãy cần được <b>sắp xếp tăng dần</b> trước khi chạy two pointers.</p>
+<pre><code class="language-plaintext">// Sắp xếp cả hai dãy (nếu chưa sắp)
+sort(a[])    // O(n log n)
+sort(b[])    // O(m log m)</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">👆</span>Bước 3: Hàm check(D) — Two Pointers Greedy</div>
+<p>Duyệt a[i] từ trái sang phải. Với mỗi a[i], tìm b[j] nhỏ nhất nằm trong phạm vi [a[i]−D, a[i]+D].</p>
+<pre><code class="language-plaintext">function check(D):
+    j ← 0                           // con trỏ trên hàng B
+
+    for i ← 0 to n-1:               // duyệt từng cảm biến hàng A
+        // Bỏ qua b[j] quá xa bên trái
+        while j < m AND b[j] < a[i] - D:
+            j ← j + 1
+
+        // Kiểm tra b[j] có nằm trong phạm vi không
+        if j ≥ m OR b[j] > a[i] + D:
+            return FALSE             // không tìm được cảm biến B cho a[i]
+
+        // Ghép a[i] ↔ b[j], chuyển sang b tiếp theo
+        j ← j + 1
+
+    return TRUE                      // ghép thành công tất cả n cặp</code></pre>
+</div>
+
+<div class="why">Greedy: luôn chọn b[j] <b>nhỏ nhất</b> có thể ghép với a[i] hiện tại. Vì cả a[] và b[] đã sort, nên b nhỏ hơn nên dành cho a nhỏ hơn → <b>không bao giờ cần quay lại</b>. Con trỏ j chỉ tăng → O(n + m).</div>
+
+<div class="why insight">
+<b>Tại sao Two Pointers đúng?</b><br>
+• Cả a[] và b[] đã sắp xếp tăng dần<br>
+• Nếu a[i] ghép được với b[j], thì a[i+1] ≥ a[i] → b[j] "quá nhỏ" cho a[i+1], cần b[j+1] hoặc lớn hơn<br>
+• Chọn b nhỏ nhất có thể → giữ b lớn hơn cho a lớn hơn phía sau → <b>tối ưu toàn cục!</b>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp tổng</div>
+<pre><code class="language-plaintext">Sort:          O(n log n + m log m)     ← 1 lần
+Binary Search: O(log(2 × 10⁹)) ≈ 31    ← số lần chặt
+Hàm check:     O(n + m)                 ← mỗi lần check
+─────────────────────────────────────────
+Tổng:          O((n + m) × log(maxVal)) ≈ O((n + m) × 31)</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -448,8 +527,10 @@ let arrA=[1,5,8], arrB=[0,2,4,7,10];
 
 // ===== TABS =====
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

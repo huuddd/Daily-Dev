@@ -169,6 +169,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -424,6 +425,87 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div>
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<div class="p" style="border-left:4px solid var(--accent)">
+  <div class="pt"><span class="icon">📝</span>Mã giả — Maximum Value (Duyệt bội + nearest)</div>
+  <p style="font-size:.88rem;color:var(--text2)">Thuật toán O(maxV × log(maxV)): Xây mảng visited[], nearest[], rồi duyệt bội tìm số dư lớn nhất.</p>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+  <div class="pt"><span class="icon">1️⃣</span>Bước 1: Xây mảng visited[] — đánh dấu giá trị có mặt</div>
+<pre><code>// Đánh dấu những giá trị nào xuất hiện trong dãy
+visited[0..maxV] ← false
+
+for i ← 1 to N:
+    visited[ a[i] ] ← true   // giá trị a[i] có mặt trong dãy
+</code></pre>
+  <div class="why">Mảng visited[] giúp ta biết ngay giá trị v có xuất hiện trong dãy không, trong O(1). Không cần lưu vị trí — chỉ cần biết "có hay không".</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--cyan)">
+  <div class="pt"><span class="icon">2️⃣</span>Bước 2: Xây mảng nearest[] — số lớn nhất ≤ v có trong dãy</div>
+<pre><code>// nearest[v] = giá trị lớn nhất trong dãy mà ≤ v
+// Quét từ trái sang phải, giữ biến last
+last ← -1                    // chưa gặp giá trị nào
+
+for v ← 1 to maxV:
+    if visited[v] == true:
+        last ← v              // cập nhật giá trị gần nhất
+    nearest[v] ← last         // gán cho mọi v
+</code></pre>
+  <div class="why">Kỹ thuật "quét giữ biến last": mỗi khi gặp giá trị có mặt, cập nhật last. Tất cả v tiếp theo đều nhận last cho đến khi gặp giá trị mới. Xây dựng O(maxV), truy vấn O(1).</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+  <div class="pt"><span class="icon">3️⃣</span>Bước 3: Duyệt bội — tìm số dư lớn nhất</div>
+<pre><code>ans ← 0
+
+for x ← 1 to maxV:                     // x là ước (divisor)
+    if visited[x] == false:
+        continue                         // x không có trong dãy → bỏ qua
+
+    // Duyệt từng bội kx, bắt đầu từ 2x
+    for j ← 2×x to maxV, bước nhảy x:  // j = 2x, 3x, 4x, ...
+        L ← j
+        R ← min(j + x - 1, maxV)
+
+        // Tìm phần tử lớn nhất ≤ R có trong dãy
+        y ← nearest[R]
+
+        // Kiểm tra: y phải nằm TRONG đoạn [L..R]
+        if y ≠ -1 AND y ≥ L:
+            remainder ← y - j            // số dư = y − cận dưới bội
+            ans ← max(ans, remainder)
+</code></pre>
+  <div class="why">nearest[R] có thể trả về giá trị <b>nằm ngoài</b> đoạn [L..R]! Ví dụ: nearest[11] = 5 nhưng đoạn là [6..11] → 5 &lt; 6 → không hợp lệ. Phải kiểm tra <code>y ≥ L</code> — bỏ qua điều kiện này sẽ <b>sai kết quả</b>.</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+  <div class="pt"><span class="icon">4️⃣</span>Bước 4: Trả kết quả</div>
+<pre><code>output ans                   // số dư lớn nhất tìm được
+</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+  <div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code>Bước 1: O(N)                          — duyệt dãy đánh dấu
+Bước 2: O(maxV)                       — quét 1 vòng for
+Bước 3: O(maxV × ln(maxV))            — chuỗi điều hòa
+         maxV/1 + maxV/2 + ... = maxV × H(maxV)
+Bước 4: O(1)
+
+Tổng:   O(N + maxV × ln(maxV))
+        ≈ 1.4 × 10⁷ thao tác (với maxV = 10⁶)
+</code></pre>
+  <div class="why">So với Brute Force O(N²) ≈ 4 × 10¹⁰: nhanh hơn hàng nghìn lần. Bí quyết: thay vì duyệt tất cả cặp, ta duyệt bội và chỉ cần số lớn nhất trong mỗi đoạn.</div>
+</div>
+
+</div>
+</div>
+
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
 </div>
@@ -435,8 +517,10 @@ const COLORS=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4','#ef44
 let arr=[5,2,8,4,6];
 
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

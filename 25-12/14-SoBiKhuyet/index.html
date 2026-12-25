@@ -199,6 +199,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -373,6 +374,96 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Số Bị Khuyết (K-th Missing)</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🔑</span>Bước 1: Định nghĩa hàm đếm f(i)</div>
+<p style="font-size:.88rem;margin-bottom:8px">Đếm số lượng số bị khuyết trước vị trí i trong dãy.</p>
+<pre><code class="language-plaintext">// f(i) = số lượng số nguyên dương KHÔNG có trong dãy,
+//        nằm trong đoạn [1 .. a[i]]
+// Trong đoạn [1..a[i]]: có a[i] số nguyên dương tổng cộng
+//                        có i số thuộc dãy a
+// → Số bị khuyết = a[i] - i
+
+f(i) = a[i] - i
+
+// Ví dụ: a = [2, 3, 7, 10]
+//   f(1) = a[1] - 1 = 2 - 1 = 1   → 1 số bị khuyết trước a[1]=2 (đó là số 1)
+//   f(2) = a[2] - 2 = 3 - 2 = 1   → 1 số bị khuyết trước a[2]=3
+//   f(3) = a[3] - 3 = 7 - 3 = 4   → 4 số bị khuyết trước a[3]=7 (1,4,5,6)
+//   f(4) = a[4] - 4 = 10 - 4 = 6  → 6 số bị khuyết trước a[4]=10</code></pre>
+<div class="why">
+  <b>f(i) không giảm</b> vì a tăng nghiêm ngặt: a[i+1] ≥ a[i] + 1<br>
+  → f(i+1) = a[i+1] − (i+1) ≥ (a[i]+1) − (i+1) = a[i] − i = f(i)<br>
+  Tính đơn điệu này cho phép dùng <b>Binary Search</b>!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">🔍</span>Bước 2: Binary Search tìm vị trí f(i) ≥ K</div>
+<p style="font-size:.88rem;margin-bottom:8px">Tìm chỉ số i <b>nhỏ nhất</b> sao cho f(i) = a[i] − i ≥ K.</p>
+<pre><code class="language-plaintext">function findKthMissing(a[], n, K):
+    lo = 1
+    hi = n
+    pos = n + 1          // mặc định: nếu mọi f(i) < K
+
+    while lo ≤ hi:
+        mid = (lo + hi) / 2
+
+        if a[mid] - mid ≥ K:    // f(mid) ≥ K → có thể là đáp án
+            pos = mid           // ghi nhận vị trí
+            hi = mid - 1        // tìm vị trí sớm hơn (bên trái)
+        else:                   // f(mid) < K → chưa đủ số bị khuyết
+            lo = mid + 1        // tìm bên phải
+
+    // pos = chỉ số đầu tiên mà f(pos) ≥ K
+    // Đáp án = K + (pos - 1)
+    return K + (pos - 1)</code></pre>
+<div class="why insight">
+  <b>Tại sao đáp án = K + (pos − 1)?</b><br>
+  • Trước a[pos], có f(pos) ≥ K số bị khuyết → số bị khuyết thứ K nằm <b>trước</b> a[pos].<br>
+  • Trước a[pos−1], có f(pos−1) &lt; K số bị khuyết → số bị khuyết thứ K nằm <b>sau</b> a[pos−1].<br>
+  • Trong đoạn (a[pos−1] .. a[pos]), không có phần tử nào của dãy a → toàn số bị khuyết.<br>
+  • Số bị khuyết thứ K = K + (pos − 1) vì có (pos−1) phần tử của dãy a đứng trước nó.
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">📊</span>Bước 3: Ví dụ chạy tay</div>
+<pre><code class="language-plaintext">a = [2, 3, 7, 10],  K = 5
+f = [1, 1, 4, 6]
+
+Bước 1: lo=1, hi=4 → mid=2 → f(2)=1 < 5 → lo=3
+Bước 2: lo=3, hi=4 → mid=3 → f(3)=4 < 5 → lo=4
+Bước 3: lo=4, hi=4 → mid=4 → f(4)=6 ≥ 5 → pos=4, hi=3
+Dừng: lo=4 > hi=3
+
+pos = 4
+Đáp án = K + (pos - 1) = 5 + 3 = 8 ✓
+
+Kiểm tra: Số bị khuyết: 1, 4, 5, 6, [8], 9, ...
+           Thứ 5 chính là 8 ✓</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code class="language-plaintext">Thời gian: O(N + Q × log N)
+  - Đọc dãy a: O(N)
+  - Mỗi truy vấn: O(log N) cho Binary Search
+
+Bộ nhớ: O(N) — lưu dãy a
+
+Với N = Q = 200.000:
+  ~ 200.000 + 200.000 × 18 ≈ 3.8 × 10⁶ thao tác</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -410,9 +501,11 @@ function solveBS(k) {
 
 // ===== TABS =====
 function switchTab(t) {
-  document.querySelectorAll('.tab').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
-  document.querySelectorAll('.tc').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
-  if (t === 'sol' && !solLoaded) loadSolution();
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  if(t==='sol'&&!solLoaded) loadSolution();
 }
 
 // ===== PHASES =====

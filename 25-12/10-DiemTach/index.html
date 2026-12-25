@@ -211,6 +211,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -446,6 +447,120 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Điểm Tách (Prefix Sum + Binary Search)</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🎯</span>Ý tưởng chính</div>
+<p>Xây prefix sum S[]. Đặt <b>F(p) = 2×S[p] − W</b> (W = tổng toàn đoạn). F(p) <b>tăng nghiêm ngặt</b> → BS tìm điểm chuyển dấu (F gần 0 nhất).</p>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">1️⃣</span>Xây dựng Prefix Sum</div>
+<pre><code class="language-plaintext">// Tiền xử lý — O(N)
+S[0] ← 0
+FOR i ← 1 TO n:
+    S[i] ← S[i-1] + a[i]
+
+// Tổng đoạn [l..r] = S[r] - S[l-1]  — O(1)</code></pre>
+<div class="why">
+Prefix Sum cho phép tính tổng bất kỳ đoạn nào trong O(1) — nền tảng từ T1!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">2️⃣</span>Suy ra F(p) — Hàm tăng nghiêm ngặt</div>
+<pre><code class="language-plaintext">// Với đoạn [l..r], chia tại p:
+//   Tổng trái  = S[p] - S[l-1]
+//   Tổng phải  = S[r] - S[p]
+//   W          = S[r] - S[l-1]    (tổng toàn đoạn)
+
+// Hiệu = tổng trái - tổng phải
+//       = (S[p] - S[l-1]) - (S[r] - S[p])
+//       = 2 × S[p] - S[l-1] - S[r]
+//       = 2 × (S[p] - S[l-1]) - W
+
+// Đặt F(p) = 2 × (S[p] - S[l-1]) - W
+
+// Vì a[i] > 0 → S[p] tăng nghiêm ngặt
+//              → F(p) cũng TĂNG NGHIÊM ngặt theo p!</code></pre>
+<div class="why insight">
+<b>F(p) tăng nghiêm ngặt</b> → chuyển từ âm sang dương.<br>
+|F(p)| nhỏ nhất khi F(p) gần 0 nhất → <b>Binary Search tìm điểm chuyển dấu!</b>
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">3️⃣</span>Binary Search tìm p tối ưu</div>
+<pre><code class="language-plaintext">// Tìm p đầu tiên mà F(p) ≥ 0 (điểm chuyển dấu)
+FUNCTION solve(l, r):
+    W ← S[r] - S[l-1]       // tổng toàn đoạn
+    lo ← l
+    hi ← r - 1
+    p  ← r                  // mặc định
+
+    WHILE lo ≤ hi:
+        mid ← (lo + hi) / 2
+        F_mid ← 2 × (S[mid] - S[l-1]) - W
+
+        IF F_mid ≥ 0:
+            p ← mid          // ghi nhận ứng viên
+            hi ← mid - 1     // tìm p nhỏ hơn
+        ELSE:
+            lo ← mid + 1     // F < 0 → cần p lớn hơn
+
+    // So sánh 2 ứng viên: p và p-1
+    // (điểm gần 0 có thể ở bên trái hoặc phải điểm chuyển dấu)
+    best ← |F(p)|
+    IF p - 1 ≥ l:
+        best ← MIN(best, |F(p - 1)|)
+
+    RETURN best</code></pre>
+<div class="why">
+<b>Tại sao thử cả p và p−1?</b><br>
+• p là vị trí đầu tiên có F(p) ≥ 0 → F(p) có thể lớn<br>
+• p−1 có F(p−1) < 0 → |F(p−1)| có thể nhỏ hơn |F(p)|<br>
+• Luôn thử cả hai để không bỏ sót đáp án!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+<div class="pt"><span class="icon">📊</span>Trace ví dụ</div>
+<pre><code class="language-plaintext">Input: a = [1, 6, 2, 8, 3], truy vấn l=1, r=5
+S = [0, 1, 7, 9, 17, 20]
+W = S[5] - S[0] = 20
+
+BS: lo=1, hi=4
+  mid=2: F(2) = 2×(7-0) - 20 = -6 < 0 → lo=3
+  mid=3: F(3) = 2×(9-0) - 20 = -2 < 0 → lo=4
+  mid=4: F(4) = 2×(17-0) - 20 = 14 ≥ 0 → p=4, hi=3
+
+lo=4 > hi=3 → DỪNG → p = 4
+
+Ứng viên:
+  |F(4)| = |14| = 14
+  |F(3)| = |-2| = 2  ← nhỏ hơn!
+
+Đáp án = 2 ✓</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--cyan)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code class="language-plaintext">Prefix Sum:     O(N)            — xây 1 lần
+Mỗi truy vấn:  O(log N)        — BS trên [l, r-1]
+Q truy vấn:     O(Q × log N)
+─────────────────────────────────────────────────
+Tổng:           O(N + Q log N)
+                ≈ 200.000 + 200.000 × 18
+                ≈ 3.8 × 10⁶ thao tác ✓</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -467,8 +582,10 @@ function computeF(S, l, r, p) { let W = S[r] - S[l - 1]; return 2 * (S[p] - S[l 
 // ===== TABS =====
 let solLoaded = false;
 function switchTab(t) {
-  document.querySelectorAll('.tab').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
-  document.querySelectorAll('.tc').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e, i) => e.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tc').forEach((e, i) => e.classList.toggle('active', i === idx));
   if (t === 'sol' && !solLoaded) loadSolution();
 }
 

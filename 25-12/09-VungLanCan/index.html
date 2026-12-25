@@ -201,6 +201,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -382,6 +383,109 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Vùng Lân Cận (Binary Search + lower_bound)</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🎯</span>Ý tưởng chính</div>
+<p>Biến đổi <b>|a[i] − x| ≤ d</b> thành <b>x−d ≤ a[i] ≤ x+d</b>. Dãy đã sắp xếp → dùng BS tìm 2 biên, đáp án = biên phải − biên trái.</p>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">1️⃣</span>Sắp xếp mảng (tiền xử lý)</div>
+<pre><code class="language-plaintext">// Bước 0: Sắp xếp mảng (nếu chưa sắp)
+SORT(a)       // O(N log N) — chỉ làm 1 lần</code></pre>
+<div class="why">
+Dãy đã sắp xếp → các phần tử trong đoạn [L, R] nằm <b>liên tiếp</b> nhau → chỉ cần tìm 2 biên!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">2️⃣</span>Hàm findFirst (lower_bound)</div>
+<pre><code class="language-plaintext">// Tìm vị trí đầu tiên có a[i] ≥ target
+// Đây chính là lower_bound trong thư viện chuẩn
+FUNCTION findFirst(a, n, target):
+    lo ← 0
+    hi ← n - 1
+    ans ← n              // mặc định: không tìm thấy
+
+    WHILE lo ≤ hi:
+        mid ← (lo + hi) / 2
+
+        IF a[mid] ≥ target:
+            ans ← mid     // ghi nhận ứng viên
+            hi ← mid - 1  // tìm vị trí nhỏ hơn
+        ELSE:
+            lo ← mid + 1  // a[mid] < target → bỏ nửa trái
+
+    RETURN ans</code></pre>
+<div class="why">
+<b>Tại sao ans mặc định = n?</b><br>
+Nếu mọi phần tử < target → không có vị trí nào thỏa mãn → trả về n (vượt ra ngoài mảng) → khi tính đáp án sẽ cho kết quả 0.
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">3️⃣</span>Xử lý mỗi truy vấn — Gọi findFirst 2 lần</div>
+<pre><code class="language-plaintext">// Với mỗi truy vấn (x, d):
+// |a[i] - x| ≤ d  ⟺  x-d ≤ a[i] ≤ x+d
+
+L ← x - d                       // biên trái đoạn
+R ← x + d                       // biên phải đoạn
+
+left_idx  ← findFirst(a, n, L)      // vị trí đầu tiên ≥ L
+right_idx ← findFirst(a, n, R + 1)  // vị trí đầu tiên ≥ R+1
+
+answer ← right_idx - left_idx       // số phần tử trong [L, R]
+
+PRINT answer</code></pre>
+<div class="why">
+<b>Tại sao gọi findFirst(R + 1) mà không phải findLast(R)?</b><br>
+• findFirst(R+1) = vị trí đầu tiên > R → tất cả trước đó đều ≤ R<br>
+• Trick: <b>1 hàm gọi 2 lần</b> — không cần viết thêm findLast!<br>
+• Vì a[i] nguyên: a[i] > R ⟺ a[i] ≥ R+1
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+<div class="pt"><span class="icon">📊</span>Trace ví dụ</div>
+<pre><code class="language-plaintext">Input: a = [-3, -1, -1, 5, 8] (đã sắp), x = 0, d = 1
+       indices: 0   1   2   3  4
+
+L = 0 - 1 = -1,  R = 0 + 1 = 1
+
+findFirst(a, 5, -1):
+  lo=0, hi=4
+    mid=2: a[2]=-1 ≥ -1 ✓ → ans=2, hi=1
+    mid=0: a[0]=-3 < -1 ✗ → lo=1
+    mid=1: a[1]=-1 ≥ -1 ✓ → ans=1, hi=0
+  lo=1 > hi=0 → RETURN 1  (left_idx = 1)
+
+findFirst(a, 5, 2):        // R+1 = 1+1 = 2
+  lo=0, hi=4
+    mid=2: a[2]=-1 < 2 ✗ → lo=3
+    mid=3: a[3]=5 ≥ 2 ✓ → ans=3, hi=2
+  lo=3 > hi=2 → RETURN 3  (right_idx = 3)
+
+answer = 3 - 1 = 2  ✓  (phần tử -1, -1)</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--cyan)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code class="language-plaintext">Sắp xếp:        O(N log N)      — 1 lần duy nhất
+Mỗi truy vấn:   O(log N)        — 2 lần BS
+Q truy vấn:      O(Q log N)
+─────────────────────────────────────────────────
+Tổng:            O(N log N + Q log N)
+                 ≈ 200.000 × 18 ≈ 3.6 × 10⁶ ✓</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -406,8 +510,10 @@ function loadExample(n){
 
 // ===== TABS =====
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

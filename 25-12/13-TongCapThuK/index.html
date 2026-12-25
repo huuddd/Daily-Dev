@@ -200,6 +200,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -368,6 +369,122 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Tổng Cặp Thứ K</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🔍</span>Bước 1: Binary Search trên đáp án S</div>
+<p>Tìm giá trị <b>S nhỏ nhất</b> sao cho số cặp (i,j) có a[i]+a[j] ≤ S ít nhất bằng K.</p>
+<pre><code class="language-plaintext">sort(a[])                                // sắp xếp dãy
+
+// Binary Search trên giá trị tổng cặp S
+lo ← a[0] + a[1]                        // tổng nhỏ nhất có thể
+hi ← a[n-2] + a[n-1]                    // tổng lớn nhất có thể
+ans ← hi
+
+while lo ≤ hi:
+    mid ← (lo + hi) / 2
+
+    if count(mid) ≥ K:                   // có ≥ K cặp có tổng ≤ mid?
+        ans ← mid                        // ghi nhận đáp án
+        hi  ← mid - 1                   // thử S nhỏ hơn
+    else:
+        lo  ← mid + 1                   // S quá nhỏ, tăng lên
+
+return ans</code></pre>
+</div>
+
+<div class="why">Tính đơn điệu: S tăng → count(S) chỉ có thể <b>tăng hoặc giữ nguyên</b>. Ta cần S nhỏ nhất sao cho count(S) ≥ K → BS trên S!</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">📏</span>Bước 2: Sắp xếp dãy</div>
+<p>Sắp xếp để dùng <b>two pointers</b> đếm nhanh số cặp có tổng ≤ S.</p>
+<pre><code class="language-plaintext">sort(a[])    // O(n log n) — chỉ sort 1 lần</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">👆</span>Bước 3: Hàm count(S) — Two Pointers</div>
+<p>Đếm số cặp (i,j) với i &lt; j mà a[i]+a[j] ≤ S. Dùng hai con trỏ l và r đi vào trong.</p>
+<pre><code class="language-plaintext">function count(S):
+    l   ← 0                             // con trỏ trái
+    r   ← n - 1                         // con trỏ phải
+    cnt ← 0                             // số cặp có tổng ≤ S
+
+    while l < r:
+        if a[l] + a[r] ≤ S:
+            // Tất cả cặp (l, l+1), (l, l+2), ..., (l, r)
+            // đều có tổng ≤ S vì a[j] ≤ a[r]
+            cnt ← cnt + (r - l)          // đếm r-l cặp
+            l   ← l + 1                  // chuyển sang a[l] tiếp theo
+        else:
+            // a[l] + a[r] > S → a[r] quá lớn
+            r ← r - 1                    // giảm r
+
+    return cnt</code></pre>
+</div>
+
+<div class="why">
+<b>Tại sao đếm r−l cặp?</b><br>
+Khi a[l] + a[r] ≤ S, vì dãy đã sort: a[l+1] ≤ a[l+2] ≤ ... ≤ a[r].<br>
+Tất cả j từ l+1 đến r đều có a[j] ≤ a[r] → a[l] + a[j] ≤ a[l] + a[r] ≤ S.<br>
+→ Có <b>r − l</b> cặp thỏa mãn, đếm hết trong O(1)!
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+<div class="pt"><span class="icon">🎯</span>Bước 4: Tìm tổng cặp thứ K nhỏ nhất</div>
+<pre><code class="language-plaintext">// Ví dụ: a = [-2, 1, 1, 4], K = 4
+// Sau sort: [-2, 1, 1, 4]
+// Tất cả tổng cặp (đã sắp): -1, -1, 2, 2, 5, 5
+// Phần tử thứ 4 = 2
+
+BS: lo = -2+1 = -1, hi = 1+4 = 5
+
+mid = 2 → count(2):
+  l=0, r=3: -2+4=2 ≤ 2 → cnt += 3 = 3, l=1
+  l=1, r=3: 1+4=5 > 2 → r=2
+  l=1, r=2: 1+1=2 ≤ 2 → cnt += 1 = 4, l=2
+  l=2, r=2: l ≥ r → DỪNG
+  count = 4 ≥ K=4 → ans=2, hi=1
+
+mid = 0 → count(0):
+  l=0, r=3: -2+4=2 > 0 → r=2
+  l=0, r=2: -2+1=-1 ≤ 0 → cnt += 2 = 2, l=1
+  l=1, r=2: 1+1=2 > 0 → r=1
+  l=1, r=1: l ≥ r → DỪNG
+  count = 2 < K=4 → lo=1
+
+mid = 1 → count(1):
+  l=0, r=3: -2+4=2 > 1 → r=2
+  l=0, r=2: -2+1=-1 ≤ 1 → cnt += 2 = 2, l=1
+  l=1, r=2: 1+1=2 > 1 → r=1
+  → count = 2 < 4 → lo=2
+
+lo=2 > hi=1 → Đáp án = 2 ✅</code></pre>
+</div>
+
+<div class="why insight">
+<b>Tại sao Two Pointers đúng?</b><br>
+• Dãy đã sort → a[l] nhỏ nhất, a[r] lớn nhất trong khoảng đang xét<br>
+• Nếu a[l]+a[r] ≤ S: mọi j trong (l, r] đều thỏa → đếm hết, tăng l<br>
+• Nếu a[l]+a[r] > S: a[r] quá lớn → giảm r<br>
+• l chỉ tăng, r chỉ giảm → tổng O(n) bước
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp tổng</div>
+<pre><code class="language-plaintext">Sort:          O(n log n)              ← 1 lần
+Binary Search: O(log(4 × 10⁹)) ≈ 32   ← số lần chặt
+Hàm count:     O(n)                    ← two pointers
+─────────────────────────────────────────
+Tổng:          O(n log n + 32n) ≈ O(n log n)</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -410,10 +527,12 @@ function computeAllPairs() {
 }
 
 // ===== TABS =====
-function switchTab(t) {
-  document.querySelectorAll('.tab').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
-  document.querySelectorAll('.tc').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
-  if (t === 'sol' && !solLoaded) loadSolution();
+function switchTab(t){
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  if(t==='sol'&&!solLoaded) loadSolution();
 }
 
 // ===== PHASES =====

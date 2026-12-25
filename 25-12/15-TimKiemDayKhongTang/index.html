@@ -200,6 +200,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -387,6 +388,144 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Tìm Kiếm Dãy Không Tăng</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🔍</span>findFirst — Tìm vị trí đầu tiên bằng x</div>
+<p style="font-size:.88rem;margin-bottom:8px">Trên dãy <b>không tăng</b> (giảm dần), tìm chỉ số nhỏ nhất i sao cho a[i] = x.</p>
+<pre><code class="language-plaintext">// Dãy không tăng: a[1] ≥ a[2] ≥ ... ≥ a[n]
+// Giá trị lớn ở bên TRÁI, giá trị nhỏ ở bên PHẢI
+// → Đảo chiều so sánh so với dãy tăng
+
+function findFirst(a[], n, x):
+    lo = 1
+    hi = n
+    ans = -1              // chưa tìm thấy
+
+    while lo ≤ hi:
+        mid = (lo + hi) / 2
+
+        if a[mid] = x:        // tìm thấy!
+            ans = mid         // ghi nhận vị trí
+            hi = mid - 1      // tìm sớm hơn (bên trái)
+
+        else if a[mid] > x:   // a[mid] lớn hơn x
+            lo = mid + 1      // x nhỏ hơn → nằm bên PHẢI
+                               // (trên dãy giảm: nhỏ hơn = bên phải)
+
+        else:                 // a[mid] < x
+            hi = mid - 1      // x lớn hơn → nằm bên TRÁI
+                               // (trên dãy giảm: lớn hơn = bên trái)
+
+    return ans</code></pre>
+<div class="why">
+  <b>Tại sao hi = mid − 1 khi a[mid] = x?</b><br>
+  Vì cần vị trí <b>đầu tiên</b>! Có thể còn phần tử bằng x ở bên trái mid.<br>
+  Ghi nhận ans = mid rồi tiếp tục tìm phía trái để tìm vị trí nhỏ hơn.
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">🔍</span>findLast — Tìm vị trí cuối cùng bằng x</div>
+<p style="font-size:.88rem;margin-bottom:8px">Biến thể: tìm chỉ số <b>lớn nhất</b> i sao cho a[i] = x.</p>
+<pre><code class="language-plaintext">function findLast(a[], n, x):
+    lo = 1
+    hi = n
+    ans = -1
+
+    while lo ≤ hi:
+        mid = (lo + hi) / 2
+
+        if a[mid] = x:
+            ans = mid         // ghi nhận
+            lo = mid + 1      // tìm muộn hơn (bên PHẢI)
+                               // ← khác findFirst: tìm phải thay vì trái
+
+        else if a[mid] > x:
+            lo = mid + 1      // x nhỏ hơn → bên phải
+
+        else:
+            hi = mid - 1      // x lớn hơn → bên trái
+
+    return ans</code></pre>
+<div class="why insight">
+  <b>So sánh findFirst vs findLast:</b><br>
+  • findFirst: khi tìm thấy → <code>hi = mid - 1</code> (tìm phía trái)<br>
+  • findLast: khi tìm thấy → <code>lo = mid + 1</code> (tìm phía phải)<br>
+  Chỉ khác nhau ở <b>một dòng</b> khi a[mid] = x!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">🎯</span>findAny — Tìm bất kỳ vị trí nào bằng x</div>
+<pre><code class="language-plaintext">// Phiên bản đơn giản: trả về ngay khi tìm thấy
+function findAny(a[], n, x):
+    lo = 1
+    hi = n
+
+    while lo ≤ hi:
+        mid = (lo + hi) / 2
+
+        if a[mid] = x:
+            return mid        // trả về ngay, không cần tìm tiếp
+
+        else if a[mid] > x:
+            lo = mid + 1
+
+        else:
+            hi = mid - 1
+
+    return -1                 // không tìm thấy</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+<div class="pt"><span class="icon">📊</span>Ví dụ chạy tay — findFirst</div>
+<pre><code class="language-plaintext">a = [10, 8, 8, 5, 3, 3, 1],  x = 8
+
+Bước 1: lo=1, hi=7 → mid=4 → a[4]=5 < 8 → hi=3
+Bước 2: lo=1, hi=3 → mid=2 → a[2]=8 = 8 → ans=2, hi=1
+Bước 3: lo=1, hi=1 → mid=1 → a[1]=10 > 8 → lo=2
+Dừng: lo=2 > hi=1
+
+Đáp án: ans = 2 ✓ (vị trí đầu tiên có giá trị 8)</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--red)">
+<div class="pt"><span class="icon">⚠️</span>Lưu ý: Trùng lặp (Duplicates)</div>
+<pre><code class="language-plaintext">// Dãy không tăng CÓ THỂ có phần tử trùng:
+// a = [10, 8, 8, 8, 5, 3, 1]
+//           ↑  ↑  ↑
+//       3 phần tử bằng 8
+
+// findFirst(8) → 2  (vị trí đầu tiên)
+// findLast(8)  → 4  (vị trí cuối cùng)
+// Số lần xuất hiện = findLast - findFirst + 1 = 3</code></pre>
+<div class="why">
+  Dãy không tăng (≥) khác dãy giảm nghiêm ngặt (>).<br>
+  Với dãy không tăng, luôn phải xử lý trường hợp <b>nhiều phần tử bằng nhau</b>.<br>
+  Đó là lý do cần findFirst/findLast thay vì chỉ findAny!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code class="language-plaintext">Thời gian: O(N + Q × log N)
+  - Đọc dãy a: O(N)
+  - Mỗi truy vấn: O(log N) cho Binary Search
+
+Bộ nhớ: O(N) — lưu dãy a
+
+Với N = Q = 200.000:
+  ~ 200.000 + 200.000 × 18 ≈ 3.8 × 10⁶ thao tác</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -404,8 +543,10 @@ function getX(id){return +(document.getElementById(id).value)||1;}
 // ===== TABS =====
 let solLoaded=false;
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

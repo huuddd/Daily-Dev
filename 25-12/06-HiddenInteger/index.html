@@ -197,6 +197,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -414,6 +415,75 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🧩</span>Khung Binary Search tương tác (Interactive)</div>
+<pre><code class="language-plaintext">// Hệ thống giấu số x trong [1..N]
+// Mỗi câu hỏi: hỏi "y < x?" → YES hoặc NO
+// Tìm x trong tối đa 30 câu hỏi
+
+lo ← 1
+hi ← N
+
+while lo < hi:
+    mid ← (lo + hi) / 2       // chọn điểm giữa
+
+    hỏi hệ thống: "mid < x?"  // gửi câu hỏi
+
+    if câu trả lời = YES:     // mid còn nhỏ hơn x
+        lo ← mid + 1          // x nằm bên phải mid
+    else:                      // mid ≥ x
+        hi ← mid              // x nằm bên trái (hoặc tại mid)
+
+// Khi lo = hi → x = lo
+in ra: "! " + lo              // trả lời đáp án</code></pre>
+<div class="why">Khác với BS thông thường: ta dùng <code>hi = mid</code> (không phải <code>mid - 1</code>) vì khi nhận NO (mid ≥ x), mid có thể <b>chính là x</b> → không được loại bỏ mid khỏi phạm vi tìm kiếm!</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">🔄</span>Chiến lược hỏi — Luôn chia đôi</div>
+<pre><code class="language-plaintext">// Ví dụ: N = 16, x = 11
+
+// Bước 1: lo=1, hi=16, mid=8
+//   Hỏi "8 < 11?" → YES   → lo=9
+
+// Bước 2: lo=9, hi=16, mid=12
+//   Hỏi "12 < 11?" → NO   → hi=12
+
+// Bước 3: lo=9, hi=12, mid=10
+//   Hỏi "10 < 11?" → YES  → lo=11
+
+// Bước 4: lo=11, hi=12, mid=11
+//   Hỏi "11 < 11?" → NO   → hi=11
+
+// lo = hi = 11 → x = 11! ✅
+// Chỉ cần 4 câu hỏi (log₂(16) = 4)</code></pre>
+<div class="why insight">Mỗi câu hỏi <b>loại bỏ một nửa</b> khả năng. Bắt đầu với N khả năng, sau k câu hỏi còn N/2ᵏ khả năng. Khi N/2ᵏ = 1 → tìm thấy x!</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">📊</span>Đảm bảo log₂(N) câu hỏi</div>
+<pre><code class="language-plaintext">// Mỗi bước: khoảng [lo, hi] giảm ít nhất một nửa
+// Bắt đầu: hi - lo + 1 = N khả năng
+// Sau k bước: ≤ N / 2ᵏ khả năng
+//
+// Dừng khi: N / 2ᵏ = 1
+//   → k = log₂(N)
+//
+// Với N = 10⁹:
+//   log₂(10⁹) ≈ 29.9 → cần 30 câu hỏi
+//   Đề bài cho đúng 30 câu → VỪA KHÍT! 🎯
+//
+// Độ phức tạp: O(log N) câu hỏi</code></pre>
+<div class="why">Thấy đề bài cho giới hạn <b>log₂(N)</b> câu hỏi → đây là dấu hiệu chắc chắn của <b>Binary Search tương tác</b>. Mỗi câu hỏi YES/NO cung cấp đúng 1 bit thông tin — BS là chiến lược <b>tối ưu về mặt lý thuyết thông tin</b>!</div>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -424,8 +494,10 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 <script>
 // ===== TABS =====
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 

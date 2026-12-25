@@ -189,6 +189,7 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <div class="tabs">
   <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('pseudo')">📝 Mã giả</button>
   <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
 </div>
 
@@ -395,6 +396,117 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 </div><!-- tab-sim -->
 
+<!-- ==================== MÃ GIẢ ==================== -->
+<div id="tab-pseudo" class="tc">
+<div class="sol">
+
+<h2>📝 Mã giả — Tambourine (Binary Search trên kết quả)</h2>
+
+<div class="p" style="border-left:4px solid var(--accent)">
+<div class="pt"><span class="icon">🎯</span>Ý tưởng chính</div>
+<p>Binary Search trên <b>D</b> (độ khó mục tiêu). Với mỗi D, kiểm tra xem cần chèn bao nhiêu buổi — nếu ≤ K thì D khả thi.</p>
+</div>
+
+<div class="p" style="border-left:4px solid var(--green)">
+<div class="pt"><span class="icon">1️⃣</span>Khung Binary Search</div>
+<pre><code class="language-plaintext">// Tìm D nhỏ nhất sao cho tổng buổi chèn ≤ K
+lo ← 1
+hi ← max(a[i+1] - a[i])   // khoảng cách lớn nhất hiện tại
+ans ← -1
+
+WHILE lo ≤ hi:
+    mid ← (lo + hi) / 2
+
+    IF check(mid) ≤ K:     // D = mid khả thi?
+        ans ← mid          // ghi nhận đáp án
+        hi ← mid - 1       // thử D nhỏ hơn
+    ELSE:
+        lo ← mid + 1       // cần D lớn hơn
+
+RETURN ans</code></pre>
+<div class="why">
+<b>Tại sao lo = 1, hi = max_gap?</b><br>
+• D = 1 → mọi khoảng đều cần chia hết → cần rất nhiều buổi (trường hợp cực đoan)<br>
+• D = max_gap → không cần chèn gì → luôn khả thi (cận trên)
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--purple)">
+<div class="pt"><span class="icon">2️⃣</span>Hàm check(D) — Đếm số buổi cần chèn</div>
+<pre><code class="language-plaintext">FUNCTION check(D):
+    totalInsert ← 0
+
+    FOR i ← 0 TO n-2:
+        gap ← a[i+1] - a[i]
+
+        // Chia khoảng gap thành các đoạn ≤ D
+        // Số đoạn = ⌈gap / D⌉
+        // Số buổi chèn = số đoạn - 1 = ⌈gap / D⌉ - 1
+        insert ← gap / D           // chia nguyên
+        IF gap % D == 0:
+            insert ← insert - 1    // ranh giới trùng
+
+        totalInsert ← totalInsert + insert
+
+    RETURN totalInsert</code></pre>
+<div class="why">
+<b>Tại sao ⌈gap/D⌉ − 1?</b><br>
+Chia khoảng <code>gap</code> thành các đoạn dài ≤ D → cần <code>⌈gap/D⌉</code> đoạn → chèn <code>⌈gap/D⌉ − 1</code> buổi mới.<br><br>
+<b>Ví dụ:</b> gap = 100, D = 30<br>
+• ⌈100/30⌉ = 4 đoạn → chèn 3 buổi: [0, 30, 60, 90, 100]
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--yellow)">
+<div class="pt"><span class="icon">3️⃣</span>Công thức ⌈a/b⌉ − 1 bằng code</div>
+<pre><code class="language-plaintext">// Cách 1: Giảng viên dùng (gọn nhất)
+insert = gap / D                    // chia nguyên
+if (gap % D == 0) insert--          // chia hết → trừ 1
+
+// Cách 2: Dùng công thức ceil trực tiếp
+insert = (gap + D - 1) / D - 1     // ⌈gap/D⌉ - 1
+
+// Cả hai cho cùng kết quả!</code></pre>
+<div class="why insight">
+<b>Trick nhớ nhanh:</b> <code>gap/D</code> (chia nguyên) rồi trừ 1 nếu chia hết — đơn giản và tránh tràn số!
+</div>
+</div>
+
+<div class="p" style="border-left:4px solid var(--orange)">
+<div class="pt"><span class="icon">📊</span>Trace ví dụ</div>
+<pre><code class="language-plaintext">Input: a = [10, 13, 15, 16, 17], K = 2
+Gaps:  [3, 2, 1, 1]  →  max_gap = 3
+
+BS: lo=1, hi=3
+  mid=2: check(2)
+    gap=3: 3/2=1, 3%2≠0 → +1
+    gap=2: 2/2=1, 2%2=0 → 1-1=0
+    gap=1: 1/2=0 → +0
+    gap=1: 1/2=0 → +0
+    total=1 ≤ K=2 ✓ → ans=2, hi=1
+
+  mid=1: check(1)
+    gap=3: 3/1=3, 3%1=0 → 3-1=2
+    gap=2: 2/1=2, 2%1=0 → 2-1=1
+    gap=1: 1/1=1, 1%1=0 → 0
+    gap=1: 1/1=1, 1%1=0 → 0
+    total=3 > K=2 ✗ → lo=2
+
+lo=2 > hi=1 → DỪNG → ans = 2 ✓</code></pre>
+</div>
+
+<div class="p" style="border-left:4px solid var(--cyan)">
+<div class="pt"><span class="icon">⚡</span>Độ phức tạp</div>
+<pre><code class="language-plaintext">Binary Search:  O(log(max_gap))  ≈ log₂(10⁹) ≈ 30 bước
+Hàm check:      O(N) mỗi lần    — duyệt N-1 khoảng
+─────────────────────────────────────────────────────
+Tổng:           O(N × log(max_gap))
+                ≈ 10⁵ × 30 = 3 × 10⁶ thao tác ✓</code></pre>
+</div>
+
+</div>
+</div>
+
 <!-- ==================== LỜI GIẢI ==================== -->
 <div id="tab-sol" class="tc">
   <div class="sol" id="solContent">Đang tải nội dung...</div>
@@ -412,8 +524,10 @@ function maxDiff(){return Math.max(...diffs());}
 // ===== TABS =====
 let solLoaded=false;
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
-  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  const tabs=['sim','pseudo','sol'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===idx));
   if(t==='sol'&&!solLoaded) loadSolution();
 }
 
