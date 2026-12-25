@@ -321,6 +321,9 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
   <div class="p">
     <div class="pt"><span class="icon">👆</span>Two Pointers đếm cặp có tổng ≤ <span id="tpMid">mid</span></div>
     <div class="why" style="margin-top:0;margin-bottom:8px">Dãy đã sort. <b>l</b> đi từ trái, <b>r</b> đi từ phải. Nếu a[l]+a[r] ≤ mid thì tất cả j từ l+1 tới r đều thỏa → đếm <b>r−l</b> cặp rồi tăng l. Ngược lại giảm r.</div>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:8px">
+      📖 <b>Cách đọc:</b> Mảng đã sắp xếp. Con trỏ l (trái, xanh) và r (phải, đỏ) duyệt vào trong. Nếu a[l]+a[r] ≤ mid → tất cả r−l cặp (l, l+1), ..., (l, r) đều ≤ mid → đếm r−l cặp, tăng l. Ngược lại giảm r. Đếm tổng số cặp có tổng ≤ mid để so với K.
+    </p>
     <div id="tpVis"></div>
     <div class="stats" id="tpStats"></div>
   </div>

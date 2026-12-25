@@ -455,6 +455,9 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
   <div class="p">
     <div class="pt"><span class="icon">🚚</span>Greedy Check — D = <span id="bsD">?</span></div>
     <div class="why" style="margin-top:0;margin-bottom:8px">Mỗi chuyến lấy <b>nhiều nhất</b> các đơn hàng liên tiếp (đã sort) sao cho: (1) không quá <b>c</b> đơn, (2) chênh lệch ≤ <b>D</b>. Greedy: lấy max → ít chuyến nhất!</div>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:8px">
+      📖 <b>Cách đọc:</b> Trục số = vị trí các gói hàng. Mỗi nhóm màu = 1 chuyến xe (tối đa c gói). Khoảng cách chuyến = vị trí xa nhất − gần nhất trong nhóm. Nếu khoảng cách mỗi chuyến ≤ D và tổng số chuyến ≤ k → ✅ khả thi.
+    </p>
     <div id="bsTrucks"></div>
     <div id="bsArr" style="margin:8px 0"></div>
   </div>
