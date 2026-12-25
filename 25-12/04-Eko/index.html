@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 04 — Eko</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-spoj{background:var(--accent-bg);color:var(--accent)}
+.badge-bs{background:var(--purple-bg);color:var(--purple)}
+.badge-result{background:var(--green-bg);color:var(--green)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+/* Panels */
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
+
+/* Phase navigation */
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+/* WHY box */
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+/* Trees */
+.tree-area{display:flex;align-items:flex-end;gap:0;padding:20px 10px 10px;position:relative;min-height:280px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);margin:10px 0;overflow-x:auto}
+.tree-col{display:flex;flex-direction:column;align-items:center;flex:1;min-width:60px;position:relative}
+.tree-bar{width:36px;border-radius:6px 6px 0 0;position:relative;transition:all .3s}
+.tree-trunk{width:10px;height:12px;background:#8B4513;border-radius:0 0 3px 3px;margin:0 auto}
+.tree-label{font-size:.72rem;color:var(--text2);margin-top:4px;text-align:center;font-weight:600}
+.tree-height-label{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:700;white-space:nowrap}
+.cut-line{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:5;transition:bottom .3s}
+.cut-line::before{content:'✂️';position:absolute;left:-20px;top:-9px;font-size:1rem}
+.cut-line-label{position:absolute;right:4px;top:-18px;font-size:.72rem;font-weight:700;color:var(--red);white-space:nowrap}
+.wood-collected{position:absolute;top:0;left:0;right:0;border-radius:6px 6px 0 0;transition:height .3s}
+
+/* Monotonicity slider */
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--green),var(--yellow),var(--red));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+.mono-result{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.mono-card{flex:1;min-width:140px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem;border:2px solid var(--border)}
+.mono-card.ok{border-color:var(--green);background:var(--green-bg)}
+.mono-card.ng{border-color:var(--red);background:var(--red-bg)}
+.mono-card .val{font-size:1.3rem;font-weight:800}
+
+/* BS vis */
+.bs-track{position:relative;height:36px;margin:20px 0 30px;background:var(--bg3);border-radius:18px;overflow:visible}
+.bs-range{position:absolute;top:0;height:100%;border-radius:18px;transition:.4s}
+.bs-ptr{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;transition:.4s;z-index:2}
+.bs-ptr-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap}
+.bs-ptr-val{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--text2);white-space:nowrap}
+.bs-history{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.bs-step{padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:600}
+.bs-step.ok{background:var(--green-bg);color:var(--green)}
+.bs-step.ng{background:var(--red-bg);color:var(--red)}
+
+/* Complexity chart */
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Log */
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
+
+/* Stats row */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
+
+/* Input */
+.input-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin:8px 0}
+.input-card{padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);font-size:.82rem;text-align:center}
+.input-card input{width:50px;padding:3px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;font-size:.82rem}
+.input-row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.input-row label{font-size:.85rem;font-weight:600;min-width:40px}
+.input-row input{width:60px;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;font-size:.85rem}
+
+/* BF grid */
+.bf-grid{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.bf-card{padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.76rem;background:var(--bg2);transition:.3s;min-width:100px}
+.bf-card.best{border-color:var(--green);background:var(--green-bg)}
+.bf-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.bf-card .bf-h{font-weight:700;font-size:.9rem}
+
+/* Solution */
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title">Bài 04 — Eko (SPOJ EKO)</h1>
+<p class="subtitle">
+  <span class="badge badge-spoj">SPOJ</span>
+  <span class="badge badge-bs">Binary Search</span>
+  <span class="badge badge-result">BS trên kết quả</span>
+</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
+
+<!-- ==================== MÔ PHỎNG ==================== -->
+<div id="tab-sim" class="tc active">
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Tính đơn điệu</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>Thuật toán BS</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
+
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Có <b>N cây</b> với chiều cao khác nhau. Chọn mức cưa <b>H</b> — cây nào cao hơn H thì lấy phần vượt quá H. Cây lùn hơn H thì không cưa.</p>
+    <p style="font-size:.9rem;margin-bottom:10px"><b>Mục tiêu:</b> Tổng lượng gỗ thu được ≥ M. Tìm <b>H cao nhất</b> có thể.</p>
+    <div class="input-row">
+      <label>Cây:</label>
+      <div class="input-grid" id="treeInputs"></div>
+    </div>
+    <div class="input-row">
+      <label>M =</label>
+      <input type="number" id="inputM" min="1" max="999" value="7" onchange="M=+this.value;renderAllTrees()">
+      <span style="font-size:.82rem;color:var(--text2)">(lượng gỗ cần thu)</span>
+    </div>
+    <div class="ctrls">
+      <button class="btn" onclick="addTree()">+ Thêm cây</button>
+      <button class="btn" onclick="removeTree()">− Bớt cây</button>
+      <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
+    </div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🌲</span>Các cây ban đầu</div>
+    <div class="tree-area" id="treesInit"></div>
+    <div class="why">Mỗi cây có chiều cao khác nhau. Khi đặt mức cưa <b>H</b>, lưỡi cưa cắt ngang — phần <b>trên H</b> rơi xuống thành gỗ. Cây nào thấp hơn H thì <b>không bị cưa</b> (không có gỗ).</div>
+  </div>
+  <div class="why teacher">"Bài này mọi người sẽ thấy là nhìn thì có vẻ hông liên quan gì tới tìm kiếm nhị phân — bài này không hề hỏi vị trí của cây, cũng không cho cây tăng dần. Nhưng mà nó là binary search đó!"</div>
+</div>
+
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử từng mức cưa H</div>
+    <p style="font-size:.88rem">Thử từng mức cưa H từ <b>max chiều cao</b> xuống 0. Với mỗi H, tính tổng gỗ thu được. Dừng khi tổng ≥ M.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy Brute Force</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="6" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🌲</span>Mức cưa hiện tại</div>
+    <div class="tree-area" id="treesBF"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký thử</div>
+    <div class="log" id="bfLog"></div>
+  </div>
+  <div class="why">
+    <b>Chi phí:</b> O(N × maxH) — phải thử tối đa <b>maxH</b> giá trị, mỗi lần duyệt <b>N</b> cây.<br>
+    Với maxH = 10⁹ và N = 10⁵: cần <b>10¹⁴ thao tác</b> → <b>TLE!</b><br><br>
+    Cần tìm cách nhanh hơn — giảm số lần thử từ maxH xuống log(maxH).
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Tính đơn điệu ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
+    <div class="why teacher">"Gợi ý cho mọi người: mức cưa càng lên cao thì tổng lượng gỗ càng giảm."</div>
+    <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi mức cưa H và quan sát lượng gỗ thay đổi:</p>
+    <div class="mono-slider-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>H = 0</span><span id="monoHLabel">H = 0</span><span id="monoHMax">H = 20</span></div>
+      <input type="range" class="mono-slider" id="monoSlider" min="0" max="20" value="0" oninput="updateMono(+this.value)">
+    </div>
+    <div class="mono-result" id="monoResult"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🌲</span>Mức cưa H = <span id="monoH2">0</span></div>
+    <div class="tree-area" id="treesMono"></div>
+  </div>
+  <div class="why insight">
+    <b>H thấp</b> → cắt nhiều → NHIỀU gỗ ✅<br>
+    <b>H cao</b> → cắt ít → ÍT gỗ ❌<br><br>
+    Khi H tăng, lượng gỗ <b>chỉ có thể giảm hoặc giữ nguyên</b>, không bao giờ tăng.<br>
+    → <b>Tính đơn điệu!</b> → <b>H tăng → gỗ giảm → BS trên kết quả!</b>
+  </div>
+  <div class="why">
+    Thay vì thử tất cả H từ 0 đến maxH, ta dùng BS: mỗi bước loại <b>một nửa</b> không gian tìm kiếm.<br>
+    Chỉ cần <b>~30 lần kiểm tra</b> thay vì hàng tỷ giá trị H!
+  </div>
+</div>
+
+<!-- ===== PHASE 3: Thuật toán BS ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Binary Search trên kết quả H</div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnPlayBS" onclick="togglePlayBS()">▶ Chạy</button>
+      <button class="btn" id="btnStepBS" onclick="doStepBS()">⏭ Bước tiếp</button>
+      <button class="btn" onclick="resetBS()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bsSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bsStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Binary Search: tìm H cao nhất</div>
+    <div class="bs-track" id="bsTrack"></div>
+    <div class="bs-history" id="bsHist"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🌲</span>Mức cưa mid = <span id="bsMidLabel">?</span></div>
+    <div class="tree-area" id="treesBS"></div>
+    <div class="stats" id="bsWoodStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="bsLog"></div>
+  </div>
+  <div class="why teacher">"Tui chỉ tạm thời tui ghi nhận answer bằng mid thôi, nhưng biết đâu bên trên vẫn còn một mức cưa khác tốt hơn thì sao. Cho nên ta ghi nhận answer bằng mid nhưng ta sẽ đi tìm một mức cưa mới cao hơn."</div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>So sánh độ phức tạp</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">maxH:</label>
+      <input type="range" id="cxSlider" min="1" max="9" value="9" oninput="updateCX(+this.value)" style="width:200px">
+      <span id="cxLabel" style="font-weight:700">maxH = 10⁹</span>
+      <span style="font-size:.82rem;color:var(--text2);margin-left:8px">N = 10⁵</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Binary Search</td><td>O(log maxH) ≈ 30</td><td>Chặt trên [0..10⁹]</td></tr>
+        <tr><td>Hàm check</td><td>O(N)</td><td>Duyệt N cây, cộng gỗ</td></tr>
+        <tr class="fast"><td><b>Tổng BS</b></td><td class="fast"><b>O(N × log maxH)</b></td><td class="fast">≈ 10⁵ × 30 = 3 × 10⁶</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(N × maxH)</b></td><td class="slow">≈ 10⁵ × 10⁹ = 10¹⁴ ❌</td></tr>
+      </tbody>
+    </table>
+    <div id="cxCompare"></div>
+  </div>
+  <div class="why insight">
+    Với maxH = 10⁹ và N = 10⁵:<br>
+    • <b>Brute Force:</b> N × maxH = 10⁵ × 10⁹ = <b>10¹⁴</b> thao tác → TLE<br>
+    • <b>Binary Search:</b> N × log(maxH) = 10⁵ × 30 = <b>3 × 10⁶</b> thao tác → AC<br><br>
+    Nhanh hơn <b>hàng triệu lần!</b> Binary search giảm số lần thử từ 10⁹ xuống ~30.
+  </div>
+  <div class="why teacher">"Tìm kiếm nhị phân <b>không chỉ đơn giản gói gọn</b> trong cái tìm vị trí phần tử ở một cái dãy số tăng dần — mà nó có thể <b>mở rộng ra</b>: sử dụng tìm kiếm nhị phân <b>trên kết quả</b>."</div>
+</div>
+
+</div><!-- tab-sim -->
+
+<!-- ==================== LỜI GIẢI ==================== -->
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div><!-- wrap -->
+
+<script>
+// ===== GLOBAL =====
+const TREE_COLORS=['#22c55e','#16a34a','#15803d','#166534','#4ade80','#86efac','#059669','#10b981'];
+let trees=[20,15,10,17];
+let M=7;
+
+function maxH(){return Math.max(...trees);}
+
+// ===== TABS =====
+let solLoaded=false;
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  if(t==='sol'&&!solLoaded) loadSolution();
+}
+
+// ===== PHASES =====
+let curPhase=0;
+function goPhase(p){
+  curPhase=p;
+  document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
+  document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===0) renderInitTrees();
+  if(p===1){resetBF();renderBFTrees(-1);}
+  if(p===2){updateMonoMax();updateMono(0);document.getElementById('monoSlider').value=0;}
+  if(p===3) resetBS();
+  if(p===4) updateCX(+document.getElementById('cxSlider').value);
+}
+
+// ===== INPUT =====
+function renderInputs(){
+  let h='';
+  trees.forEach((t,i)=>{
+    h+=`<div class="input-card">🌲${i+1}<br><input type="number" min="1" max="99" value="${t}" onchange="trees[${i}]=+this.value;renderAllTrees()"></div>`;
+  });
+  document.getElementById('treeInputs').innerHTML=h;
+}
+function addTree(){if(trees.length<8){trees.push(Math.floor(Math.random()*20)+5);renderInputs();renderAllTrees();}}
+function removeTree(){if(trees.length>2){trees.pop();renderInputs();renderAllTrees();}}
+function loadExample(){trees=[20,15,10,17];M=7;document.getElementById('inputM').value=7;renderInputs();renderAllTrees();}
+function renderAllTrees(){renderInitTrees();}
+
+// ===== TREE RENDERING =====
+function renderTrees(elId,cutH,showCollected){
+  let mH=maxH();
+  let scale=220/Math.max(mH,1);
+  let el=document.getElementById(elId);
+  let h='';
+  let totalWood=0;
+  trees.forEach((t,i)=>{
+    let barH=Math.round(t*scale);
+    let col=TREE_COLORS[i%TREE_COLORS.length];
+    let woodH=0,woodAbove=0;
+    if(cutH>=0&&t>cutH){
+      woodAbove=t-cutH;
+      woodH=Math.round(woodAbove*scale);
+      totalWood+=woodAbove;
+    }
+    h+=`<div class="tree-col">
+      <div class="tree-bar" style="height:${barH}px;background:${col}">
+        <div class="tree-height-label" style="color:${col}">${t}</div>`;
+    if(showCollected&&cutH>=0&&woodAbove>0){
+      h+=`<div class="wood-collected" style="height:${woodH}px;background:repeating-linear-gradient(45deg,${col}44,${col}44 4px,${col}88 4px,${col}88 8px);border:2px dashed var(--yellow);border-radius:6px 6px 0 0"></div>`;
+    }
+    h+=`</div>
+      <div class="tree-trunk"></div>
+      <div class="tree-label">Cây ${i+1}</div>
+    </div>`;
+  });
+  if(cutH>=0){
+    let cutBottom=Math.round(cutH*scale);
+    h+=`<div class="cut-line" style="bottom:${cutBottom+12}px">
+      <div class="cut-line-label">H = ${cutH}</div>
+    </div>`;
+  }
+  el.innerHTML=h;
+  return totalWood;
+}
+
+function renderInitTrees(){renderTrees('treesInit',-1,false);}
+function renderBFTrees(H){return renderTrees('treesBF',H,true);}
+function renderMonoTrees(H){return renderTrees('treesMono',H,true);}
+function renderBSTrees(H){return renderTrees('treesBS',H,true);}
+
+// ===== BRUTE FORCE =====
+let bfRunning=false,bfTimer=null;
+function resetBF(){
+  bfRunning=false;if(bfTimer)clearTimeout(bfTimer);
+  document.getElementById('bfLog').innerHTML='';
+  document.getElementById('bfStats').innerHTML='';
+  renderBFTrees(-1);
+}
+function runBF(){
+  if(bfRunning)return;
+  resetBF();bfRunning=true;
+  let mH=maxH();
+  let curH=mH;
+  let count=0;
+  let logEl=document.getElementById('bfLog');
+
+  function step(){
+    if(!bfRunning||curH<0){
+      bfRunning=false;
+      return;
+    }
+    count++;
+    let wood=renderBFTrees(curH);
+    let ok=wood>=M;
+    let cls=ok?'ok':'ng';
+    logEl.innerHTML+=`<div class="log-e ${cls}">H = ${curH}: gỗ = ${trees.map(t=>t>curH?(t-curH):'0').join(' + ')} = ${wood} ${ok?'≥':'<'} ${M} ${ok?'✓ → ans = '+curH:'✗'}</div>`;
+    logEl.scrollTop=logEl.scrollHeight;
+
+    document.getElementById('bfStats').innerHTML=`
+      <div class="stat hl"><span class="v">${count}</span><span class="l">Đã thử</span></div>
+      <div class="stat"><span class="v">H = ${curH}</span><span class="l">Mức cưa</span></div>
+      <div class="stat ${ok?'ok':'ng'}"><span class="v">${wood}</span><span class="l">Gỗ thu</span></div>
+    `;
+
+    if(ok){
+      bfRunning=false;
+      document.getElementById('bfStats').innerHTML+=`<div class="stat ok"><span class="v">${curH}</span><span class="l">✓ Đáp án</span></div>`;
+      logEl.innerHTML+=`<div class="log-e ok">🎉 Tìm thấy! H = ${curH}, tổng gỗ = ${wood} ≥ ${M}</div>`;
+      return;
+    }
+    curH--;
+    let spd=550-document.getElementById('bfSpeed').value*50;
+    bfTimer=setTimeout(step,spd);
+  }
+  step();
+}
+
+// ===== MONOTONICITY =====
+function updateMonoMax(){
+  let mH=maxH();
+  document.getElementById('monoSlider').max=mH;
+  document.getElementById('monoHMax').textContent=`H = ${mH}`;
+}
+
+function computeWood(H){
+  let total=0;
+  trees.forEach(t=>{if(t>H)total+=t-H;});
+  return total;
+}
+
+function updateMono(H){
+  document.getElementById('monoHLabel').textContent=`H = ${H}`;
+  document.getElementById('monoH2').textContent=H;
+  let wood=renderMonoTrees(H);
+  let ok=wood>=M;
+
+  document.getElementById('monoResult').innerHTML=`
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${ok?'✅ Đủ gỗ':'❌ Thiếu gỗ'}</div>Gỗ = ${wood} ${ok?'≥':'<'} ${M}</div>
+    <div class="mono-card"><div class="val">H = ${H}</div>Mức cưa</div>
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${wood}</div>Lượng gỗ thu</div>
+  `;
+}
+
+// ===== BINARY SEARCH =====
+let bsLo,bsHi,bsMid,bsAns,bsPlaying=false,bsTimer2=null;
+let bsHistArr=[];
+
+function resetBS(){
+  stopBS();
+  bsLo=0;bsHi=maxH();bsMid=-1;bsAns=-1;
+  bsHistArr=[];
+  document.getElementById('bsLog').innerHTML='';
+  document.getElementById('bsHist').innerHTML='';
+  document.getElementById('bsMidLabel').textContent='?';
+  document.getElementById('bsWoodStats').innerHTML='';
+  renderBSTrees(-1);
+  renderBSTrack();renderBSStats();
+}
+
+function renderBSTrack(){
+  let mH=maxH();if(mH===0)mH=1;
+  const pct=v=>Math.min(100,Math.max(0,(v/mH)*100));
+  let h=`<div class="bs-range" style="left:${pct(bsLo)}%;width:${Math.max(0,pct(bsHi)-pct(bsLo))}%;background:var(--accent-bg)"></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsLo)}%;background:var(--green)"><div class="bs-ptr-label" style="color:var(--green)">lo</div><div class="bs-ptr-val">${bsLo}</div></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsHi)}%;background:var(--red)"><div class="bs-ptr-label" style="color:var(--red)">hi</div><div class="bs-ptr-val">${bsHi}</div></div>`;
+  if(bsMid>=0) h+=`<div class="bs-ptr" style="left:${pct(bsMid)}%;background:var(--yellow);width:20px;height:20px"><div class="bs-ptr-label" style="color:var(--yellow)">mid</div><div class="bs-ptr-val">${bsMid}</div></div>`;
+  if(bsAns>=0) h+=`<div class="bs-ptr" style="left:${pct(bsAns)}%;background:var(--purple);width:14px;height:14px"><div class="bs-ptr-label" style="color:var(--purple)">ans</div><div class="bs-ptr-val">${bsAns}</div></div>`;
+  document.getElementById('bsTrack').innerHTML=h;
+}
+
+function renderBSStats(){
+  let h=`<div class="stat hl"><span class="v">${bsLo}</span><span class="l">lo</span></div>`;
+  h+=`<div class="stat hl"><span class="v">${bsHi}</span><span class="l">hi</span></div>`;
+  if(bsMid>=0) h+=`<div class="stat"><span class="v">${bsMid}</span><span class="l">mid (H)</span></div>`;
+  if(bsAns>=0) h+=`<div class="stat ok"><span class="v">${bsAns}</span><span class="l">ans</span></div>`;
+  h+=`<div class="stat"><span class="v">${bsHistArr.length}</span><span class="l">Bước</span></div>`;
+  if(bsLo>bsHi) h+=`<div class="stat ok"><span class="v">✓ Xong!</span><span class="l">Đáp án = ${bsAns}</span></div>`;
+  document.getElementById('bsStats').innerHTML=h;
+}
+
+function renderBSHist(){
+  let h='';bsHistArr.forEach(s=>{
+    h+=`<div class="bs-step ${s.ok?'ok':'ng'}">H=${s.mid} gỗ=${s.wood} ${s.ok?'✓':'✗'}</div>`;
+  });
+  document.getElementById('bsHist').innerHTML=h;
+}
+
+function bsLog(msg,cls){
+  let d=document.getElementById('bsLog');
+  d.innerHTML+=`<div class="log-e ${cls||''}">${msg}</div>`;
+  d.scrollTop=d.scrollHeight;
+}
+
+function doStepBS(){
+  if(bsLo>bsHi){
+    bsLog('✅ BS hoàn thành! Đáp án = '+bsAns,'ok');
+    renderBSStats();
+    stopBS();
+    return;
+  }
+
+  bsMid=Math.floor((bsLo+bsHi)/2);
+  document.getElementById('bsMidLabel').textContent=bsMid;
+
+  let wood=renderBSTrees(bsMid);
+  let ok=wood>=M;
+
+  let details=trees.map(t=>t>bsMid?`(${t}-${bsMid})`:'0').join(' + ');
+  bsLog(`━━ lo=${bsLo} hi=${bsHi} → mid=${bsMid} ━━`,'info');
+  bsLog(`  Gỗ = ${details} = ${wood}`);
+
+  if(ok){
+    bsAns=bsMid;
+    bsLo=bsMid+1;
+    bsLog(`  ${wood} ≥ ${M} → ✅ ans=${bsAns}, lo=${bsLo} (thử mức CAO hơn)`,'ok');
+  }else{
+    bsHi=bsMid-1;
+    bsLog(`  ${wood} < ${M} → ❌ hi=${bsHi} (phải HẠ mức cưa)`,'ng');
+  }
+
+  bsHistArr.push({mid:bsMid,wood,ok});
+
+  document.getElementById('bsWoodStats').innerHTML=`
+    <div class="stat ${ok?'ok':'ng'}"><span class="v">${wood}</span><span class="l">Gỗ thu (H=${bsMid})</span></div>
+    <div class="stat"><span class="v">${M}</span><span class="l">Cần</span></div>
+    <div class="stat ${ok?'ok':'ng'}"><span class="v">${ok?'✅ ĐỦ':'❌ THIẾU'}</span><span class="l">${ok?'Tìm cao hơn':'Hạ xuống'}</span></div>
+  `;
+
+  renderBSTrack();renderBSStats();renderBSHist();
+
+  if(bsLo>bsHi){
+    bsLog(`🎉 lo=${bsLo} > hi=${bsHi} → DỪNG. Đáp án = ${bsAns}`,'ok');
+    renderBSStats();
+  }
+}
+
+function togglePlayBS(){
+  if(bsPlaying)stopBS();
+  else{bsPlaying=true;document.getElementById('btnPlayBS').textContent='⏸ Dừng';autoBS();}
+}
+function stopBS(){bsPlaying=false;if(bsTimer2)clearTimeout(bsTimer2);bsTimer2=null;document.getElementById('btnPlayBS').textContent='▶ Chạy';}
+function autoBS(){
+  if(!bsPlaying)return;
+  if(bsLo>bsHi){stopBS();return;}
+  doStepBS();
+  let spd=800-document.getElementById('bsSpeed').value*70;
+  bsTimer2=setTimeout(autoBS,spd);
+}
+
+// ===== COMPLEXITY =====
+function updateCX(exp){
+  let maxHVal=Math.pow(10,exp);
+  let N=100000;
+  let superscripts=['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];
+  let supStr=String(exp).split('').map(d=>superscripts[+d]).join('');
+  document.getElementById('cxLabel').textContent=`maxH = 10${supStr}`;
+
+  let bf=N*maxHVal;
+  let logMaxH=Math.ceil(Math.log2(maxHVal+1));
+  let bs=N*logMaxH;
+
+  let logBF=Math.log10(bf+1);
+  let logBS=Math.log10(bs+1);
+  let maxLog=Math.max(logBF,logBS,1);
+  let maxBarH=180;
+
+  let hBF=Math.max(8,logBF/maxLog*maxBarH);
+  let hBS=Math.max(8,logBS/maxLog*maxBarH);
+
+  let h='';
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bf>1e12?bf.toExponential(1):bf.toLocaleString()}</div></div><div class="cx-bar-bottom">Brute Force<br>O(N × maxH)</div></div>`;
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBS}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${bs.toLocaleString()}</div></div><div class="cx-bar-bottom">Binary Search<br>O(N × log maxH)</div></div>`;
+  document.getElementById('cxChart').innerHTML=h;
+
+  let ratio=bf/bs;
+  document.getElementById('cxCompare').innerHTML=`
+    <div class="why insight" style="text-align:center;margin-top:12px">
+      Với maxH = 10${supStr}, N = 10⁵: BS nhanh hơn Brute Force <b style="font-size:1.2rem;color:var(--green)">${ratio>1e9?ratio.toExponential(1):Math.round(ratio).toLocaleString()} lần</b>!<br>
+      <span style="font-size:.82rem">Brute: ${bf>1e9?bf.toExponential(1):bf.toLocaleString()} thao tác &nbsp;|&nbsp; BS: ${bs.toLocaleString()} thao tác (chỉ ${logMaxH} lần chặt)</span>
+    </div>`;
+}
+
+// ===== SOLUTION TAB =====
+async function loadSolution(){
+  try{
+    const r=await fetch('04-Eko.md');
+    if(!r.ok)throw new Error('File not found');
+    const md=await r.text();
+    marked.setOptions({highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value}catch(e){return code}},breaks:false,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(md);
+    document.querySelectorAll('.sol pre code').forEach(el=>{
+      let cls=el.className||'';
+      if(cls.includes('mermaid')||cls.includes('language-mermaid')){
+        let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
+        el.closest('pre').replaceWith(div);
+      }
+    });
+    mermaid.initialize({startOnLoad:false,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.sol .mermaid'});
+    solLoaded=true;
+  }catch(e){
+    document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
+  }
+}
+
+// ===== INIT =====
+renderInputs();renderInitTrees();
+</script>
+</body>
+</html>

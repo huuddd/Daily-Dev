@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 12 — Chuyển Nhận Hàng</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-bs{background:var(--accent-bg);color:var(--accent)}
+.badge-greedy{background:var(--green-bg);color:var(--green)}
+.badge-sort{background:var(--purple-bg);color:var(--purple)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+/* Panels */
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
+
+/* Phase navigation */
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+/* WHY box */
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+/* Brute force */
+.perm-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.perm-card{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.78rem;background:var(--bg2);transition:.3s;min-width:140px}
+.perm-card.best{border-color:var(--green);background:var(--green-bg)}
+.perm-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.perm-card .perm-time{font-weight:700;font-size:.9rem}
+.perm-card .perm-assign{color:var(--text2);font-size:.7rem}
+
+/* Monotonicity slider */
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--red),var(--yellow),var(--green));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+.mono-result{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.mono-card{flex:1;min-width:140px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem;border:2px solid var(--border)}
+.mono-card.ok{border-color:var(--green);background:var(--green-bg)}
+.mono-card.ng{border-color:var(--red);background:var(--red-bg)}
+.mono-card .val{font-size:1.3rem;font-weight:800}
+
+/* BS vis */
+.bs-track{position:relative;height:36px;margin:20px 0 30px;background:var(--bg3);border-radius:18px;overflow:visible}
+.bs-range{position:absolute;top:0;height:100%;border-radius:18px;transition:.4s}
+.bs-ptr{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;transition:.4s;z-index:2}
+.bs-ptr-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap}
+.bs-ptr-val{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--text2);white-space:nowrap}
+.bs-history{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.bs-step{padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:600}
+.bs-step.ok{background:var(--green-bg);color:var(--green)}
+.bs-step.ng{background:var(--red-bg);color:var(--red)}
+
+/* Truck vis */
+.truck-row{display:flex;gap:8px;align-items:center;margin:6px 0;padding:8px;background:var(--bg3);border-radius:8px;flex-wrap:wrap}
+.truck-label{font-size:.8rem;font-weight:700;color:var(--accent);min-width:80px}
+.pkg{display:inline-flex;align-items:center;justify-content:center;width:38px;height:32px;border-radius:6px;font-size:.72rem;font-weight:700;color:#fff;transition:.3s}
+.pkg.loading{animation:pkgPop .3s ease}
+@keyframes pkgPop{0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.truck-cost{font-size:.78rem;font-weight:600;margin-left:auto;padding:4px 10px;border-radius:6px}
+.truck-cost.ok{background:var(--green-bg);color:var(--green)}
+.truck-cost.ng{background:var(--red-bg);color:var(--red)}
+
+/* Timeline */
+.timeline{position:relative;padding:10px 0;margin:10px 0}
+.timeline-track{height:8px;background:var(--bg4);border-radius:4px;position:relative;margin:0 20px}
+.timeline-pkg{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;border:2px solid var(--bg2);z-index:1;cursor:default}
+.timeline-pkg-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:.6rem;font-weight:600;white-space:nowrap;color:var(--text2)}
+.timeline-group{position:absolute;top:-4px;height:16px;border-radius:8px;opacity:.25;z-index:0}
+
+/* Complexity chart */
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Log */
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
+
+/* Stats row */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
+
+/* Input */
+.input-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.input-row label{font-size:.85rem;font-weight:600}
+.input-row input{width:60px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);text-align:center;font-size:.85rem}
+.arr-display{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.arr-item{padding:4px 10px;border-radius:6px;font-size:.82rem;font-weight:600;background:var(--bg3);border:1px solid var(--border)}
+.arr-item.hl{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+
+/* Solution */
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title">Bài 12 — Chuyến Nhận Hàng</h1>
+<p class="subtitle">
+  <span class="badge badge-sort">Sort</span>
+  <span class="badge badge-bs">Binary Search</span>
+  <span class="badge badge-greedy">Greedy</span>
+</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
+
+<!-- ==================== MÔ PHỎNG ==================== -->
+<div id="tab-sim" class="tc active">
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Tính đơn điệu</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>Thuật toán</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
+
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:10px">Có <b>n đơn hàng</b> với thời điểm nhận <b>a[1], a[2], ..., a[n]</b>. Chia thành <b>không quá k chuyến</b>, mỗi chuyến nhận <b>ít nhất 1</b> và <b>không quá c</b> đơn hàng.</p>
+    <p style="font-size:.9rem;margin-bottom:10px"><b>Chi phí 1 chuyến</b> = max(thời điểm) − min(thời điểm) trong chuyến đó.</p>
+    <p style="font-size:.9rem;margin-bottom:10px"><b>Mục tiêu:</b> Tìm giá trị nhỏ nhất của <b>chi phí lớn nhất</b> trong các chuyến. Nếu không chia được → in <b>−1</b>.</p>
+    <div class="input-row">
+      <label>n:</label><input type="number" id="inN" min="2" max="10" value="5" onchange="loadFromInputs()">
+      <label>k:</label><input type="number" id="inK" min="1" max="10" value="2" onchange="loadFromInputs()">
+      <label>c:</label><input type="number" id="inC" min="1" max="10" value="3" onchange="loadFromInputs()">
+    </div>
+    <div class="input-row">
+      <label>a[] =</label>
+      <input type="text" id="inArr" value="0, 3, 4, 10, 11" style="width:240px" onchange="loadFromInputs()">
+      <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
+    </div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📦</span>Trực quan hóa</div>
+    <div id="problemVis"></div>
+    <div class="why">Mỗi đơn hàng có <b>thời điểm nhận</b> khác nhau. Chi phí = khoảng cách thời gian giữa đơn hàng đầu và đơn hàng cuối trong cùng chuyến. Ta muốn chia sao cho <b>chuyến tốn kém nhất</b> có chi phí nhỏ nhất có thể.</div>
+  </div>
+  <div class="why teacher">Khi cần nhóm các phần tử "gần nhau", phản xạ đầu tiên là <b>sort</b>. Sau sort, các đơn hàng gần nhau nằm liền kề → chỉ cần chia <b>đoạn liên tiếp</b>.</div>
+</div>
+
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử tất cả cách chia</div>
+    <p style="font-size:.88rem">Sau sort, thử mọi cách chia dãy thành ≤ k đoạn liên tiếp (mỗi đoạn ≤ c phần tử). Tính chi phí max → lấy cách chia tốt nhất.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy Brute Force</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="6" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+    <div id="bfTrucks"></div>
+    <div class="perm-grid" id="bfPerms"></div>
+  </div>
+  <div class="why">
+    Với n=5: Số cách chia ≈ <b>C(4,1) + C(4,2) = 10</b> → ổn.<br>
+    Nhưng n=20, k=5: Số cách chia ≈ <b>C(19,4) = 3876</b> → chậm dần.<br>
+    n=200.000: <b>KHÔNG THỂ duyệt!</b><br><br>
+    Thử tất cả cách chia là <b>O(C(n−1, k−1) × n)</b> — tăng rất nhanh. Phải tìm cách khác!
+  </div>
+  <div class="p" id="bfExplosion" style="display:none">
+    <div class="pt"><span class="icon">💥</span>Bùng nổ tổ hợp</div>
+    <div class="cx-chart" id="factChart"></div>
+    <div class="why teacher">Với n chỉ cần lớn hơn 20 là đã không thể duyệt hết. Cần một cách tiếp cận hoàn toàn khác!</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Tính đơn điệu ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
+    <div class="why teacher">Bài này kêu tìm <b>giá trị nhỏ nhất</b> của chi phí max thỏa mãn → Hãy kiểm tra tính đơn điệu:</div>
+    <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi D (chi phí tối đa cho phép) và quan sát số chuyến cần thiết:</p>
+    <div class="mono-slider-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>D = 0</span><span id="monoTLabel">D = 0</span><span id="monoMaxLabel">D = ?</span></div>
+      <input type="range" class="mono-slider" id="monoSlider" min="0" max="20" value="0" oninput="updateMono(+this.value)">
+    </div>
+    <div class="mono-result" id="monoResult"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🚚</span>Mô phỏng chia chuyến — D = <span id="monoD2">0</span></div>
+    <div id="monoTrucks"></div>
+  </div>
+  <div class="why insight">
+    <b>D nhỏ</b> → mỗi chuyến chứa ít đơn → cần <b>nhiều chuyến</b> → có thể > k → ❌<br>
+    <b>D lớn</b> → mỗi chuyến chứa nhiều đơn → cần <b>ít chuyến</b> → ≤ k → ✅<br><br>
+    Khi D tăng, số chuyến <b>chỉ có thể giảm hoặc giữ nguyên</b>, không bao giờ tăng.<br>
+    → <b>Tính đơn điệu!</b> → Dùng <b>Binary Search trên kết quả D</b>!
+  </div>
+  <div class="why">
+    Thay vì thử tất cả D từ 0 đến max, ta dùng BS: mỗi bước loại <b>một nửa</b> không gian tìm kiếm.<br>
+    Chỉ cần <b>~30 lần kiểm tra</b> thay vì hàng tỷ giá trị D!
+  </div>
+</div>
+
+<!-- ===== PHASE 3: Thuật toán ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Binary Search + Greedy Check</div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnPlayBS" onclick="togglePlayBS()">▶ Chạy</button>
+      <button class="btn" id="btnStepBS" onclick="doStepBS()">⏭ Bước BS</button>
+      <button class="btn" id="btnStepCk" onclick="doStepCheck()">⏭ Bước Check</button>
+      <button class="btn" onclick="resetBS()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bsSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bsStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Binary Search: tìm D nhỏ nhất</div>
+    <div class="bs-track" id="bsTrack"></div>
+    <div class="bs-history" id="bsHist"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🚚</span>Greedy Check — D = <span id="bsD">?</span></div>
+    <div class="why" style="margin-top:0;margin-bottom:8px">Mỗi chuyến lấy <b>nhiều nhất</b> các đơn hàng liên tiếp (đã sort) sao cho: (1) không quá <b>c</b> đơn, (2) chênh lệch ≤ <b>D</b>. Greedy: lấy max → ít chuyến nhất!</div>
+    <div id="bsTrucks"></div>
+    <div id="bsArr" style="margin:8px 0"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="bsLog"></div>
+  </div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>So sánh độ phức tạp</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Chọn n:</label>
+      <input type="range" id="cxN" min="5" max="200000" value="1000" oninput="updateCX(+this.value)" style="width:200px">
+      <span id="cxNLabel" style="font-weight:700">n = 1000</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Sắp xếp</td><td>O(N log N)</td><td>1 lần sort</td></tr>
+        <tr><td>Binary Search</td><td>O(log(10⁹)) ≈ 30</td><td>Chặt trên [0..maxDiff]</td></tr>
+        <tr><td>Hàm check (Greedy)</td><td>O(N)</td><td>Duyệt dãy 1 lần</td></tr>
+        <tr class="fast"><td><b>Tổng Sort + BS + Greedy</b></td><td class="fast"><b>O(N log N + N × 30)</b></td><td class="fast">≈ O(N log N)</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(C(n,k) × n)</b></td><td class="slow">❌ Bùng nổ tổ hợp</td></tr>
+      </tbody>
+    </table>
+    <div id="cxCompare"></div>
+  </div>
+  <div class="why insight">
+    Với n = 200.000:<br>
+    • <b>Brute Force:</b> Hàng tỷ tỷ cách chia — vũ trụ cũng không đủ thời gian.<br>
+    • <b>Sort + BS + Greedy:</b> 200.000 × 17 + 200.000 × 30 ≈ <b>9.4 × 10⁶</b> thao tác — chạy trong <b>vài mili giây</b>.<br><br>
+    Đó là sức mạnh của <b>Binary Search trên kết quả</b> + <b>Greedy check</b>!
+  </div>
+</div>
+
+</div><!-- tab-sim -->
+
+<!-- ==================== LỜI GIẢI ==================== -->
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div><!-- wrap -->
+
+<script>
+// ===== GLOBAL STATE =====
+const COLORS=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4','#ef4444','#84cc16','#f97316','#6366f1'];
+let arr=[0,3,4,10,11], K=2, C=3;
+let sorted=[];
+
+function getN(){return arr.length;}
+function sortArr(){sorted=[...arr].sort((a,b)=>a-b);}
+
+// ===== TABS =====
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  if(t==='sol'&&!solLoaded) loadSolution();
+}
+
+// ===== PHASES =====
+let curPhase=0;
+function goPhase(p){
+  curPhase=p;
+  document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
+  document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===0) renderProblemVis();
+  if(p===2) initMono();
+  if(p===4) updateCX(+document.getElementById('cxN').value);
+}
+
+// ===== INPUT =====
+function loadFromInputs(){
+  const n=Math.max(2,Math.min(10,+document.getElementById('inN').value||5));
+  K=Math.max(1,Math.min(10,+document.getElementById('inK').value||2));
+  C=Math.max(1,Math.min(10,+document.getElementById('inC').value||3));
+  document.getElementById('inN').value=n;
+  document.getElementById('inK').value=K;
+  document.getElementById('inC').value=C;
+  let raw=document.getElementById('inArr').value.split(/[,\s]+/).map(Number).filter(x=>!isNaN(x));
+  while(raw.length<n) raw.push(raw.length?raw[raw.length-1]+1:0);
+  while(raw.length>n) raw.pop();
+  arr=raw;
+  document.getElementById('inArr').value=arr.join(', ');
+  sortArr();
+  renderProblemVis();
+  resetBF();resetBS();
+}
+function loadExample(){
+  arr=[0,3,4,10,11];K=2;C=3;
+  document.getElementById('inN').value=5;
+  document.getElementById('inK').value=2;
+  document.getElementById('inC').value=3;
+  document.getElementById('inArr').value='0, 3, 4, 10, 11';
+  sortArr();renderProblemVis();resetBF();resetBS();
+}
+
+// ===== PROBLEM VIS =====
+function renderProblemVis(){
+  sortArr();
+  const n=getN();
+  const minV=sorted[0],maxV=sorted[n-1];
+  const range=maxV-minV||1;
+  let h='<div style="margin-bottom:8px;font-size:.85rem"><b>Dãy gốc:</b> ['+arr.join(', ')+'] &nbsp;→&nbsp; <b>Sau sort:</b> ['+sorted.join(', ')+']</div>';
+  h+='<div style="font-size:.82rem;color:var(--text2);margin-bottom:4px">k = '+K+' chuyến, c = '+C+' đơn/chuyến</div>';
+  if(K*C<n){
+    h+='<div style="padding:8px 14px;background:var(--red-bg);border:1px solid var(--red);border-radius:8px;font-size:.88rem;color:var(--red);font-weight:600">⚠ k × c = '+K*C+' < n = '+n+' → Không thể chia! → In −1</div>';
+  }
+  // Timeline
+  h+='<div class="timeline"><div class="timeline-track">';
+  sorted.forEach((v,i)=>{
+    const pct=((v-minV)/range*100);
+    const col=COLORS[i%COLORS.length];
+    h+=`<div class="timeline-pkg" style="left:${pct}%;background:${col}"><div class="timeline-pkg-label">${v}</div></div>`;
+  });
+  h+='</div></div>';
+  document.getElementById('problemVis').innerHTML=h;
+}
+
+// ===== GREEDY CHECK =====
+function greedyCheck(D){
+  const n=getN();
+  let trips=[];
+  let l=0;
+  while(l<n){
+    let r=l;
+    while(r<n && r-l<C && sorted[r]-sorted[l]<=D) r++;
+    trips.push(sorted.slice(l,r));
+    l=r;
+  }
+  return trips;
+}
+
+// ===== RENDER TRUCKS =====
+function renderTrucks(elId, trips, D, animate){
+  let h='';
+  let maxCost=0;
+  trips.forEach((trip,i)=>{
+    const cost=trip.length>1?trip[trip.length-1]-trip[0]:0;
+    maxCost=Math.max(maxCost,cost);
+    const ok=cost<=D;
+    h+=`<div class="truck-row">`;
+    h+=`<div class="truck-label">🚚 Chuyến ${i+1}</div>`;
+    trip.forEach((v,j)=>{
+      const col=COLORS[(i*3+j)%COLORS.length];
+      h+=`<div class="pkg${animate?' loading':''}" style="background:${col}">${v}</div>`;
+    });
+    h+=`<div class="truck-cost ${ok?'ok':'ng'}">chi phí = ${cost}${D>=0?(ok?' ≤ '+D+' ✓':' > '+D+' ✗'):''}</div>`;
+    h+=`</div>`;
+  });
+  document.getElementById(elId).innerHTML=h;
+  return maxCost;
+}
+
+// ===== BRUTE FORCE =====
+let bfRunning=false,bfTimer=null;
+
+function generatePartitions(n,maxK,maxC){
+  let results=[];
+  function bt(pos,parts){
+    if(pos===n){if(parts.length>=1&&parts.length<=maxK)results.push([...parts]);return;}
+    if(parts.length>=maxK)return;
+    for(let len=1;len<=Math.min(maxC,n-pos);len++){
+      parts.push(len);
+      bt(pos+len,parts);
+      parts.pop();
+    }
+  }
+  bt(0,[]);
+  return results;
+}
+
+function resetBF(){
+  bfRunning=false;if(bfTimer)clearTimeout(bfTimer);
+  document.getElementById('bfPerms').innerHTML='';
+  document.getElementById('bfStats').innerHTML='';
+  document.getElementById('bfTrucks').innerHTML='';
+  document.getElementById('bfExplosion').style.display='none';
+}
+
+function runBF(){
+  if(bfRunning)return;
+  sortArr();resetBF();bfRunning=true;
+  const n=getN();
+  if(K*C<n){
+    document.getElementById('bfStats').innerHTML='<div class="stat ng"><span class="v">−1</span><span class="l">k×c < n</span></div>';
+    bfRunning=false;return;
+  }
+  let partitions=generatePartitions(n,K,C);
+  let best=Infinity,bestIdx=-1,count=0;
+  let container=document.getElementById('bfPerms');
+  let statsEl=document.getElementById('bfStats');
+
+  function step(idx){
+    if(!bfRunning||idx>=partitions.length){
+      bfRunning=false;
+      statsEl.innerHTML=`<div class="stat ok"><span class="v">${best}</span><span class="l">Đáp án</span></div><div class="stat hl"><span class="v">${partitions.length}</span><span class="l">Cách chia đã thử</span></div>`;
+      if(bestIdx>=0){
+        let parts=partitions[bestIdx];
+        let trips=[],pos=0;
+        parts.forEach(len=>{trips.push(sorted.slice(pos,pos+len));pos+=len;});
+        renderTrucks('bfTrucks',trips,best,false);
+      }
+      document.getElementById('bfExplosion').style.display='block';
+      renderFactChart();
+      return;
+    }
+    let parts=partitions[idx];
+    let trips=[],pos=0,maxCost=0;
+    parts.forEach(len=>{
+      let trip=sorted.slice(pos,pos+len);
+      let cost=trip.length>1?trip[trip.length-1]-trip[0]:0;
+      maxCost=Math.max(maxCost,cost);
+      trips.push(trip);
+      pos+=len;
+    });
+    count++;
+    if(maxCost<best){best=maxCost;bestIdx=idx;}
+    let isBest=idx===bestIdx;
+    let card=document.createElement('div');
+    card.className=`perm-card current${isBest?' best':''}`;
+    let desc=trips.map((t,i)=>`[${t.join(',')}]`).join(' | ');
+    card.innerHTML=`<div class="perm-assign">${desc}</div><div class="perm-time"${isBest?' style="color:var(--green)"':''}>max = ${maxCost}</div>`;
+    container.appendChild(card);
+    setTimeout(()=>card.classList.remove('current'),200);
+    statsEl.innerHTML=`<div class="stat hl"><span class="v">${count}/${partitions.length}</span><span class="l">Đã thử</span></div><div class="stat ok"><span class="v">${best}</span><span class="l">Best</span></div>`;
+    let spd=550-document.getElementById('bfSpeed').value*50;
+    bfTimer=setTimeout(()=>step(idx+1),spd);
+  }
+  step(0);
+}
+
+function renderFactChart(){
+  let data=[{n:5,v:10},{n:10,v:252},{n:15,v:3003},{n:20,v:15504},{n:30,v:435897}];
+  let maxH=200,maxV=data[data.length-1].v;
+  let h='';
+  data.forEach(d=>{
+    let ht=Math.max(4,Math.log10(d.v+1)/Math.log10(maxV+1)*maxH);
+    h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${ht}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label">${d.v>=1e6?(d.v/1e6).toFixed(1)+'M':d.v.toLocaleString()}</div></div><div class="cx-bar-bottom">n=${d.n}<br>C(n−1,k−1)</div></div>`;
+  });
+  document.getElementById('factChart').innerHTML=h;
+}
+
+// ===== MONOTONICITY =====
+function initMono(){
+  sortArr();
+  const n=getN();
+  const maxD=n>1?sorted[n-1]-sorted[0]:0;
+  document.getElementById('monoSlider').max=maxD;
+  document.getElementById('monoMaxLabel').textContent='D = '+maxD;
+  updateMono(+document.getElementById('monoSlider').value);
+}
+
+function updateMono(D){
+  sortArr();
+  document.getElementById('monoTLabel').textContent='D = '+D;
+  document.getElementById('monoD2').textContent=D;
+  let trips=greedyCheck(D);
+  let cnt=trips.length;
+  let ok=cnt<=K;
+  let maxCost=0;
+  trips.forEach(t=>{if(t.length>1)maxCost=Math.max(maxCost,t[t.length-1]-t[0]);});
+
+  document.getElementById('monoResult').innerHTML=`
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${ok?'✅ Khả thi':'❌ Không khả thi'}</div>D = ${D}</div>
+    <div class="mono-card"><div class="val">${cnt}</div>Số chuyến cần</div>
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${cnt} ${ok?'≤':'>'} ${K}</div>${ok?'Đủ chuyến':'Thiếu chuyến'}</div>
+  `;
+  renderTrucks('monoTrucks',trips,D,false);
+}
+
+// ===== BINARY SEARCH + GREEDY =====
+let bsLo,bsHi,bsMid,bsAns,bsPhase2,bsPlaying=false,bsTimer2=null;
+let ckTrips,ckL,ckCnt,ckCurTrip,ckOk;
+let bsHistoryArr=[];
+
+function resetBS(){
+  stopBS();
+  sortArr();
+  const n=getN();
+  bsLo=0;bsHi=n>1?sorted[n-1]-sorted[0]:0;
+  bsMid=-1;bsAns=-1;bsPhase2='bs';
+  ckTrips=[];ckL=0;ckCnt=0;ckCurTrip=[];ckOk=true;
+  bsHistoryArr=[];
+  document.getElementById('bsLog').innerHTML='';
+  document.getElementById('bsHist').innerHTML='';
+  renderBSTrack();renderBSStats();
+  document.getElementById('bsD').textContent='?';
+  document.getElementById('bsTrucks').innerHTML='<span style="color:var(--text2);font-size:.85rem">Nhấn "Bước BS" để bắt đầu</span>';
+  document.getElementById('bsArr').innerHTML='';
+}
+
+function renderBSTrack(){
+  const maxD=sorted.length>1?sorted[sorted.length-1]-sorted[0]:1;
+  if(maxD===0)return;
+  const pct=v=>Math.min(100,Math.max(0,(v/maxD)*100));
+  let h=`<div class="bs-range" style="left:${pct(bsLo)}%;width:${pct(Math.max(0,bsHi-bsLo))}%;background:var(--accent-bg)"></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsLo)}%;background:var(--green)"><div class="bs-ptr-label" style="color:var(--green)">lo</div><div class="bs-ptr-val">${bsLo}</div></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsHi)}%;background:var(--red)"><div class="bs-ptr-label" style="color:var(--red)">hi</div><div class="bs-ptr-val">${bsHi}</div></div>`;
+  if(bsMid>=0) h+=`<div class="bs-ptr" style="left:${pct(bsMid)}%;background:var(--yellow);width:20px;height:20px"><div class="bs-ptr-label" style="color:var(--yellow)">mid</div><div class="bs-ptr-val">${bsMid}</div></div>`;
+  if(bsAns>=0) h+=`<div class="bs-ptr" style="left:${pct(bsAns)}%;background:var(--purple);width:14px;height:14px"><div class="bs-ptr-label" style="color:var(--purple)">ans</div><div class="bs-ptr-val">${bsAns}</div></div>`;
+  document.getElementById('bsTrack').innerHTML=h;
+}
+
+function renderBSStats(){
+  let h=`<div class="stat hl"><span class="v">${bsLo}</span><span class="l">lo</span></div>`;
+  h+=`<div class="stat hl"><span class="v">${bsHi}</span><span class="l">hi</span></div>`;
+  if(bsMid>=0) h+=`<div class="stat"><span class="v">${bsMid}</span><span class="l">mid (D)</span></div>`;
+  if(bsAns>=0) h+=`<div class="stat ok"><span class="v">${bsAns}</span><span class="l">ans</span></div>`;
+  if(bsLo>bsHi) h+=`<div class="stat ok"><span class="v">✓ Xong!</span><span class="l">Đáp án = ${bsAns}</span></div>`;
+  document.getElementById('bsStats').innerHTML=h;
+}
+
+function renderBSHist(){
+  let h='';bsHistoryArr.forEach(s=>{
+    h+=`<div class="bs-step ${s.ok?'ok':'ng'}">D=${s.mid} → ${s.cnt} chuyến ${s.ok?'≤':'>'} ${K} ${s.ok?'✓':'✗'}</div>`;
+  });
+  document.getElementById('bsHist').innerHTML=h;
+}
+
+function renderBSArr(highlightL,highlightR){
+  let h='<div class="arr-display">';
+  sorted.forEach((v,i)=>{
+    let cls='arr-item';
+    if(i>=highlightL&&i<highlightR) cls+=' hl';
+    h+=`<div class="${cls}">${v}</div>`;
+  });
+  h+='</div>';
+  document.getElementById('bsArr').innerHTML=h;
+}
+
+function bsLog(msg,cls){
+  let d=document.getElementById('bsLog');
+  d.innerHTML+=`<div class="log-e ${cls||''}">${msg}</div>`;
+  d.scrollTop=d.scrollHeight;
+}
+
+function doStepBS(){
+  if(bsLo>bsHi){bsLog('✅ BS hoàn thành! Đáp án = '+bsAns,'ok');renderBSStats();return;}
+  if(bsPhase2==='check'){bsLog('⚠ Đang check — nhấn "Bước Check"','warn');return;}
+
+  bsMid=Math.floor((bsLo+bsHi)/2);
+  bsPhase2='check';
+  bsLog(`━━ BS: lo=${bsLo} hi=${bsHi} → mid=${bsMid} ━━`,'info');
+  bsLog(`❓ Hỏi: Với D=${bsMid}, chia thành ≤ ${K} chuyến (mỗi chuyến ≤ ${C} đơn) được không?`,'info');
+
+  ckTrips=[];ckL=0;ckCnt=0;ckCurTrip=[];ckOk=true;
+
+  document.getElementById('bsD').textContent=bsMid;
+  renderBSTrack();renderBSStats();
+  document.getElementById('bsTrucks').innerHTML='';
+  renderBSArr(-1,-1);
+}
+
+function doStepCheck(){
+  if(bsPhase2!=='check')return;
+  const n=getN();
+
+  if(ckL>=n||!ckOk){
+    // Finish check
+    let ok=ckOk&&ckCnt<=K;
+    if(ok){
+      bsAns=bsMid;bsHi=bsMid-1;
+      bsLog(`→ D=${bsMid}: ✅ ${ckCnt} chuyến ≤ ${K} → ans=${bsMid}, hi=${bsHi}`,'ok');
+      bsHistoryArr.push({mid:bsMid,ok:true,cnt:ckCnt});
+    }else{
+      bsLo=bsMid+1;
+      bsLog(`→ D=${bsMid}: ❌ ${ckCnt} chuyến > ${K} → lo=${bsLo}`,'ng');
+      bsHistoryArr.push({mid:bsMid,ok:false,cnt:ckCnt});
+    }
+    bsPhase2='bs';
+    renderBSTrack();renderBSStats();renderBSHist();
+    renderTrucks('bsTrucks',ckTrips,bsMid,false);
+    if(bsLo>bsHi){bsLog(`🎉 BS hoàn thành! Đáp án = ${bsAns}`,'ok');renderBSStats();}
+    return;
+  }
+
+  // Greedy: start new trip from ckL
+  let l=ckL;
+  let r=l;
+  while(r<n && r-l<C && sorted[r]-sorted[l]<=bsMid) r++;
+  let trip=sorted.slice(l,r);
+  ckTrips.push(trip);
+  ckCnt++;
+  let cost=trip.length>1?trip[trip.length-1]-trip[0]:0;
+
+  bsLog(`  Chuyến ${ckCnt}: l=${l}, lấy [${trip.join(', ')}], cost=${cost}${cost<=bsMid?' ≤ D ✓':' > D ✗'}`,'ok');
+
+  ckL=r;
+  renderTrucks('bsTrucks',ckTrips,bsMid,true);
+  renderBSArr(l,r);
+
+  if(ckL>=n && ckCnt>K){
+    ckOk=false;
+  }
+}
+
+function togglePlayBS(){
+  if(bsPlaying)stopBS();
+  else{bsPlaying=true;document.getElementById('btnPlayBS').textContent='⏸ Dừng';autoBS();}
+}
+function stopBS(){bsPlaying=false;if(bsTimer2)clearTimeout(bsTimer2);bsTimer2=null;document.getElementById('btnPlayBS').textContent='▶ Chạy';}
+function autoBS(){
+  if(!bsPlaying)return;
+  if(bsLo>bsHi){stopBS();return;}
+  let spd=550-document.getElementById('bsSpeed').value*50;
+  if(bsPhase2==='check'){
+    doStepCheck();
+    if(bsPhase2==='bs'){bsTimer2=setTimeout(autoBS,spd*2);return;}
+  }else{
+    doStepBS();
+  }
+  bsTimer2=setTimeout(autoBS,spd);
+}
+
+// ===== COMPLEXITY =====
+function updateCX(nVal){
+  document.getElementById('cxNLabel').textContent='n = '+nVal.toLocaleString();
+  let bf=nVal>50?Infinity:1;
+  if(nVal<=50){for(let i=2;i<=nVal;i++)bf*=i;bf*=nVal;}
+  let opt=nVal*Math.ceil(Math.log2(nVal+1))+nVal*30;
+  let maxH=180;
+
+  let h='';
+  // BF bar
+  let logBF=bf===Infinity?15:Math.log10(bf+1);
+  let logOpt=Math.log10(opt+1);
+  let maxLog=Math.max(logBF,logOpt,1);
+  let hBF=Math.max(8,logBF/maxLog*maxH);
+  let bfLabel=bf===Infinity?'∞ (tràn số!)':bf>1e12?bf.toExponential(1):bf.toLocaleString();
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bfLabel}</div></div><div class="cx-bar-bottom">Brute Force<br>O(n! × n)</div></div>`;
+  // Opt bar
+  let hOpt=Math.max(8,logOpt/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hOpt}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${opt.toLocaleString()}</div></div><div class="cx-bar-bottom">Sort+BS+Greedy<br>O(N log N)</div></div>`;
+  document.getElementById('cxChart').innerHTML=h;
+
+  let ratio=bf===Infinity?'∞':Math.round(bf/opt).toLocaleString();
+  document.getElementById('cxCompare').innerHTML=`
+    <div class="why insight" style="text-align:center;margin-top:12px">
+      Với n = ${nVal.toLocaleString()}: Sort+BS+Greedy nhanh hơn Brute Force <b style="font-size:1.2rem;color:var(--green)">${ratio} lần</b>!
+    </div>`;
+}
+
+// ===== SOLUTION TAB =====
+let solLoaded=false;
+async function loadSolution(){
+  const md=`# Bài 12 — Chuyến nhận hàng
+
+> **Nguồn:** Bài tập trên lớp
+> **Kiến thức liên quan:** Binary Search trên kết quả · Greedy · Sort
+
+---
+
+## 1. Đề bài
+
+Có \\\`n\\\` đơn hàng với thời điểm nhận \\\`a[1], a[2], ..., a[n]\\\`. Chia thành **không quá k chuyến**, mỗi chuyến nhận ít nhất 1 và không quá \\\`c\\\` đơn hàng.
+
+**Chi phí 1 chuyến** = \\\`max(thời điểm) - min(thời điểm)\\\` trong chuyến đó.
+
+Tìm giá trị nhỏ nhất có thể của **chi phí lớn nhất** trong các chuyến. Nếu không chia được, in \\\`-1\\\`.
+
+**Ràng buộc:** \\\`1 <= n <= 200.000\\\`, \\\`1 <= k, c <= n\\\`, \\\`0 <= a[i] <= 10^9\\\`.
+
+\\\`\\\`\\\`
+Ví dụ: n=5, k=2, c=3
+a = [0, 3, 4, 10, 11]
+
+Chuyến 1: [0, 3, 4] → chi phí = 4-0 = 4
+Chuyến 2: [10, 11] → chi phí = 11-10 = 1
+Chi phí max = 4
+\\\`\\\`\\\`
+
+---
+
+## 2. Thử sức với Brute Force
+
+Thử tất cả cách chia n phần tử thành k nhóm → tổ hợp rất lớn.
+
+**Nhận xét:** Nếu không thể chia (k × c < n), in \\\`-1\\\`.
+
+---
+
+## 3. Hành trình tìm lời giải
+
+### Bước 1 — Sắp xếp: Giảm bài toán
+
+> Giảng viên: "Khi cần nhóm các phần tử 'gần nhau', phản xạ đầu tiên là sort. Sau sort, các đơn hàng gần nhau nằm liền kề → chỉ cần chia đoạn liên tiếp."
+
+Sau khi sắp xếp, các đơn hàng "gần nhau" nên ở cùng chuyến → chia thành các **đoạn liên tiếp** trên dãy đã sort.
+
+### Bước 2 — Nhận xét: D lớn → ít chuyến, D nhỏ → nhiều chuyến
+
+> Giảng viên: "Tìm giá trị nhỏ nhất → lại thấy dấu hiệu BS trên kết quả. Kiểm tra đơn điệu."
+
+\\\`\\\`\\\`
+D = ∞: gom tất cả vào 1 chuyến (nếu n <= c)
+D = 0: mỗi phần tử 1 chuyến → cần n chuyến
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`mermaid
+flowchart LR
+    A["D nho → nhieu chuyen"] --> B["D tang → it chuyen hon"]
+    B --> C["D du lon → 1 chuyen"]
+    C --> D["Tinh don dieu → BS!"]
+\\\`\\\`\\\`
+
+**Tính đơn điệu!** → Binary Search trên D (chi phí tối đa).
+
+### Bước 3 — Hàm kiểm tra Greedy
+
+> Giảng viên: "Với D cho trước, greedy đơn giản: mỗi chuyến lấy nhiều nhất có thể, hai điều kiện — không quá c đơn và chênh lệch không quá D."
+
+Duyệt dãy đã sort từ trái sang phải. Mở chuyến mới, lấy nhiều nhất có thể:
+
+\\\`\\\`\\\`
+l = 0, cnt = 0
+while l < n:
+    r = l
+    while r < n AND r - l < c AND a[r] - a[l] <= D:
+        r++
+    cnt++      // thêm 1 chuyến
+    l = r      // chuyến tiếp từ r
+return cnt <= k
+\\\`\\\`\\\`
+
+> Greedy: mỗi chuyến lấy **nhiều nhất** các đơn hàng liên tiếp thỏa mãn → ít chuyến nhất.
+
+### Bước 4 — Trace chi tiết
+
+\\\`\\\`\\\`
+a = [0, 3, 4, 10, 11], k=2, c=3, D=4
+
+Sau sort: [0, 3, 4, 10, 11]
+
+Chuyến 1: l=0
+  r=0: a[0]-a[0]=0 <= 4 ✓, r-l=0 < 3 ✓ → r=1
+  r=1: a[1]-a[0]=3 <= 4 ✓, r-l=1 < 3 ✓ → r=2
+  r=2: a[2]-a[0]=4 <= 4 ✓, r-l=2 < 3 ✓ → r=3
+  r=3: a[3]-a[0]=10 > 4 ✗ → dừng
+  → chuyến [0,3,4], cnt=1, l=3
+
+Chuyến 2: l=3
+  r=3: a[3]-a[3]=0 <= 4 ✓, r-l=0 < 3 ✓ → r=4
+  r=4: a[4]-a[3]=1 <= 4 ✓, r-l=1 < 3 ✓ → r=5
+  r=5: hết → dừng
+  → chuyến [10,11], cnt=2, l=5
+
+cnt=2 <= k=2 ✓ → D=4 khả thi!
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`mermaid
+flowchart TD
+    A["Sort day a"] --> B["BS tren D = chi phi max"]
+    B --> C["Greedy: moi chuyen lay nhieu nhat"]
+    C --> D{"cnt <= k?"}
+    D -- "Co" --> E["ans=D, hi=D-1"]
+    D -- "Khong" --> F["lo=D+1"]
+\\\`\\\`\\\`
+
+---
+
+## 4. Phân tích độ phức tạp
+
+### Tiền xử lý
+
+\\\`\\\`\\\`
+Sắp xếp: O(N log N)
+\\\`\\\`\\\`
+
+### Binary Search
+
+\\\`\\\`\\\`
+Miền: [0 .. a[n-1] - a[0]] <= 10^9
+Số lần chặt: log₂(10^9) ≈ 30
+\\\`\\\`\\\`
+
+### Hàm check
+
+\\\`\\\`\\\`
+Duyệt dãy 1 lần: O(N) mỗi lần check
+(r chỉ tăng, không bao giờ quay lại → tổng O(N))
+\\\`\\\`\\\`
+
+### Tổng hợp
+
+\\\`\\\`\\\`
+O(N log N + N × log(10^9))
+= O(N log N + N × 30)
+= O(N log N + 30N)
+Thành phần lớn: O(N log N) [do sort]
+\\\`\\\`\\\`
+
+| Thành phần | Chi phí | Giải thích |
+|---|---|---|
+| Sort | O(N log N) | 1 lần sắp xếp |
+| Binary Search | O(log(10^9)) ≈ 30 | Chặt trên [0..maxDiff] |
+| Hàm check | O(N) | Greedy duyệt 1 lần |
+| **Tổng** | **O(N log N + N log(10^9))** | ≈ O(N log N) |
+
+---
+
+## 5. So sánh tốc độ
+
+| Phương pháp | Chi phí | Kết quả |
+|---|---|---|
+| Brute force: thử tất cả cách chia | Tổ hợp | ❌ TLE |
+| Sort + BS + Greedy | O(N log N) | ✅ AC |
+
+---
+
+## 6. Liên hệ
+
+- **Bài 07 — Tambourine:** Cùng BS trên kết quả + greedy check. Tambourine chia khoảng, bài này chia chuyến.
+- **Bài 08 — MOVE12:** Cùng BS + greedy, nhưng hàm check phức tạp hơn (priority queue).
+- **Sort + BS:** Pattern rất phổ biến trong competitive programming.
+
+---
+
+## 7. Bài học rút ra
+
+1. **Sort trước → chia đoạn liên tiếp:** Khi cần nhóm phần tử "gần nhau", sort trước rồi chia đoạn.
+2. **Greedy: lấy nhiều nhất có thể:** Mỗi chuyến lấy max đơn hàng thỏa mãn → ít chuyến nhất.
+3. **Kiểm tra \\\`-1\\\`:** Nếu \\\`k × c < n\\\` thì chắc chắn không thể chia → in \\\`-1\\\` ngay.
+
+---
+
+## 8. Code
+
+\\\`\\\`\\\`java
+import java.util.*;
+import java.io.*;
+
+public class P12_ChuyenNhanHang {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(new BufferedOutputStream(System.out));
+
+        int numTest = Integer.parseInt(br.readLine().trim());
+        for (int testCase = 0; testCase < numTest; testCase++) {
+            StringTokenizer st = new StringTokenizer(br.readLine().trim());
+            int n = Integer.parseInt(st.nextToken());
+            int k = Integer.parseInt(st.nextToken());
+            int c = Integer.parseInt(st.nextToken());
+
+            int[] a = new int[n];
+            st = new StringTokenizer(br.readLine().trim());
+            for (int i = 0; i < n; i++) {
+                a[i] = Integer.parseInt(st.nextToken());
+            }
+
+            // Kiểm tra không thể chia
+            if (1L * k * c < n) {
+                pw.println(-1);
+                continue;
+            }
+
+            Arrays.sort(a);
+
+            // Binary Search trên D (chi phí max)
+            int lo = 0, hi = a[n - 1] - a[0];
+            int ans = hi;
+
+            while (lo <= hi) {
+                int mid = (lo + hi) / 2;
+
+                // Greedy: mỗi chuyến lấy nhiều nhất
+                int cnt = 0;
+                int l = 0;
+                while (l < n) {
+                    int r = l;
+                    while (r < n && r - l < c && a[r] - a[l] <= mid) {
+                        r++;
+                    }
+                    cnt++;
+                    l = r;
+                }
+
+                if (cnt <= k) {
+                    ans = mid;
+                    hi = mid - 1;
+                } else {
+                    lo = mid + 1;
+                }
+            }
+
+            pw.println(ans);
+        }
+
+        pw.flush();
+    }
+}
+\\\`\\\`\\\``;
+
+  // Unescape the backticks
+  const processed = md.replace(/\\\\/g,'');
+
+  marked.setOptions({highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value}catch(e){return code}},breaks:false,gfm:true});
+  document.getElementById('solContent').innerHTML=marked.parse(processed);
+  document.querySelectorAll('.sol pre code').forEach(el=>{
+    let cls=el.className||'';
+    if(cls.includes('mermaid')||cls.includes('language-mermaid')){
+      let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
+      el.closest('pre').replaceWith(div);
+    }
+  });
+  mermaid.initialize({startOnLoad:false,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default',securityLevel:'loose'});
+  mermaid.run({querySelector:'.sol .mermaid'});
+  solLoaded=true;
+}
+
+// ===== INIT =====
+sortArr();renderProblemVis();resetBS();
+</script>
+</body>
+</html>

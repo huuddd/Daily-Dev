@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 01 — Video Cards</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-cf{background:var(--red-bg);color:var(--red)}
+.badge-ps{background:var(--accent-bg);color:var(--accent)}
+.badge-tech{background:var(--green-bg);color:var(--green)}
+
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
+
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+.grid-vis{overflow-x:auto;margin:10px 0}
+.grid-table{border-collapse:separate;border-spacing:2px;width:100%}
+.grid-table td{min-width:38px;height:38px;text-align:center;border-radius:6px;font-size:.72rem;font-weight:600;border:1px solid var(--border);background:var(--bg2);transition:.3s;position:relative}
+.grid-table td.hdr{background:var(--bg3);color:var(--text2);font-size:.68rem}
+.grid-table td.hl-cell{background:var(--accent-bg);color:var(--accent)}
+.grid-table td.ok-cell{background:var(--green-bg);color:var(--green)}
+.grid-table td.cur-cell{background:var(--yellow-bg);color:var(--yellow);box-shadow:inset 0 0 0 2px var(--yellow)}
+.grid-table td.base-cell{background:var(--purple-bg);color:var(--purple)}
+
+.counter-box{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg3);border-radius:8px;font-size:.88rem;margin:6px 0}
+.counter-box .big{font-size:1.4rem;font-weight:800;color:var(--red)}
+
+.perm-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.perm-card{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.78rem;background:var(--bg2);transition:.3s;min-width:140px}
+.perm-card.best{border-color:var(--green);background:var(--green-bg)}
+.perm-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.perm-card .perm-time{font-weight:700;font-size:.9rem}
+.perm-card .perm-assign{color:var(--text2);font-size:.7rem}
+
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--red),var(--yellow),var(--green));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+.mono-result{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.mono-card{flex:1;min-width:120px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem;border:2px solid var(--border)}
+.mono-card.ok{border-color:var(--green);background:var(--green-bg)}
+.mono-card.ng{border-color:var(--red);background:var(--red-bg)}
+.mono-card .val{font-size:1.3rem;font-weight:800}
+
+.num-line{display:flex;gap:1px;margin:10px 0;flex-wrap:wrap}
+.num-cell{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:.7rem;font-weight:600;border:1px solid var(--border);background:var(--bg2);transition:.3s;flex-shrink:0}
+.num-cell.in-range{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.num-cell.has-count{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.num-cell.cur{box-shadow:inset 0 0 0 2px var(--yellow);background:var(--yellow-bg)}
+
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
+
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
+
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
+
+.input-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.input-row input{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);font-size:.88rem;font-family:'Fira Code',monospace}
+.input-row label{font-size:.82rem;color:var(--text2);white-space:nowrap}
+
+.count-row{display:flex;gap:2px;margin:6px 0;flex-wrap:wrap;align-items:flex-end}
+.count-bar{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0}
+.count-bar .bar{width:24px;border-radius:4px 4px 0 0;background:var(--accent);transition:height .3s;min-height:0}
+.count-bar .bar.ps{background:var(--green)}
+.count-bar .lbl{font-size:.6rem;color:var(--text2);margin-top:2px}
+.count-bar .cnt{font-size:.68rem;font-weight:700;margin-bottom:2px}
+
+.range-box{display:inline-block;padding:4px 10px;margin:2px;border-radius:6px;font-size:.78rem;font-weight:600;border:1px solid var(--border);background:var(--bg2);transition:.3s}
+.range-box.active{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.range-box.done{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title">Bài 01 — Video Cards (Codeforces 731F)</h1>
+<p class="subtitle">
+  <span class="badge badge-cf">Codeforces</span>
+  <span class="badge badge-ps">Prefix Sum</span>
+  <span class="badge badge-tech">Duyệt bội</span>
+</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
+
+<div id="tab-sim" class="tc active">
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Nhận xét then chốt</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>Thuật toán</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
+
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Cho dãy <b>a</b> gồm <b>N</b> số nguyên dương (a[i] ≥ 2). Chọn <b>a[i]</b> làm <b>"mốc" (base)</b>.</p>
+    <p style="font-size:.9rem;margin-bottom:8px">Mỗi số <b>a[j]</b> biến đổi thành <b>bội lớn nhất</b> của mốc mà <b>≤ a[j]</b>.</p>
+    <p style="font-size:.9rem;margin-bottom:10px"><b>Mục tiêu:</b> Chọn mốc sao cho <b>tổng các số sau biến đổi là lớn nhất</b>.</p>
+    <div class="input-row">
+      <label>Dãy a =</label>
+      <input type="text" id="inputArr" value="2, 8, 4, 3, 3, 6, 2, 9, 7, 5" onchange="parseInput()">
+    </div>
+    <div class="ctrls">
+      <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
+      <button class="btn" onclick="loadSmall()">📥 Dãy nhỏ</button>
+    </div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🔢</span>Chọn mốc x và xem biến đổi</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Mốc x =</label>
+      <input type="range" id="baseSlider" min="2" max="9" value="2" oninput="updateBaseDemo(+this.value)" style="width:150px">
+      <span id="baseLabel" style="font-weight:700;font-size:1rem;color:var(--accent)">x = 2</span>
+    </div>
+    <div class="grid-vis" id="transformGrid"></div>
+    <div class="stats" id="transformStats"></div>
+  </div>
+  <div class="why">Mỗi số a[j] biến thành <b>floor(a[j]/x) × x</b>. Ví dụ: a[j]=8, x=3 → floor(8/3)×3 = 2×3 = <b>6</b>. Phần dư bị "cắt bỏ" — ta muốn cắt bỏ ít nhất có thể!</div>
+  <div class="why teacher">"Bài này kêu tìm mốc x sao cho tổng lớn nhất. Mỗi mốc x khác nhau sẽ cho kết quả khác nhau — ta cần thử hết."</div>
+</div>
+
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử mọi mốc x</div>
+    <p style="font-size:.88rem">Với mỗi giá trị x trong dãy, duyệt toàn bộ dãy biến đổi rồi lấy tổng. Chọn x cho tổng lớn nhất.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy</button>
+      <button class="btn" onclick="pauseBF()">⏸ Dừng</button>
+      <button class="btn" onclick="stepBF()">⏭ Bước</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Thử từng mốc x</div>
+    <div class="perm-grid" id="bfCards"></div>
+    <div class="counter-box" id="bfCounter" style="display:none">Thao tác: <span class="big" id="bfOps">0</span></div>
+  </div>
+  <div class="why">
+    Với N = 200.000, số mốc khác nhau tối đa N giá trị.<br>
+    Mỗi mốc duyệt N số → <b>O(N²) ≈ 4 × 10<sup>10</sup> thao tác → TLE!</b><br><br>
+    Cần cách biến đổi mà không duyệt từng số cho mỗi mốc.
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Nhận xét then chốt ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">🎯</span>Nhận xét: Số biến thành cùng bội → đoạn liên tục</div>
+    <div class="why teacher">"Khi ta có một số x làm mốc, những số mà biến đổi thành k×x thì sẽ là những số nằm trong đoạn [k×x .. (k+1)×x−1] — tức là chúng tụ tập lại thành một đoạn liên tục."</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Mốc x =</label>
+      <input type="range" id="insightSlider" min="2" max="9" value="3" oninput="updateInsight(+this.value)" style="width:150px">
+      <span id="insightLabel" style="font-weight:700;font-size:1rem;color:var(--accent)">x = 3</span>
+    </div>
+    <div id="insightVis"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Bảng count[] — Đếm phân phối</div>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>Giai đoạn 1:</b> count[v] = số lượng phần tử bằng v</p>
+    <div id="countRaw"></div>
+    <p style="font-size:.88rem;margin:12px 0 8px"><b>Giai đoạn 2:</b> Prefix sum → count[v] = số lượng phần tử ≤ v</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnPS" onclick="animatePrefixSum()">▶ Animate Prefix Sum</button>
+      <button class="btn" onclick="resetPrefixSum()">🔄 Reset</button>
+    </div>
+    <div id="countPS"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>Đếm O(1) trong đoạn [L..R]</div>
+    <p style="font-size:.88rem">Số phần tử trong [L..R] = <b>count[R] − count[L−1]</b></p>
+    <div class="ctrls">
+      <label style="font-size:.82rem">L =</label>
+      <input type="number" id="queryL" value="3" min="1" max="9" style="width:50px;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text)" onchange="updateQuery()">
+      <label style="font-size:.82rem">R =</label>
+      <input type="number" id="queryR" value="5" min="1" max="9" style="width:50px;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text)" onchange="updateQuery()">
+      <span id="queryResult" style="font-weight:700;color:var(--green);font-size:.9rem"></span>
+    </div>
+    <div id="queryVis"></div>
+  </div>
+  <div class="why insight">Thay vì duyệt từng số, ta <b>gom theo nhóm bội</b>!<br>Với mỗi mốc x, duyệt bội j = x, 2x, 3x... → đoạn [j .. j+x−1] → đếm O(1) bằng prefix sum → <b>sum += num × j</b></div>
+</div>
+
+<!-- ===== PHASE 3: Thuật toán ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Thuật toán — Duyệt bội + Prefix Sum</div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnAlgo" onclick="runAlgo()">▶ Chạy</button>
+      <button class="btn" onclick="pauseAlgo()">⏸ Dừng</button>
+      <button class="btn" onclick="stepAlgo()">⏭ Bước</button>
+      <button class="btn" onclick="resetAlgo()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="algoSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="algoStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Trục số — Mốc x = <span id="algoBaseLabel">?</span></div>
+    <div id="algoNumLine"></div>
+    <div style="margin-top:8px">
+      <div class="pt" style="font-size:.85rem"><span class="icon">📦</span>Bội đang xét</div>
+      <div id="algoRanges"></div>
+    </div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="algoLog"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🏆</span>So sánh các mốc</div>
+    <div class="perm-grid" id="algoResults"></div>
+  </div>
+  <div class="why">Với mỗi mốc x, duyệt bội j = x, 2x, 3x... (tối đa maxV/x bước). Mỗi bước đếm O(1). Tổng chi phí = chuỗi điều hòa!</div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>So sánh độ phức tạp</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">N =</label>
+      <input type="range" id="cxN" min="100" max="200000" value="10000" step="100" oninput="updateCX(+this.value)" style="width:200px">
+      <span id="cxNLabel" style="font-weight:700">N = 10,000</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Xây bảng count</td><td>O(N)</td><td>Đếm tần suất</td></tr>
+        <tr><td>Prefix sum</td><td>O(maxV)</td><td>Chuyển thành đếm tích lũy</td></tr>
+        <tr><td>Duyệt bội</td><td>O(maxV × ln(maxV))</td><td>Chuỗi điều hòa</td></tr>
+        <tr><td>Đếm trong đoạn</td><td>O(1) mỗi lần</td><td>count[R] − count[L−1]</td></tr>
+        <tr class="fast"><td><b>Tổng</b></td><td class="fast"><b>O(N + maxV × ln(maxV))</b></td><td class="fast">≈ 2.4 × 10⁶ thao tác</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(N²)</b></td><td class="slow">≈ 4 × 10¹⁰ → TLE!</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📐</span>Chuỗi điều hòa — Tại sao O(N ln N)?</div>
+    <p style="font-size:.88rem;margin-bottom:8px">Tổng bội cho tất cả x:</p>
+    <div style="background:var(--bg3);padding:12px;border-radius:8px;font-family:'Fira Code',monospace;font-size:.82rem;overflow-x:auto">
+      maxV/1 + maxV/2 + maxV/3 + ... + maxV/maxV<br>
+      = maxV × (1 + 1/2 + 1/3 + ... + 1/maxV)<br>
+      = maxV × <b>ln(maxV)</b> &nbsp;&nbsp;← chuỗi điều hòa!
+    </div>
+    <div id="harmonicVis" style="margin-top:12px"></div>
+    <div class="why teacher">"Cái này chính là tổng chuỗi điều hòa — giống hệt phân tích sàng Eratosthenes ở buổi trước."</div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🏎️</span>Bảng so sánh tốc độ</div>
+    <table class="cx-table" id="speedTable"></table>
+  </div>
+  <div class="why insight">
+    Với N = 200.000:<br>
+    • <b>Brute Force:</b> N² = 4 × 10¹⁰ thao tác → ❌ TLE<br>
+    • <b>Duyệt bội:</b> N × ln(N) ≈ 2.4 × 10⁶ thao tác → ✅ AC<br><br>
+    <b>Nhanh hơn hàng nghìn lần!</b> Combo "duyệt bội + prefix sum trên bảng count" giải quyết gọn gàng.
+  </div>
+</div>
+
+</div>
+
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div>
+<script>
+// ===== GLOBAL =====
+let arr=[2,8,4,3,3,6,2,9,7,5];
+let maxV=()=>Math.max(...arr);
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  if(t==='sol'&&!solLoaded) loadSolution();
+}
+
+let curPhase=0;
+function goPhase(p){
+  curPhase=p;
+  document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
+  document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===0) updateBaseDemo(+document.getElementById('baseSlider').value);
+  if(p===2){updateInsight(+document.getElementById('insightSlider').value);renderCounts();updateQuery();}
+  if(p===4) updateCX(+document.getElementById('cxN').value);
+}
+
+// ===== INPUT =====
+function parseInput(){
+  let v=document.getElementById('inputArr').value;
+  let nums=v.split(/[,\s]+/).map(Number).filter(x=>x>=2&&!isNaN(x));
+  if(nums.length>=2){arr=nums;refreshAll();}
+}
+function loadExample(){
+  arr=[2,8,4,3,3,6,2,9,7,5];
+  document.getElementById('inputArr').value=arr.join(', ');
+  refreshAll();
+}
+function loadSmall(){
+  arr=[3,5,7,4];
+  document.getElementById('inputArr').value=arr.join(', ');
+  refreshAll();
+}
+function refreshAll(){
+  let mx=maxV();
+  document.getElementById('baseSlider').max=mx;
+  document.getElementById('insightSlider').max=mx;
+  document.getElementById('queryL').max=mx;
+  document.getElementById('queryR').max=mx;
+  updateBaseDemo(Math.min(+document.getElementById('baseSlider').value,mx));
+  resetBF();resetAlgo();
+}
+
+// ===== PHASE 0: TRANSFORM GRID =====
+function updateBaseDemo(x){
+  document.getElementById('baseLabel').textContent='x = '+x;
+  document.getElementById('baseSlider').value=x;
+  let transformed=arr.map(a=>Math.floor(a/x)*x);
+  let sum=transformed.reduce((a,b)=>a+b,0);
+
+  let h='<table class="grid-table"><tr><td class="hdr">Chỉ số</td>';
+  for(let i=0;i<arr.length;i++) h+=`<td class="hdr">${i+1}</td>`;
+  h+='</tr><tr><td class="hdr">a[i]</td>';
+  for(let i=0;i<arr.length;i++) h+=`<td>${arr[i]}</td>`;
+  h+='</tr><tr><td class="hdr">k = ⌊a/x⌋</td>';
+  for(let i=0;i<arr.length;i++){
+    let k=Math.floor(arr[i]/x);
+    h+=`<td class="hl-cell">${k}</td>`;
+  }
+  h+='</tr><tr><td class="hdr">k×${x}</td>';
+  for(let i=0;i<arr.length;i++){
+    let v=transformed[i];
+    h+=`<td class="${v>0?'ok-cell':''}"><b>${v}</b></td>`;
+  }
+  h+='</tr></table>';
+  document.getElementById('transformGrid').innerHTML=h;
+  document.getElementById('transformStats').innerHTML=`
+    <div class="stat hl"><span class="v">x = ${x}</span><span class="l">Mốc</span></div>
+    <div class="stat ok"><span class="v">${sum}</span><span class="l">Tổng</span></div>
+    <div class="stat"><span class="v">${arr.reduce((a,b)=>a+b,0)-sum}</span><span class="l">Mất mát</span></div>`;
+}
+
+// ===== PHASE 1: BRUTE FORCE =====
+let bfRunning=false,bfTimer=null,bfIdx=0;
+let bfResults=[];
+function resetBF(){
+  pauseBF();bfIdx=0;bfResults=[];
+  document.getElementById('bfCards').innerHTML='';
+  document.getElementById('bfStats').innerHTML='';
+  document.getElementById('bfCounter').style.display='none';
+  document.getElementById('bfOps').textContent='0';
+}
+function pauseBF(){bfRunning=false;if(bfTimer)clearTimeout(bfTimer);bfTimer=null;}
+
+function getDistinctBases(){
+  let s=new Set(arr);return[...s].sort((a,b)=>a-b);
+}
+
+function computeSumForBase(x){
+  let s=0;
+  for(let a of arr) s+=Math.floor(a/x)*x;
+  return s;
+}
+
+function doBFStep(){
+  let bases=getDistinctBases();
+  if(bfIdx>=bases.length){
+    pauseBF();
+    let best=bfResults.reduce((a,b)=>a.sum>b.sum?a:b);
+    document.getElementById('bfStats').innerHTML=`
+      <div class="stat ok"><span class="v">${best.sum}</span><span class="l">Đáp án (x=${best.x})</span></div>
+      <div class="stat hl"><span class="v">${bases.length}</span><span class="l">Mốc đã thử</span></div>
+      <div class="stat ng"><span class="v">${bases.length*arr.length}</span><span class="l">Tổng thao tác</span></div>`;
+    document.querySelectorAll('#bfCards .perm-card').forEach(c=>{c.classList.remove('current');});
+    return;
+  }
+  let x=bases[bfIdx];
+  let sum=computeSumForBase(x);
+  bfResults.push({x,sum});
+  let bestSum=Math.max(...bfResults.map(r=>r.sum));
+  let ops=(bfIdx+1)*arr.length;
+  document.getElementById('bfCounter').style.display='';
+  document.getElementById('bfOps').textContent=ops.toLocaleString();
+
+  let container=document.getElementById('bfCards');
+  let card=document.createElement('div');
+  card.className='perm-card current'+(sum===bestSum?' best':'');
+  card.innerHTML=`<div class="perm-assign">Mốc x = ${x}</div><div class="perm-time" ${sum===bestSum?'style="color:var(--green)"':''}>Σ = ${sum}</div>`;
+  container.appendChild(card);
+  setTimeout(()=>{
+    card.classList.remove('current');
+    if(sum===bestSum){
+      container.querySelectorAll('.perm-card').forEach(c=>{
+        c.classList.toggle('best',c.querySelector('.perm-time').textContent.includes(bestSum));
+      });
+    }
+  },200);
+
+  document.getElementById('bfStats').innerHTML=`
+    <div class="stat hl"><span class="v">${bfIdx+1}/${bases.length}</span><span class="l">Mốc đã thử</span></div>
+    <div class="stat ok"><span class="v">${bestSum}</span><span class="l">Best Σ</span></div>`;
+  bfIdx++;
+}
+
+function stepBF(){doBFStep();}
+function runBF(){
+  if(bfRunning)return;bfRunning=true;
+  function loop(){
+    if(!bfRunning)return;
+    let bases=getDistinctBases();
+    if(bfIdx>=bases.length){pauseBF();doBFStep();return;}
+    doBFStep();
+    let spd=550-document.getElementById('bfSpeed').value*50;
+    bfTimer=setTimeout(loop,spd);
+  }
+  loop();
+}
+
+// ===== PHASE 2: INSIGHT =====
+function updateInsight(x){
+  document.getElementById('insightLabel').textContent='x = '+x;
+  let mv=maxV();
+  let h='<div style="margin-bottom:8px"><b>Mốc x = '+x+':</b> Các đoạn liên tục</div>';
+  let colors=['var(--accent)','var(--purple)','var(--cyan)','var(--orange)','var(--pink)','var(--green)','var(--yellow)','var(--red)'];
+  let ranges=[];
+  for(let j=x;j<=mv;j+=x){
+    let R=Math.min(j+x-1,mv);
+    let nums=arr.filter(a=>a>=j&&a<=R);
+    ranges.push({j,L:j,R,nums});
+  }
+
+  h+='<div class="num-line">';
+  for(let v=1;v<=mv;v++){
+    let cls='';let title='';
+    let ri=ranges.findIndex(r=>v>=r.L&&v<=r.R);
+    if(ri>=0){cls='in-range';title=`→ ${ranges[ri].j}`;}
+    let inArr=arr.filter(a=>a===v).length;
+    h+=`<div class="num-cell ${cls}" title="${title}" style="${ri>=0?'border-color:'+colors[ri%colors.length]:''}">${v}${inArr>0?'<br><span style="font-size:.6rem;color:var(--green)">×'+inArr+'</span>':''}</div>`;
+  }
+  h+='</div>';
+
+  h+='<div style="margin-top:10px">';
+  ranges.forEach((r,i)=>{
+    let col=colors[i%colors.length];
+    h+=`<div class="range-box" style="border-color:${col};background:${col}22;color:${col}">
+      [${r.L}..${r.R}] → <b>${r.j}</b> (${r.nums.length} số${r.nums.length>0?' = '+r.nums.join(','):''}) → Σ += ${r.nums.length}×${r.j} = ${r.nums.length*r.j}
+    </div> `;
+  });
+  h+='</div>';
+  let totalSum=ranges.reduce((s,r)=>s+r.nums.length*r.j,0);
+  h+=`<div class="stats" style="margin-top:8px"><div class="stat ok"><span class="v">${totalSum}</span><span class="l">Tổng (x=${x})</span></div></div>`;
+
+  document.getElementById('insightVis').innerHTML=h;
+}
+
+function buildCount(){
+  let mv=maxV();
+  let cnt=new Array(mv+1).fill(0);
+  for(let a of arr) cnt[a]++;
+  return cnt;
+}
+function buildPrefixSum(cnt){
+  let ps=[...cnt];
+  for(let i=1;i<ps.length;i++) ps[i]+=ps[i-1];
+  return ps;
+}
+
+function renderCounts(){
+  let mv=maxV();
+  let cnt=buildCount();
+  let maxCnt=Math.max(...cnt,1);
+  let h='<div class="count-row">';
+  for(let v=0;v<=mv;v++){
+    let ht=cnt[v]/maxCnt*40;
+    h+=`<div class="count-bar"><div class="cnt">${cnt[v]||''}</div><div class="bar" style="height:${ht}px"></div><div class="lbl">${v}</div></div>`;
+  }
+  h+='</div>';
+  document.getElementById('countRaw').innerHTML=h;
+  resetPrefixSum();
+}
+
+let psAnimIdx=0,psTimer=null;
+function resetPrefixSum(){
+  if(psTimer)clearTimeout(psTimer);psTimer=null;psAnimIdx=0;
+  let mv=maxV();let cnt=buildCount();
+  renderPSBars(cnt,0);
+}
+function renderPSBars(vals,upTo){
+  let mv=maxV();
+  let maxC=Math.max(...vals,1);
+  let h='<div class="count-row">';
+  for(let v=0;v<vals.length;v++){
+    let ht=vals[v]/maxC*50;
+    let done=v<=upTo;
+    h+=`<div class="count-bar"><div class="cnt">${vals[v]}</div><div class="bar ${done?'ps':''}" style="height:${ht}px"></div><div class="lbl">${v}</div></div>`;
+  }
+  h+='</div>';
+  document.getElementById('countPS').innerHTML=h;
+}
+function animatePrefixSum(){
+  let mv=maxV();let cnt=buildCount();let ps=[...cnt];
+  psAnimIdx=1;
+  function step(){
+    if(psAnimIdx>=ps.length)return;
+    ps[psAnimIdx]+=ps[psAnimIdx-1];
+    renderPSBars(ps,psAnimIdx);
+    psAnimIdx++;
+    psTimer=setTimeout(step,120);
+  }
+  step();
+}
+
+function updateQuery(){
+  let L=+document.getElementById('queryL').value;
+  let R=+document.getElementById('queryR').value;
+  let mv=maxV();
+  L=Math.max(0,Math.min(L,mv));
+  R=Math.max(L,Math.min(R,mv));
+  let ps=buildPrefixSum(buildCount());
+  let num=ps[R]-(L>0?ps[L-1]:0);
+  document.getElementById('queryResult').textContent=`count[${R}] − count[${L-1}] = ${ps[R]} − ${L>0?ps[L-1]:0} = ${num} số`;
+
+  let h='<div class="num-line">';
+  for(let v=0;v<=mv;v++){
+    let inR=v>=L&&v<=R;
+    let inArr=arr.filter(a=>a===v).length;
+    h+=`<div class="num-cell ${inR?'in-range':''} ${inArr>0?'has-count':''}">${v}${inArr>0?'<br><span style="font-size:.6rem">×'+inArr+'</span>':''}</div>`;
+  }
+  h+='</div>';
+  document.getElementById('queryVis').innerHTML=h;
+}
+
+// ===== PHASE 3: ALGORITHM =====
+let algoRunning=false,algoTimer=null;
+let algoState={phase:'idle',baseIdx:0,bases:[],curBase:0,multIdx:0,curSum:0,results:[],visited:new Set()};
+
+function resetAlgo(){
+  pauseAlgo();
+  algoState={phase:'idle',baseIdx:0,bases:[],curBase:0,multIdx:0,curSum:0,results:[],visited:new Set()};
+  document.getElementById('algoStats').innerHTML='';
+  document.getElementById('algoNumLine').innerHTML='';
+  document.getElementById('algoRanges').innerHTML='';
+  document.getElementById('algoLog').innerHTML='';
+  document.getElementById('algoResults').innerHTML='';
+  document.getElementById('algoBaseLabel').textContent='?';
+}
+function pauseAlgo(){algoRunning=false;if(algoTimer)clearTimeout(algoTimer);algoTimer=null;}
+
+function initAlgo(){
+  let st=algoState;
+  st.phase='base';st.baseIdx=0;st.results=[];st.visited=new Set();
+  st.bases=[];
+  for(let a of arr){
+    if(!st.visited.has(a)){st.visited.add(a);st.bases.push(a);}
+  }
+  st.bases.sort((a,b)=>a-b);
+  algoLog('━━ Bắt đầu thuật toán ━━','info');
+  algoLog(`Có ${st.bases.length} mốc khác nhau: [${st.bases.join(', ')}]`,'info');
+}
+
+function doAlgoStep(){
+  let st=algoState;
+  let mv=maxV();
+  let ps=buildPrefixSum(buildCount());
+
+  if(st.phase==='idle'){initAlgo();st.phase='newBase';}
+
+  if(st.phase==='newBase'){
+    if(st.baseIdx>=st.bases.length){
+      st.phase='done';
+      let best=st.results.reduce((a,b)=>a.sum>b.sum?a:b);
+      algoLog(`🎉 Kết quả: Mốc tốt nhất x = ${best.x}, Σ = ${best.sum}`,'ok');
+      renderAlgoStats();renderAlgoResults();
+      pauseAlgo();
+      return;
+    }
+    st.curBase=st.bases[st.baseIdx];
+    st.multIdx=0;st.curSum=0;
+    algoLog(`\n━━ Thử mốc x = ${st.curBase} ━━`,'info');
+    document.getElementById('algoBaseLabel').textContent=st.curBase;
+    st.phase='mult';
+  }
+
+  if(st.phase==='mult'){
+    let x=st.curBase;
+    let j=x+st.multIdx*x;
+    if(j>mv){
+      st.results.push({x,sum:st.curSum});
+      algoLog(`→ x = ${x}: Tổng = ${st.curSum}`,'ok');
+      st.baseIdx++;st.phase='newBase';
+      renderAlgoResults();renderAlgoStats();
+      return;
+    }
+    let L=j,R=Math.min(j+x-1,mv);
+    let num=ps[R]-(L>0?ps[L-1]:0);
+    let contrib=num*j;
+    st.curSum+=contrib;
+
+    algoLog(`  j=${j}: [${L}..${R}] → num = count[${R}]−count[${L-1}] = ${ps[R]}−${L>0?ps[L-1]:0} = ${num}, Σ += ${num}×${j} = ${contrib}  (running: ${st.curSum})`);
+
+    renderAlgoNumLine(x,j,L,R);
+    renderAlgoRanges(x,j);
+    st.multIdx++;
+  }
+
+  renderAlgoStats();
+}
+
+function renderAlgoNumLine(x,curJ,curL,curR){
+  let mv=maxV();
+  let h='<div class="num-line">';
+  for(let v=0;v<=mv;v++){
+    let inCur=v>=curL&&v<=curR;
+    let isMult=v>0&&v%x===0&&v<=mv;
+    let inArr=arr.filter(a=>a===v).length;
+    let cls=inCur?'in-range cur':'';
+    if(isMult&&!inCur) cls='has-count';
+    h+=`<div class="num-cell ${cls}" style="${v===curJ?'box-shadow:inset 0 0 0 2px var(--purple)':''}">${v}${inArr>0?'<br><span style="font-size:.55rem">×'+inArr+'</span>':''}</div>`;
+  }
+  h+='</div>';
+  document.getElementById('algoNumLine').innerHTML=h;
+}
+
+function renderAlgoRanges(x,curJ){
+  let mv=maxV();
+  let h='';
+  for(let j=x;j<=mv;j+=x){
+    let R=Math.min(j+x-1,mv);
+    let done=j<curJ,active=j===curJ;
+    h+=`<div class="range-box ${done?'done':''} ${active?'active':''}">[${j}..${R}] → ${j}</div> `;
+  }
+  document.getElementById('algoRanges').innerHTML=h;
+}
+
+function renderAlgoStats(){
+  let st=algoState;
+  let h=`<div class="stat hl"><span class="v">${st.baseIdx}/${st.bases.length}</span><span class="l">Mốc</span></div>`;
+  if(st.phase!=='idle'&&st.phase!=='done')
+    h+=`<div class="stat"><span class="v">x = ${st.curBase}</span><span class="l">Mốc hiện tại</span></div>
+        <div class="stat"><span class="v">${st.curSum}</span><span class="l">Σ hiện tại</span></div>`;
+  if(st.results.length>0){
+    let best=st.results.reduce((a,b)=>a.sum>b.sum?a:b);
+    h+=`<div class="stat ok"><span class="v">${best.sum}</span><span class="l">Best (x=${best.x})</span></div>`;
+  }
+  document.getElementById('algoStats').innerHTML=h;
+}
+
+function renderAlgoResults(){
+  let st=algoState;
+  if(st.results.length===0)return;
+  let best=Math.max(...st.results.map(r=>r.sum));
+  let h='';
+  st.results.forEach(r=>{
+    h+=`<div class="perm-card${r.sum===best?' best':''}">
+      <div class="perm-assign">Mốc x = ${r.x}</div>
+      <div class="perm-time" ${r.sum===best?'style="color:var(--green)"':''}>Σ = ${r.sum}</div>
+    </div>`;
+  });
+  document.getElementById('algoResults').innerHTML=h;
+}
+
+function algoLog(msg,cls){
+  let d=document.getElementById('algoLog');
+  d.innerHTML+=`<div class="log-e ${cls||''}">${msg}</div>`;
+  d.scrollTop=d.scrollHeight;
+}
+
+function stepAlgo(){doAlgoStep();}
+function runAlgo(){
+  if(algoRunning)return;algoRunning=true;
+  function loop(){
+    if(!algoRunning)return;
+    if(algoState.phase==='done'){pauseAlgo();return;}
+    doAlgoStep();
+    let spd=400-document.getElementById('algoSpeed').value*35;
+    algoTimer=setTimeout(loop,spd);
+  }
+  loop();
+}
+
+// ===== PHASE 4: COMPLEXITY =====
+function updateCX(N){
+  document.getElementById('cxNLabel').textContent='N = '+N.toLocaleString();
+  let bf=N*N;
+  let opt=Math.round(N*Math.log(N));
+  let maxH=180;
+  let logBF=Math.log10(bf+1);
+  let logOpt=Math.log10(opt+1);
+  let maxLog=Math.max(logBF,logOpt,1);
+
+  let hBF=Math.max(8,logBF/maxLog*maxH);
+  let hOpt=Math.max(8,logOpt/maxLog*maxH);
+  let h=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bf>1e9?bf.toExponential(1):bf.toLocaleString()}</div></div><div class="cx-bar-bottom">Brute Force<br>O(N²)</div></div>`;
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hOpt}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${opt.toLocaleString()}</div></div><div class="cx-bar-bottom">Duyệt bội<br>O(N×lnN)</div></div>`;
+  document.getElementById('cxChart').innerHTML=h;
+
+  let ratio=Math.round(bf/opt);
+  let speeds=[
+    {n:1000,bf:1e6,opt:Math.round(1000*Math.log(1000))},
+    {n:10000,bf:1e8,opt:Math.round(10000*Math.log(10000))},
+    {n:100000,bf:1e10,opt:Math.round(100000*Math.log(100000))},
+    {n:200000,bf:4e10,opt:Math.round(200000*Math.log(200000))}
+  ];
+  let th='<thead><tr><th>N</th><th>O(N²)</th><th>O(N×lnN)</th><th>Tỉ lệ</th><th>Kết quả</th></tr></thead><tbody>';
+  speeds.forEach(s=>{
+    let r=Math.round(s.bf/s.opt);
+    th+=`<tr><td>${s.n.toLocaleString()}</td><td class="slow">${s.bf>1e9?s.bf.toExponential(1):s.bf.toLocaleString()}</td><td class="fast">${s.opt.toLocaleString()}</td><td>${r.toLocaleString()}×</td><td>${s.bf>5e8?'<span class="slow">❌ TLE</span>':'<span class="fast">✅ AC</span>'}</td></tr>`;
+  });
+  th+='</tbody>';
+  document.getElementById('speedTable').innerHTML=th;
+
+  let hh='<div style="font-size:.85rem;margin-bottom:8px"><b>Harmonic partial sums (N='+N.toLocaleString()+'):</b></div>';
+  let harmonics=[1,2,3,5,10,50,100,1000].filter(k=>k<=N);
+  if(!harmonics.includes(N))harmonics.push(N);
+  hh+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
+  harmonics.forEach(k=>{
+    let hSum=0;for(let i=1;i<=k;i++)hSum+=1/i;
+    hh+=`<div class="stat"><span class="v">${hSum.toFixed(2)}</span><span class="l">H(${k>=1000?k/1000+'K':k})</span></div>`;
+  });
+  hh+='</div>';
+  document.getElementById('harmonicVis').innerHTML=hh;
+}
+
+// ===== SOLUTION TAB =====
+let solLoaded=false;
+async function loadSolution(){
+  try{
+    const r=await fetch('01-VideoCards.md');
+    if(!r.ok)throw new Error('File not found');
+    const md=await r.text();
+    marked.setOptions({highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value}catch(e){return code}},breaks:false,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(md);
+    document.querySelectorAll('.sol pre code').forEach(el=>{
+      let cls=el.className||'';
+      if(cls.includes('mermaid')||cls.includes('language-mermaid')){
+        let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
+        el.closest('pre').replaceWith(div);
+      }
+    });
+    mermaid.initialize({startOnLoad:false,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.sol .mermaid'});
+    solLoaded=true;
+  }catch(e){
+    document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
+  }
+}
+
+// ===== INIT =====
+refreshAll();
+</script>
+</body>
+</html>

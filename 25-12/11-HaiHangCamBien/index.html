@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 11 — Hai Hàng Cảm Biến</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-tp{background:var(--purple-bg);color:var(--purple)}
+.badge-bs{background:var(--accent-bg);color:var(--accent)}
+.badge-greedy{background:var(--green-bg);color:var(--green)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+/* Panels */
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
+
+/* Phase navigation */
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+/* WHY box */
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+/* Number line */
+.numline-wrap{position:relative;margin:16px 0;overflow-x:auto}
+.numline{position:relative;height:140px;min-width:100%}
+.nl-axis{position:absolute;height:3px;border-radius:2px;left:30px;right:30px}
+.nl-axis.row-a{top:35px;background:var(--accent)}
+.nl-axis.row-b{top:95px;background:var(--purple)}
+.nl-label{position:absolute;font-size:.72rem;font-weight:700;left:0;width:28px;text-align:right}
+.nl-label.la{top:28px;color:var(--accent)}
+.nl-label.lb{top:88px;color:var(--purple)}
+.nl-dot{position:absolute;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;transform:translateX(-50%);transition:.3s;cursor:default;z-index:2}
+.nl-dot.da{top:21px;background:var(--accent)}
+.nl-dot.db{top:81px;background:var(--purple)}
+.nl-dot.paired{box-shadow:0 0 0 3px var(--green)}
+.nl-dot.highlight{box-shadow:0 0 0 3px var(--yellow);transform:translateX(-50%) scale(1.15)}
+.nl-link{position:absolute;border:2px dashed var(--green);border-radius:4px;opacity:.5;z-index:1}
+.nl-link.active{opacity:1;border-style:solid;border-color:var(--green)}
+.nl-link.bad{border-color:var(--red);opacity:.8}
+.nl-tick{position:absolute;top:-8px;width:1px;height:8px;background:var(--text3);transform:translateX(-50%)}
+.nl-tick-label{position:absolute;top:-20px;font-size:.6rem;color:var(--text3);transform:translateX(-50%)}
+.nl-range{position:absolute;height:6px;border-radius:3px;opacity:.3;transition:.3s}
+.nl-range.active{opacity:.7}
+
+/* Brute force */
+.combo-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.combo-card{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.78rem;background:var(--bg2);transition:.3s;min-width:140px}
+.combo-card.best{border-color:var(--green);background:var(--green-bg)}
+.combo-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.combo-card .combo-dist{font-weight:700;font-size:.9rem}
+.combo-card .combo-pairs{color:var(--text2);font-size:.7rem}
+.counter-box{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg3);border-radius:8px;font-size:.88rem;margin:6px 0}
+.counter-box .big{font-size:1.4rem;font-weight:800;color:var(--red)}
+
+/* Monotonicity slider */
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--red),var(--yellow),var(--green));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+.mono-result{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.mono-card{flex:1;min-width:140px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem;border:2px solid var(--border)}
+.mono-card.ok{border-color:var(--green);background:var(--green-bg)}
+.mono-card.ng{border-color:var(--red);background:var(--red-bg)}
+.mono-card .val{font-size:1.3rem;font-weight:800}
+
+/* BS vis */
+.bs-track{position:relative;height:36px;margin:20px 0 30px;background:var(--bg3);border-radius:18px;overflow:visible}
+.bs-range{position:absolute;top:0;height:100%;border-radius:18px;transition:.4s}
+.bs-ptr{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;transition:.4s;z-index:2}
+.bs-ptr-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap}
+.bs-ptr-val{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--text2);white-space:nowrap}
+.bs-history{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.bs-step{padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:600}
+.bs-step.ok{background:var(--green-bg);color:var(--green)}
+.bs-step.ng{background:var(--red-bg);color:var(--red)}
+
+/* Two pointer vis */
+.tp-wrap{position:relative;margin:12px 0}
+.tp-row{display:flex;align-items:center;gap:4px;margin:6px 0}
+.tp-cell{flex:0 0 auto;width:52px;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--border);border-radius:6px;font-size:.75rem;font-weight:600;transition:.3s;background:var(--bg2);position:relative}
+.tp-cell .idx{font-size:.6rem;color:var(--text3);position:absolute;top:1px;left:4px}
+.tp-cell.in-range{border-color:var(--green);background:var(--green-bg)}
+.tp-cell.out-range{border-color:var(--red);background:var(--red-bg);opacity:.5}
+.tp-cell.skipped{border-color:var(--text3);opacity:.3}
+.tp-cell.current-a{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--accent-bg)}
+.tp-cell.current-j{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple);background:var(--purple-bg)}
+.tp-cell.paired{border-color:var(--green);background:var(--green-bg)}
+.tp-ptr{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:4px;position:absolute;top:-22px}
+.tp-ptr.ptr-i{background:var(--accent);color:#fff}
+.tp-ptr.ptr-j{background:var(--purple);color:#fff}
+
+/* Complexity chart */
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Log */
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
+
+/* Stats row */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
+
+/* Input */
+.input-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.input-row label{font-size:.82rem;font-weight:600;min-width:50px}
+.input-row input{width:46px;padding:3px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;font-size:.82rem}
+
+/* Solution */
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title">Bài 11 — Hai Hàng Cảm Biến</h1>
+<p class="subtitle">
+  <span class="badge badge-tp">Two Pointers</span>
+  <span class="badge badge-bs">Binary Search</span>
+  <span class="badge badge-greedy">Greedy Matching</span>
+</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
+
+<!-- ==================== MÔ PHỎNG ==================== -->
+<div id="tab-sim" class="tc active">
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Tính đơn điệu</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>BS + Two Pointers</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
+
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Hai hàng cảm biến trên trục số:</p>
+    <ul style="font-size:.88rem;margin:0 0 8px 20px">
+      <li><b style="color:var(--accent)">Hàng A:</b> <b>n</b> cảm biến tại vị trí a[1] ≤ a[2] ≤ ... ≤ a[n]</li>
+      <li><b style="color:var(--purple)">Hàng B:</b> <b>m</b> cảm biến tại vị trí b[1] ≤ b[2] ≤ ... ≤ b[m] (m ≥ n)</li>
+    </ul>
+    <p style="font-size:.9rem;margin-bottom:6px"><b>Yêu cầu:</b> Chọn n cảm biến từ hàng B (giữ thứ tự tăng), ghép cảm biến i hàng A với cảm biến j[i] hàng B.</p>
+    <p style="font-size:.9rem"><b>Mục tiêu:</b> Tối thiểu hóa <b>khoảng cách lớn nhất</b>: min max|a[i] − b[j[i]]|</p>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">⚙️</span>Dữ liệu mẫu</div>
+    <div class="input-row">
+      <label style="color:var(--accent)">Hàng A:</label>
+      <span id="inputA"></span>
+      <button class="btn" onclick="addA()" style="padding:3px 10px;font-size:.78rem">+</button>
+      <button class="btn" onclick="removeA()" style="padding:3px 10px;font-size:.78rem">−</button>
+    </div>
+    <div class="input-row">
+      <label style="color:var(--purple)">Hàng B:</label>
+      <span id="inputB"></span>
+      <button class="btn" onclick="addB()" style="padding:3px 10px;font-size:.78rem">+</button>
+      <button class="btn" onclick="removeB()" style="padding:3px 10px;font-size:.78rem">−</button>
+    </div>
+    <div class="ctrls">
+      <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
+    </div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📍</span>Trực quan hóa trên trục số</div>
+    <div class="numline-wrap" id="nlInit"></div>
+    <div class="why">Mỗi cảm biến hàng A phải được ghép với đúng 1 cảm biến hàng B. Khoảng cách giữa cặp ghép = |a[i] − b[j]|. Ta cần <b>giảm thiểu khoảng cách LỚN NHẤT</b> trong tất cả các cặp — bài toán minimax kinh điển!</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử tất cả cách chọn</div>
+    <p style="font-size:.88rem">Thử mọi cách chọn n phần tử từ m phần tử hàng B → <b>C(m, n)</b> cách. Mỗi cách tính khoảng cách max → chọn cách tốt nhất.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy Brute Force</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="6" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+    <div class="numline-wrap" id="nlBF"></div>
+    <div class="combo-grid" id="bfCombos"></div>
+  </div>
+  <div class="why" id="bfWhySlow" style="display:none">
+    Với n=3, m=5: <b>C(5,3) = 10</b> cách → ổn.<br>
+    Nhưng n=100, m=200: <b>C(200,100) ≈ 9 × 10⁵⁸</b> → <b>KHÔNG THỂ!</b><br><br>
+    <b>O(C(m,n) × n)</b> tăng nhanh khủng khiếp. Phải tìm cách khác!
+  </div>
+  <div class="p" id="bfExplosion" style="display:none">
+    <div class="pt"><span class="icon">💥</span>Bùng nổ tổ hợp</div>
+    <div class="cx-chart" id="combChart"></div>
+    <div class="why teacher">Chỉ cần m gấp đôi n, C(m, n) đã tăng theo cấp số mũ. Cần một cách tiếp cận hoàn toàn khác!</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Tính đơn điệu ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
+    <div class="why teacher">"Bài này kêu tìm <b>khoảng cách nhỏ nhất</b> thỏa mãn — tìm giá trị nhỏ nhất D sao cho ghép được. Hãy kiểm tra tính đơn điệu!"</div>
+    <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi D (khoảng cách tối đa cho phép) và quan sát:</p>
+    <div class="mono-slider-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>D = 0</span><span id="monoDLabel">D = 0</span><span id="monoDMax">D = 10</span></div>
+      <input type="range" class="mono-slider" id="monoSlider" min="0" max="10" value="0" oninput="updateMono(+this.value)">
+    </div>
+    <div class="mono-result" id="monoResult"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Phạm vi ghép với D = <span id="monoD2">0</span></div>
+    <div class="numline-wrap" id="nlMono"></div>
+  </div>
+  <div class="why insight">
+    <b>D nhỏ</b> → phạm vi ghép hẹp → không đủ cảm biến B trong phạm vi → ❌ Không khả thi<br>
+    <b>D lớn</b> → phạm vi rộng → dễ dàng tìm cảm biến B → ✅ Khả thi<br><br>
+    Khi D tăng, phạm vi ghép <b>chỉ có thể mở rộng hoặc giữ nguyên</b>, không bao giờ thu hẹp.<br>
+    → <b>Tính đơn điệu!</b> → Dùng <b>Binary Search trên kết quả D</b>!
+  </div>
+  <div class="why">
+    Thay vì thử tất cả D từ 0 đến max, ta dùng BS: mỗi bước loại <b>một nửa</b> không gian tìm kiếm.<br>
+    Chỉ cần <b>~31 lần kiểm tra</b> thay vì hàng tỷ giá trị D!
+  </div>
+</div>
+
+<!-- ===== PHASE 3: BS + Two Pointers ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Binary Search + Two Pointers Greedy</div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnPlayBS" onclick="togglePlayBS()">▶ Chạy</button>
+      <button class="btn" id="btnStepBS" onclick="doStepBS()">⏭ Bước BS</button>
+      <button class="btn" id="btnStepCk" onclick="doStepCheck()">⏭ Bước Check</button>
+      <button class="btn" onclick="resetAlgo()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bsSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bsStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Binary Search: tìm D nhỏ nhất</div>
+    <div class="bs-track" id="bsTrack"></div>
+    <div class="bs-history" id="bsHist"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">👆</span>Two Pointers Check — D = <span id="bsD">?</span></div>
+    <div class="why" style="margin-top:0;margin-bottom:8px">Duyệt a[i] từ trái sang phải. Con trỏ j trên hàng B cũng chỉ tăng. Với mỗi a[i], bỏ qua b[j] quá xa bên trái, rồi ghép b[j] đầu tiên vừa phạm vi. <b>Greedy: chọn nhỏ nhất có thể</b> — giữ b lớn hơn cho a lớn hơn phía sau!</div>
+    <div class="tp-wrap" id="tpVis"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="bsLog"></div>
+  </div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>So sánh độ phức tạp</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Chọn N (cả n+m):</label>
+      <input type="range" id="cxN" min="4" max="400000" value="1000" oninput="updateCX(+this.value)" style="width:150px">
+      <span id="cxNLabel" style="font-weight:700">N = 1000</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Binary Search</td><td>O(log(2×10⁹)) ≈ 31</td><td>Chặt trên [0..2×10⁹]</td></tr>
+        <tr><td>Hàm check</td><td>O(N + M)</td><td>Two pointers duyệt qua a và b</td></tr>
+        <tr class="fast"><td><b>Tổng BS + TP</b></td><td class="fast"><b>O((N+M) × log(2×10⁹))</b></td><td class="fast">≈ 1.2 × 10⁷ thao tác</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(C(m,n) × n)</b></td><td class="slow">❌ Bùng nổ tổ hợp</td></tr>
+      </tbody>
+    </table>
+    <div id="cxCompare"></div>
+  </div>
+  <div class="why insight">
+    Với N = M = 200.000 (worst case):<br>
+    • <b>Brute Force:</b> C(200000, 100000) — con số có <b>hàng chục nghìn chữ số</b>.<br>
+    • <b>BS + Two Pointers:</b> 400.000 × 31 ≈ <b>1.2 × 10⁷</b> thao tác — chạy trong <b>vài mili giây</b>.<br><br>
+    Two Pointers đơn giản hơn min-heap (so với MOVE12) vì <b>cả hai dãy đã sắp xếp sẵn</b>!
+  </div>
+</div>
+
+</div><!-- tab-sim -->
+
+<!-- ==================== LỜI GIẢI ==================== -->
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div><!-- wrap -->
+
+<script>
+// ===== DATA =====
+let arrA=[1,5,8], arrB=[0,2,4,7,10];
+
+// ===== TABS =====
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  if(t==='sol'&&!solLoaded) loadSolution();
+}
+
+// ===== PHASES =====
+let curPhase=0;
+function goPhase(p){
+  curPhase=p;
+  document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
+  document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===0) renderNLInit();
+  if(p===2) initMono();
+  if(p===4) updateCX(+document.getElementById('cxN').value);
+}
+
+// ===== INPUT =====
+function renderInputs(){
+  let hA='';arrA.forEach((v,i)=>{hA+=`<input type="number" value="${v}" onchange="arrA[${i}]=+this.value;arrA.sort((a,b)=>a-b);refreshAll()">`});
+  document.getElementById('inputA').innerHTML=hA;
+  let hB='';arrB.forEach((v,i)=>{hB+=`<input type="number" value="${v}" onchange="arrB[${i}]=+this.value;arrB.sort((a,b)=>a-b);refreshAll()">`});
+  document.getElementById('inputB').innerHTML=hB;
+}
+function addA(){if(arrA.length<arrB.length&&arrA.length<8){arrA.push(arrA[arrA.length-1]+1);arrA.sort((a,b)=>a-b);refreshAll()}}
+function removeA(){if(arrA.length>2){arrA.pop();refreshAll()}}
+function addB(){if(arrB.length<10){arrB.push(arrB[arrB.length-1]+1);arrB.sort((a,b)=>a-b);refreshAll()}}
+function removeB(){if(arrB.length>arrA.length){arrB.pop();refreshAll()}}
+function loadExample(){arrA=[1,5,8];arrB=[0,2,4,7,10];refreshAll();}
+function refreshAll(){renderInputs();renderNLInit();}
+
+// ===== NUMBER LINE =====
+function renderNumberLine(elId,aArr,bArr,pairs,highlightA,highlightJ,ranges){
+  let minV=Math.min(...aArr,...bArr)-1;
+  let maxV=Math.max(...aArr,...bArr)+1;
+  let span=maxV-minV||1;
+  let pad=40;
+  let el=document.getElementById(elId);
+  let w=Math.max(el.clientWidth||500,400);
+  let usable=w-pad*2;
+  const pos=v=>pad+(v-minV)/span*usable;
+
+  let h=`<div class="numline" style="width:${w}px">`;
+  h+=`<div class="nl-axis row-a" style="left:${pad}px;right:${pad}px"></div>`;
+  h+=`<div class="nl-axis row-b" style="left:${pad}px;right:${pad}px"></div>`;
+  h+=`<div class="nl-label la">A:</div>`;
+  h+=`<div class="nl-label lb">B:</div>`;
+
+  // Ticks
+  let step=Math.max(1,Math.ceil(span/15));
+  for(let v=Math.ceil(minV);v<=maxV;v+=step){
+    let x=pos(v);
+    h+=`<div class="nl-tick" style="left:${x}px;top:27px"></div>`;
+    h+=`<div class="nl-tick-label" style="left:${x}px;top:11px">${v}</div>`;
+    h+=`<div class="nl-tick" style="left:${x}px;top:87px"></div>`;
+  }
+
+  // Ranges for a[i]
+  if(ranges){
+    ranges.forEach((r,i)=>{
+      let x1=pos(r.lo);let x2=pos(r.hi);
+      let isActive=highlightA===i;
+      h+=`<div class="nl-range${isActive?' active':''}" style="left:${x1}px;width:${x2-x1}px;top:40px;background:${isActive?'var(--accent)':'var(--accent)'};opacity:${isActive?.5:.15}"></div>`;
+    });
+  }
+
+  // Pairs (links)
+  if(pairs){
+    pairs.forEach(pr=>{
+      let x1=pos(aArr[pr.i]);let x2=pos(bArr[pr.j]);
+      let left=Math.min(x1,x2);let width=Math.abs(x2-x1);
+      let cls=pr.bad?'bad':'active';
+      h+=`<div class="nl-link ${cls}" style="left:${left}px;width:${Math.max(width,2)}px;top:49px;height:32px"></div>`;
+    });
+  }
+
+  // Dots A
+  aArr.forEach((v,i)=>{
+    let x=pos(v);
+    let cls='nl-dot da';
+    if(highlightA===i) cls+=' highlight';
+    if(pairs&&pairs.some(p=>p.i===i)) cls+=' paired';
+    h+=`<div class="${cls}" style="left:${x}px" title="a[${i}]=${v}">${v}</div>`;
+  });
+  // Dots B
+  bArr.forEach((v,i)=>{
+    let x=pos(v);
+    let cls='nl-dot db';
+    if(highlightJ===i) cls+=' highlight';
+    if(pairs&&pairs.some(p=>p.j===i)) cls+=' paired';
+    h+=`<div class="${cls}" style="left:${x}px" title="b[${i}]=${v}">${v}</div>`;
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function renderNLInit(){
+  renderNumberLine('nlInit',arrA,arrB,null,null,null,null);
+}
+
+// ===== BRUTE FORCE =====
+let bfRunning=false,bfTimer=null;
+
+function combinations(arr,k){
+  if(k===0)return[[]];if(arr.length<k)return[];
+  let res=[];
+  let first=arr[0],rest=arr.slice(1);
+  for(let c of combinations(rest,k-1))res.push([0,...c.map(x=>x+1)]);
+  for(let c of combinations(rest,k))res.push(c.map(x=>x+1));
+  // Fix: return indices into original bArr
+  return res;
+}
+function getCombinations(m,n){
+  let indices=[];
+  function gen(start,chosen){
+    if(chosen.length===n){indices.push([...chosen]);return;}
+    if(start>=m)return;
+    if(m-start<n-chosen.length)return;
+    chosen.push(start);gen(start+1,chosen);chosen.pop();
+    gen(start+1,chosen);
+  }
+  gen(0,[]);return indices;
+}
+function calcMaxDist(aArr,bArr,bIndices){
+  let maxD=0;
+  for(let i=0;i<aArr.length;i++){
+    maxD=Math.max(maxD,Math.abs(aArr[i]-bArr[bIndices[i]]));
+  }
+  return maxD;
+}
+
+function resetBF(){
+  bfRunning=false;if(bfTimer)clearTimeout(bfTimer);
+  document.getElementById('bfCombos').innerHTML='';
+  document.getElementById('bfStats').innerHTML='';
+  document.getElementById('nlBF').innerHTML='';
+  document.getElementById('bfWhySlow').style.display='none';
+  document.getElementById('bfExplosion').style.display='none';
+}
+function runBF(){
+  if(bfRunning)return;resetBF();bfRunning=true;
+  let combos=getCombinations(arrB.length,arrA.length);
+  let best=Infinity,bestIdx=-1,count=0;
+  let container=document.getElementById('bfCombos');
+  let statsEl=document.getElementById('bfStats');
+
+  function step(idx){
+    if(!bfRunning||idx>=combos.length){
+      bfRunning=false;
+      statsEl.innerHTML=`<div class="stat ok"><span class="v">${best}</span><span class="l">Đáp án (D min)</span></div><div class="stat hl"><span class="v">${combos.length}</span><span class="l">Tổ hợp đã thử</span></div>`;
+      if(bestIdx>=0){
+        let pairs=combos[bestIdx].map((j,i)=>({i,j}));
+        renderNumberLine('nlBF',arrA,arrB,pairs,null,null,null);
+      }
+      document.getElementById('bfWhySlow').style.display='block';
+      document.getElementById('bfExplosion').style.display='block';
+      renderCombChart();
+      return;
+    }
+    let c=combos[idx];
+    let d=calcMaxDist(arrA,arrB,c);count++;
+    if(d<best){best=d;bestIdx=idx;}
+    let card=document.createElement('div');
+    card.className=`combo-card current${idx===bestIdx?' best':''}`;
+    card.innerHTML=`<div class="combo-pairs">${c.map((j,i)=>`${arrA[i]}↔${arrB[j]}`).join(' ')}</div><div class="combo-dist"${d===best?' style="color:var(--green)"':''}>D=${d}</div>`;
+    container.appendChild(card);
+    setTimeout(()=>card.classList.remove('current'),200);
+
+    // Show current pairing on number line
+    let pairs=c.map((j,i)=>({i,j}));
+    renderNumberLine('nlBF',arrA,arrB,pairs,null,null,null);
+
+    statsEl.innerHTML=`<div class="stat hl"><span class="v">${count}/${combos.length}</span><span class="l">Đã thử</span></div><div class="stat ok"><span class="v">${best}</span><span class="l">Best D</span></div>`;
+    let spd=550-document.getElementById('bfSpeed').value*50;
+    bfTimer=setTimeout(()=>step(idx+1),spd);
+  }
+  step(0);
+}
+function renderCombChart(){
+  let data=[{n:3,m:5},{n:4,m:8},{n:5,m:10},{n:10,m:20},{n:20,m:40}];
+  function comb(m,n){let r=1;for(let i=0;i<n;i++)r=r*(m-i)/(i+1);return Math.round(r);}
+  let vals=data.map(d=>({...d,c:comb(d.m,d.n)}));
+  let maxC=vals[vals.length-1].c;let maxH=180;
+  let h='';vals.forEach(d=>{
+    let ht=Math.max(4,Math.log10(d.c+1)/Math.log10(maxC+1)*maxH);
+    h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${ht}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label">${d.c>1e6?d.c.toExponential(1):d.c.toLocaleString()}</div></div><div class="cx-bar-bottom">n=${d.n}<br>m=${d.m}</div></div>`;
+  });
+  document.getElementById('combChart').innerHTML=h;
+}
+
+// ===== MONOTONICITY =====
+function initMono(){
+  let maxD=Math.max(...arrB)-Math.min(...arrA)+1;
+  let sl=document.getElementById('monoSlider');
+  sl.max=maxD;sl.value=0;
+  document.getElementById('monoDMax').textContent=`D = ${maxD}`;
+  updateMono(0);
+}
+function checkFeasible(D){
+  let j=0;
+  for(let i=0;i<arrA.length;i++){
+    while(j<arrB.length&&arrB[j]<arrA[i]-D)j++;
+    if(j>=arrB.length||arrB[j]>arrA[i]+D)return false;
+    j++;
+  }
+  return true;
+}
+function updateMono(D){
+  document.getElementById('monoDLabel').textContent=`D = ${D}`;
+  document.getElementById('monoD2').textContent=D;
+  let ok=checkFeasible(D);
+  let paired=0;
+  let pairs=[];let ranges=[];
+  // Try greedy to show pairs
+  let j=0;
+  for(let i=0;i<arrA.length;i++){
+    ranges.push({lo:arrA[i]-D,hi:arrA[i]+D});
+    let jj=j;
+    while(jj<arrB.length&&arrB[jj]<arrA[i]-D)jj++;
+    if(jj<arrB.length&&arrB[jj]<=arrA[i]+D){
+      pairs.push({i,j:jj});paired++;jj++;
+    }
+    if(jj>j)j=jj;
+  }
+
+  document.getElementById('monoResult').innerHTML=`
+    <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${ok?'✅ Khả thi':'❌ Không khả thi'}</div>D = ${D}</div>
+    <div class="mono-card"><div class="val">${paired}/${arrA.length}</div>Ghép được</div>
+  `;
+  renderNumberLine('nlMono',arrA,arrB,ok?pairs:[],null,null,ranges);
+}
+
+// ===== BINARY SEARCH + TWO POINTERS =====
+let bsLo,bsHi,bsMid,bsAns,bsPhaseState,bsPlaying=false,bsTimer2=null;
+let ckI,ckJ,ckOk,ckPairs,ckDone;
+let bsHistArr=[];
+
+function resetAlgo(){
+  stopBS();
+  let allVals=[...arrA,...arrB];
+  bsLo=0;bsHi=Math.max(...allVals)-Math.min(...allVals);
+  if(bsHi<0)bsHi=0;
+  bsMid=-1;bsAns=-1;bsPhaseState='bs';
+  ckI=0;ckJ=0;ckOk=true;ckPairs=[];ckDone=false;
+  bsHistArr=[];
+  document.getElementById('bsLog').innerHTML='';
+  document.getElementById('bsHist').innerHTML='';
+  document.getElementById('tpVis').innerHTML='<span style="color:var(--text2);font-size:.85rem">Nhấn "Bước BS" để bắt đầu</span>';
+  renderBSTrack();renderBSStats();
+  document.getElementById('bsD').textContent='?';
+}
+
+function renderBSTrack(){
+  let maxT=Math.max(...arrA,...arrB)-Math.min(...arrA,...arrB);
+  if(maxT<=0)maxT=1;
+  const pct=v=>Math.min(100,Math.max(0,(v/maxT)*100));
+  let h=`<div class="bs-range" style="left:${pct(bsLo)}%;width:${pct(Math.max(0,bsHi-bsLo))}%;background:var(--accent-bg)"></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsLo)}%;background:var(--green)"><div class="bs-ptr-label" style="color:var(--green)">lo</div><div class="bs-ptr-val">${bsLo}</div></div>`;
+  h+=`<div class="bs-ptr" style="left:${pct(bsHi)}%;background:var(--red)"><div class="bs-ptr-label" style="color:var(--red)">hi</div><div class="bs-ptr-val">${bsHi}</div></div>`;
+  if(bsMid>=0) h+=`<div class="bs-ptr" style="left:${pct(bsMid)}%;background:var(--yellow);width:20px;height:20px"><div class="bs-ptr-label" style="color:var(--yellow)">mid</div><div class="bs-ptr-val">${bsMid}</div></div>`;
+  if(bsAns>=0) h+=`<div class="bs-ptr" style="left:${pct(bsAns)}%;background:var(--purple);width:14px;height:14px"><div class="bs-ptr-label" style="color:var(--purple)">ans</div><div class="bs-ptr-val">${bsAns}</div></div>`;
+  document.getElementById('bsTrack').innerHTML=h;
+}
+function renderBSStats(){
+  let h=`<div class="stat hl"><span class="v">${bsLo}</span><span class="l">lo</span></div>`;
+  h+=`<div class="stat hl"><span class="v">${bsHi}</span><span class="l">hi</span></div>`;
+  if(bsMid>=0) h+=`<div class="stat"><span class="v">${bsMid}</span><span class="l">mid (D)</span></div>`;
+  if(bsAns>=0) h+=`<div class="stat ok"><span class="v">${bsAns}</span><span class="l">ans</span></div>`;
+  if(bsLo>bsHi) h+=`<div class="stat ok"><span class="v">✓ Xong!</span><span class="l">Đáp án = ${bsAns}</span></div>`;
+  document.getElementById('bsStats').innerHTML=h;
+}
+function renderBSHist(){
+  let h='';bsHistArr.forEach(s=>{
+    h+=`<div class="bs-step ${s.ok?'ok':'ng'}">D=${s.mid} ${s.ok?'✓':'✗'}</div>`;
+  });
+  document.getElementById('bsHist').innerHTML=h;
+}
+
+function renderTPVis(D,curI,curJ,pairs,failI,done){
+  let h='<div style="overflow-x:auto">';
+  // Row A
+  h+='<div style="margin-bottom:4px;font-size:.75rem;font-weight:600;color:var(--accent)">Hàng A (duyệt i):</div>';
+  h+='<div class="tp-row" style="position:relative">';
+  arrA.forEach((v,i)=>{
+    let cls='tp-cell';
+    if(pairs.some(p=>p.i===i)) cls+=' paired';
+    else if(failI===i) cls+=' out-range';
+    else if(curI===i) cls+=' current-a';
+    h+=`<div class="${cls}" style="position:relative"><span class="idx">i=${i}</span>${v}`;
+    if(curI===i&&!done) h+=`<div class="tp-ptr ptr-i" style="top:-24px">i →</div>`;
+    h+=`</div>`;
+  });
+  h+='</div>';
+  // Row B
+  h+='<div style="margin-bottom:4px;font-size:.75rem;font-weight:600;color:var(--purple)">Hàng B (con trỏ j):</div>';
+  h+='<div class="tp-row" style="position:relative">';
+  arrB.forEach((v,i)=>{
+    let cls='tp-cell';
+    if(pairs.some(p=>p.j===i)) cls+=' paired';
+    else if(curJ===i) cls+=' current-j';
+    else if(i<curJ&&!pairs.some(p=>p.j===i)) cls+=' skipped';
+    // Show range info
+    if(curI!==undefined&&curI<arrA.length&&!done){
+      let lo=arrA[curI]-D,hi=arrA[curI]+D;
+      if(v>=lo&&v<=hi&&!pairs.some(p=>p.j===i)&&i>=curJ) cls=(cls.includes('current-j')?cls:cls)+' in-range';
+      else if(v<lo&&i>=curJ&&!pairs.some(p=>p.j===i)) cls+=' out-range';
+    }
+    h+=`<div class="${cls}" style="position:relative"><span class="idx">j=${i}</span>${v}`;
+    if(curJ===i&&!done) h+=`<div class="tp-ptr ptr-j" style="top:-24px">j →</div>`;
+    h+=`</div>`;
+  });
+  h+='</div>';
+  // Range info
+  if(curI!==undefined&&curI<arrA.length&&!done){
+    let lo=arrA[curI]-D,hi=arrA[curI]+D;
+    h+=`<div style="font-size:.8rem;margin-top:6px;color:var(--text2)">Phạm vi ghép a[${curI}]=${arrA[curI]}: [${lo}, ${hi}]</div>`;
+  }
+  // Pairs summary
+  if(pairs.length>0){
+    h+=`<div style="font-size:.8rem;margin-top:4px">Đã ghép: ${pairs.map(p=>`<span style="color:var(--green);font-weight:600">${arrA[p.i]}↔${arrB[p.j]}</span>`).join(', ')}</div>`;
+  }
+  h+='</div>';
+  document.getElementById('tpVis').innerHTML=h;
+}
+
+function bsLog(msg,cls){
+  let d=document.getElementById('bsLog');
+  d.innerHTML+=`<div class="log-e ${cls||''}">${msg}</div>`;
+  d.scrollTop=d.scrollHeight;
+}
+
+function doStepBS(){
+  if(bsLo>bsHi){bsLog('✅ BS hoàn thành! Đáp án = '+bsAns,'ok');renderBSStats();return;}
+  if(bsPhaseState==='check'){bsLog('⚠ Đang check — nhấn "Bước Check"','warn');return;}
+
+  bsMid=Math.floor((bsLo+bsHi)/2);
+  bsPhaseState='check';
+  bsLog(`━━ BS: lo=${bsLo} hi=${bsHi} → mid=${bsMid} ━━`,'info');
+  bsLog(`❓ Với D=${bsMid}, ghép được ${arrA.length} cặp không?`,'info');
+
+  ckI=0;ckJ=0;ckOk=true;ckPairs=[];ckDone=false;
+  document.getElementById('bsD').textContent=bsMid;
+  renderBSTrack();renderBSStats();
+  renderTPVis(bsMid,0,0,[],null,false);
+}
+
+function doStepCheck(){
+  if(bsPhaseState!=='check')return;
+  let D=bsMid;
+
+  if(ckDone||!ckOk){
+    // Finish this check
+    if(ckOk&&ckPairs.length===arrA.length){
+      bsAns=bsMid;bsHi=bsMid-1;
+      bsLog(`→ D=${bsMid}: ✅ Ghép thành công ${arrA.length} cặp! → ans=${bsMid}, hi=${bsHi}`,'ok');
+      bsHistArr.push({mid:bsMid,ok:true});
+    }else{
+      bsLo=bsMid+1;
+      bsLog(`→ D=${bsMid}: ❌ Thất bại! → lo=${bsLo}`,'ng');
+      bsHistArr.push({mid:bsMid,ok:false});
+    }
+    bsPhaseState='bs';
+    renderBSTrack();renderBSStats();renderBSHist();
+    if(bsLo>bsHi){bsLog(`🎉 BS hoàn thành! Đáp án = ${bsAns}`,'ok');renderBSStats();}
+    return;
+  }
+
+  if(ckI>=arrA.length){
+    ckDone=true;ckOk=true;
+    renderTPVis(D,ckI,ckJ,ckPairs,null,true);
+    bsLog(`  → Duyệt xong tất cả a[i] ✅`,'ok');
+    return;
+  }
+
+  // Skip b[j] < a[i] - D
+  let skipped=false;
+  while(ckJ<arrB.length&&arrB[ckJ]<arrA[ckI]-D){
+    bsLog(`  a[${ckI}]=${arrA[ckI]}: b[${ckJ}]=${arrB[ckJ]} < ${arrA[ckI]-D} → bỏ qua, j++`);
+    ckJ++;skipped=true;
+  }
+
+  if(ckJ>=arrB.length||arrB[ckJ]>arrA[ckI]+D){
+    // Fail
+    ckOk=false;ckDone=true;
+    let reason=ckJ>=arrB.length?'hết cảm biến B':`b[${ckJ}]=${arrB[ckJ]} > ${arrA[ckI]+D}`;
+    bsLog(`  a[${ckI}]=${arrA[ckI]}: ${reason} → ❌ THẤT BẠI`,'ng');
+    renderTPVis(D,ckI,ckJ,ckPairs,ckI,true);
+    return;
+  }
+
+  // Pair
+  let dist=Math.abs(arrA[ckI]-arrB[ckJ]);
+  bsLog(`  a[${ckI}]=${arrA[ckI]} ↔ b[${ckJ}]=${arrB[ckJ]}: |${arrA[ckI]}-${arrB[ckJ]}|=${dist} ≤ ${D} ✅ ghép!`,'ok');
+  ckPairs.push({i:ckI,j:ckJ});
+  ckI++;ckJ++;
+  renderTPVis(D,ckI,ckJ,ckPairs,null,ckI>=arrA.length);
+  if(ckI>=arrA.length){
+    ckDone=true;ckOk=true;
+    bsLog(`  → Duyệt xong tất cả a[i] ✅`,'ok');
+  }
+}
+
+function togglePlayBS(){
+  if(bsPlaying)stopBS();
+  else{bsPlaying=true;document.getElementById('btnPlayBS').textContent='⏸ Dừng';autoBS();}
+}
+function stopBS(){bsPlaying=false;if(bsTimer2)clearTimeout(bsTimer2);bsTimer2=null;document.getElementById('btnPlayBS').textContent='▶ Chạy';}
+function autoBS(){
+  if(!bsPlaying)return;
+  if(bsLo>bsHi){stopBS();return;}
+  let spd=550-document.getElementById('bsSpeed').value*50;
+  if(bsPhaseState==='check'){
+    doStepCheck();
+  }else{
+    doStepBS();
+  }
+  bsTimer2=setTimeout(autoBS,spd);
+}
+
+// ===== COMPLEXITY =====
+function comb(m,n){if(n>m)return 0;if(n===0||n===m)return 1;let r=1;for(let i=0;i<Math.min(n,m-n);i++)r=r*(m-i)/(i+1);return r;}
+function updateCX(N){
+  document.getElementById('cxNLabel').textContent=`N = ${N.toLocaleString()}`;
+  let n2=Math.floor(N/2),m2=N-n2;
+  if(m2<n2){let t=n2;n2=m2;m2=t;}
+  let bf,bfLabel;
+  if(n2>20){bf=Math.pow(2,n2);bfLabel=`~2^${n2}`;}
+  else{bf=comb(m2,n2)*n2;bfLabel=bf>1e12?bf.toExponential(1):bf.toLocaleString();}
+  let opt=(n2+m2)*31;
+  let optLabel=opt.toLocaleString();
+
+  let logBF=n2>20?n2*Math.log10(2):Math.log10(bf+1);
+  let logOpt=Math.log10(opt+1);
+  let maxLog=Math.max(logBF,logOpt,1);
+  let maxH=180;
+
+  let h='';
+  let hBF=Math.max(8,logBF/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bfLabel}</div></div><div class="cx-bar-bottom">Brute Force<br>O(C(m,n)×n)</div></div>`;
+  let hOpt=Math.max(8,logOpt/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hOpt}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${optLabel}</div></div><div class="cx-bar-bottom">BS + Two Pointers<br>O((N+M)×31)</div></div>`;
+  document.getElementById('cxChart').innerHTML=h;
+
+  let ratio=n2>20?'∞':Math.round(bf/opt).toLocaleString();
+  document.getElementById('cxCompare').innerHTML=`
+    <div class="why insight" style="text-align:center;margin-top:12px">
+      Với N=${N.toLocaleString()}: BS + Two Pointers nhanh hơn Brute Force <b style="font-size:1.2rem;color:var(--green)">${ratio} lần</b>!
+    </div>`;
+}
+
+// ===== SOLUTION TAB =====
+let solLoaded=false;
+async function loadSolution(){
+  try{
+    const r=await fetch('11-HaiHangCamBien.md');
+    if(!r.ok)throw new Error('File not found');
+    const md=await r.text();
+    marked.setOptions({highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value}catch(e){return code}},breaks:false,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(md);
+    document.querySelectorAll('.sol pre code').forEach(el=>{
+      let cls=el.className||'';
+      if(cls.includes('mermaid')||cls.includes('language-mermaid')){
+        let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
+        el.closest('pre').replaceWith(div);
+      }
+    });
+    mermaid.initialize({startOnLoad:false,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default',securityLevel:'loose'});
+    mermaid.run({querySelector:'.sol .mermaid'});
+    solLoaded=true;
+  }catch(e){
+    document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
+  }
+}
+
+// ===== INIT =====
+renderInputs();renderNLInit();resetAlgo();
+</script>
+</body>
+</html>

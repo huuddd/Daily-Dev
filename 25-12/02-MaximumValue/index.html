@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 02 — Maximum Value</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-cf{background:var(--red-bg);color:var(--red)}
+.badge-bs{background:var(--accent-bg);color:var(--accent)}
+.badge-mul{background:var(--green-bg);color:var(--green)}
+
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
+
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+.pair-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pair-card{padding:6px 12px;border:1px solid var(--border);border-radius:8px;font-size:.8rem;background:var(--bg2);transition:.3s;min-width:100px;text-align:center}
+.pair-card.best{border-color:var(--green);background:var(--green-bg)}
+.pair-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.pair-card.zero{opacity:.5}
+.pair-card .pv{font-weight:700;font-size:.95rem}
+.pair-card .pl{color:var(--text2);font-size:.72rem}
+.counter-box{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg3);border-radius:8px;font-size:.88rem;margin:6px 0}
+.counter-box .big{font-size:1.4rem;font-weight:800;color:var(--red)}
+
+.arr-vis{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0;align-items:flex-end}
+.arr-cell{width:48px;padding:8px 4px;text-align:center;border-radius:6px;font-size:.82rem;font-weight:700;border:2px solid var(--border);background:var(--bg2);transition:.3s}
+.arr-cell.hl-i{border-color:var(--accent);background:var(--accent-bg)}
+.arr-cell.hl-j{border-color:var(--purple);background:var(--purple-bg)}
+.arr-cell.hl-best{border-color:var(--green);background:var(--green-bg)}
+.arr-cell .idx{font-size:.65rem;color:var(--text3);font-weight:400;display:block}
+
+.num-line{position:relative;height:50px;margin:16px 0 30px;background:var(--bg3);border-radius:8px;overflow:visible}
+.nl-mark{position:absolute;top:0;height:100%;width:3px;border-radius:2px;transition:.3s}
+.nl-label{position:absolute;bottom:-20px;transform:translateX(-50%);font-size:.68rem;font-weight:600;white-space:nowrap}
+.nl-range{position:absolute;top:8px;height:34px;border-radius:4px;transition:.4s;opacity:.25}
+.nl-range.active{opacity:.6}
+
+.seg-chart{position:relative;margin:12px 0}
+.seg-row{display:flex;align-items:center;gap:6px;margin:4px 0;height:28px}
+.seg-label{width:72px;font-size:.75rem;color:var(--text2);text-align:right;flex-shrink:0}
+.seg-track{flex:1;height:28px;position:relative;background:var(--bg3);border-radius:4px;overflow:hidden}
+.seg-bar{position:absolute;top:2px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;color:#fff;transition:.4s}
+
+.nearest-vis{display:flex;gap:2px;flex-wrap:wrap;margin:8px 0}
+.nv-cell{width:40px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:4px;font-size:.7rem;transition:.3s}
+.nv-cell.exists{background:var(--green-bg);border-color:var(--green)}
+.nv-cell.hl{background:var(--yellow-bg);border-color:var(--yellow)}
+.nv-cell .nv-x{font-weight:700;font-size:.75rem}
+.nv-cell .nv-v{color:var(--text2);font-size:.65rem}
+
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
+
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
+
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
+
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--red),var(--yellow),var(--green));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title">Bài 02 — Maximum Value (Codeforces 484B)</h1>
+<p class="subtitle">
+  <span class="badge badge-cf">Codeforces 484B</span>
+  <span class="badge badge-bs">Duyệt bội</span>
+  <span class="badge badge-mul">Mảng nearest</span>
+</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
+
+<div id="tab-sim" class="tc active">
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Nhận xét</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>Thuật toán</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
+
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Cho dãy <b>a</b> gồm <b>N</b> số nguyên dương. Xét tất cả các cặp <code>(i, j)</code> với <code>a[i] ≥ a[j]</code>, tìm <b>a[i] mod a[j]</b> lớn nhất.</p>
+    <p style="font-size:.85rem;color:var(--text2);margin-bottom:10px"><b>Ràng buộc:</b> 1 ≤ N ≤ 200.000 &nbsp;|&nbsp; 1 ≤ a[i] ≤ 1.000.000</p>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <label style="font-size:.85rem;font-weight:600">Dãy a:</label>
+      <input type="text" id="arrInput" value="5, 2, 8, 4, 6" style="flex:1;min-width:200px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);font-size:.88rem">
+      <button class="btn" onclick="loadArr()">Cập nhật</button>
+      <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
+    </div>
+    <div id="arrDisplay"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ các cặp và giá trị mod</div>
+    <div id="examplePairs"></div>
+    <div class="why teacher">"Bài này là một cái bài khá là kinh điển nha mọi người nha, và hình như mình nhớ là đã từng xuất hiện trong phỏng vấn rồi."</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Duyệt tất cả O(N²) cặp</div>
+    <p style="font-size:.88rem;margin-bottom:8px">Duyệt mọi cặp <code>(i, j)</code> với <code>a[i] ≥ a[j]</code>, tính <code>a[i] mod a[j]</code>, giữ giá trị lớn nhất.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy</button>
+      <button class="btn" onclick="pauseBF()">⏸ Dừng</button>
+      <button class="btn" onclick="stepBF()">⏭ Bước</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="6" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+    <div id="bfArrVis"></div>
+    <div class="pair-grid" id="bfPairs"></div>
+  </div>
+  <div class="why">
+    Với N = 200.000: <b>N² = 4 × 10¹⁰</b> phép tính → <b>TLE!</b><br>
+    Mỗi phép mod chỉ O(1), nhưng số lượng cặp quá lớn. Cần giảm số cặp phải xét!
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Nhận xét ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">🧠</span>Nhận xét cốt lõi: Mod thực chất là phép trừ</div>
+    <div class="why teacher">"Bài toán kêu a[i] mod gì đó nhưng thật ra lời giải lại <b>không liên quan gì tới phép mod</b>."</div>
+    <p style="font-size:.88rem;margin:10px 0"><code>x mod y = x − k×y</code> (với k×y là bội lớn nhất của y mà ≤ x)</p>
+    <p style="font-size:.88rem">Ví dụ: <code>23 mod 6 = 23 − 3×6 = 23 − 18 = <b>5</b></code></p>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Duyệt bội — Khám phá trên trục số</div>
+    <p style="font-size:.85rem;margin-bottom:8px">Chọn giá trị <b>x</b> (ước), xem các đoạn bội trên trục số. Trong mỗi đoạn <code>[k×x .. (k+1)×x−1]</code>, số dư lớn nhất = <b>số lớn nhất trong đoạn − k×x</b>.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0">
+      <label style="font-size:.85rem;font-weight:600">x =</label>
+      <input type="range" id="mulSlider" min="1" max="10" value="3" oninput="updateMulVis()" style="width:150px">
+      <span id="mulXLabel" style="font-weight:700;font-size:1rem">3</span>
+    </div>
+    <div id="mulVis"></div>
+    <div id="mulSegments"></div>
+  </div>
+  <div class="why insight">
+    <b>Với mỗi x có trong dãy</b>, ta duyệt các bội x, 2x, 3x, … và mỗi đoạn [kx..(k+1)x−1] tìm <b>số lớn nhất có mặt trong dãy</b>.<br>
+    Số dư = số đó − kx. Ta lấy max tất cả → đó là đáp án!<br><br>
+    <b>Mấu chốt:</b> Cùng trừ cho cận dưới, thì <b>số lớn nhất cho số dư lớn nhất</b>.
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Mảng nearest — "Số lớn nhất ≤ x có trong dãy"</div>
+    <p style="font-size:.85rem;margin-bottom:8px"><code>nearest[x]</code> = giá trị y lớn nhất mà y ≤ x và y có trong dãy. Quét trái → phải, giữ biến <code>last</code>.</p>
+    <div id="nearestVis"></div>
+    <div class="why">"nearest[4] bằng 3 — tức là thằng 3 là thằng gần nhất bé hơn bằng 4 mà nó có tồn tại." Xây dựng bảng O(maxV), truy vấn O(1)!</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 3: Thuật toán ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>Thuật toán — Duyệt bội + nearest</div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnAlgo" onclick="runAlgo()">▶ Chạy</button>
+      <button class="btn" onclick="pauseAlgo()">⏸ Dừng</button>
+      <button class="btn" onclick="stepAlgo()">⏭ Bước</button>
+      <button class="btn" onclick="resetAlgo()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="algoSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="algoStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Bước 1: visited + nearest</div>
+    <div id="algoVisited"></div>
+    <div id="algoNearest"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🔄</span>Bước 2: Duyệt bội — x = <span id="algoCurX">?</span></div>
+    <div id="algoNumLine"></div>
+    <div id="algoSegInfo"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="algoLog"></div>
+  </div>
+  <div class="why">
+    <b>Điều kiện y ≥ L:</b> nearest[R] có thể trả về giá trị <b>nằm ngoài</b> đoạn [L..R]! Phải kiểm tra <code>y ≥ L</code> trước khi cập nhật ans.<br>
+    <span style="color:var(--red)">Nếu bỏ qua điều kiện này → <b>sai kết quả!</b></span>
+  </div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>So sánh O(N²) vs O(maxV × ln(maxV))</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Chọn maxV:</label>
+      <input type="range" id="cxSlider" min="10" max="1000000" value="100" oninput="updateCX()" style="width:200px" step="10">
+      <span id="cxLabel" style="font-weight:700">maxV = 100</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Xây visited</td><td>O(N)</td><td>Đánh dấu giá trị có mặt</td></tr>
+        <tr><td>Xây nearest</td><td>O(maxV)</td><td>1 vòng for giữ biến last</td></tr>
+        <tr><td>Duyệt bội</td><td>O(maxV × ln(maxV))</td><td>Chuỗi điều hòa: maxV/1 + maxV/2 + …</td></tr>
+        <tr><td>Truy vấn nearest</td><td>O(1) mỗi lần</td><td>Truy cập mảng trực tiếp</td></tr>
+        <tr class="fast"><td><b>Tổng (Duyệt bội)</b></td><td class="fast"><b>O(N + maxV × ln(maxV))</b></td><td class="fast">≈ 1.4 × 10⁷</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(N²)</b></td><td class="slow">≈ 4 × 10¹⁰ → TLE</td></tr>
+      </tbody>
+    </table>
+    <div id="cxCompare"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Chuỗi điều hòa (Harmonic Series)</div>
+    <p style="font-size:.88rem;margin-bottom:8px">Tổng số đoạn phải duyệt:</p>
+    <div style="background:var(--bg3);padding:12px;border-radius:8px;font-family:'Fira Code',monospace;font-size:.85rem;overflow-x:auto">
+      maxV/1 + maxV/2 + maxV/3 + … + maxV/maxV = maxV × H(maxV) ≈ maxV × ln(maxV)
+    </div>
+    <div id="harmonicChart"></div>
+    <div class="why insight">
+      Chuỗi điều hòa H(n) = 1 + 1/2 + 1/3 + … + 1/n ≈ <b>ln(n)</b>.<br>
+      Với maxV = 10⁶: 10⁶ × ln(10⁶) ≈ 10⁶ × 13.8 ≈ <b>1.4 × 10⁷</b> — rất nhanh!
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div>
+
+<script>
+const COLORS=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4','#ef4444','#84cc16','#f97316','#6366f1'];
+let arr=[5,2,8,4,6];
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  document.querySelectorAll('.tc').forEach((e,i)=>e.classList.toggle('active',i===(t==='sim'?0:1)));
+  if(t==='sol'&&!solLoaded) loadSolution();
+}
+
+let curPhase=0;
+function goPhase(p){
+  curPhase=p;
+  document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
+  document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===0) renderPhase0();
+  if(p===2){updateMulVis();renderNearestVis();}
+  if(p===3) resetAlgo();
+  if(p===4) updateCX();
+}
+
+function loadArr(){
+  let v=document.getElementById('arrInput').value;
+  arr=v.split(/[\s,]+/).map(Number).filter(x=>x>0&&x===Math.floor(x));
+  if(arr.length<2) arr=[5,2,8,4,6];
+  renderPhase0();
+}
+function loadExample(){
+  arr=[5,2,8,4,6];
+  document.getElementById('arrInput').value='5, 2, 8, 4, 6';
+  renderPhase0();
+}
+
+function renderArrVis(elId,hlI,hlJ,hlBest){
+  let h='<div class="arr-vis">';
+  arr.forEach((v,i)=>{
+    let cls='arr-cell';
+    if(i===hlI) cls+=' hl-i';
+    if(i===hlJ) cls+=' hl-j';
+    if(hlBest!==undefined&&hlBest.includes(i)) cls+=' hl-best';
+    h+=`<div class="${cls}"><span class="idx">[${i}]</span>${v}</div>`;
+  });
+  h+='</div>';
+  document.getElementById(elId).innerHTML=h;
+}
+
+function renderPhase0(){
+  let h='<div class="arr-vis">';
+  arr.forEach((v,i)=>{h+=`<div class="arr-cell"><span class="idx">[${i}]</span>${v}</div>`;});
+  h+='</div>';
+  document.getElementById('arrDisplay').innerHTML=h;
+
+  let pairs=[];let best=0;let bestPair=null;
+  for(let i=0;i<arr.length;i++){
+    for(let j=0;j<arr.length;j++){
+      if(i!==j&&arr[i]>=arr[j]){
+        let m=arr[i]%arr[j];
+        if(m>best){best=m;bestPair=[i,j];}
+        if(pairs.length<12) pairs.push({i,j,ai:arr[i],aj:arr[j],m});
+      }
+    }
+  }
+  h='<div class="pair-grid">';
+  pairs.forEach(p=>{
+    let isBest=bestPair&&p.i===bestPair[0]&&p.j===bestPair[1];
+    let cls=isBest?'best':(p.m===0?'zero':'');
+    h+=`<div class="pair-card ${cls}"><div class="pv">${p.m}</div><div class="pl">${p.ai} mod ${p.aj}</div></div>`;
+  });
+  if(pairs.length<arr.length*(arr.length-1)) h+=`<div class="pair-card"><div class="pv">…</div><div class="pl">+${arr.length*(arr.length-1)-pairs.length} cặp</div></div>`;
+  h+=`</div><div class="stats"><div class="stat ok"><span class="v">${best}</span><span class="l">Đáp án</span></div>`;
+  if(bestPair) h+=`<div class="stat hl"><span class="v">${arr[bestPair[0]]} mod ${arr[bestPair[1]]}</span><span class="l">Cặp tốt nhất</span></div>`;
+  h+=`<div class="stat"><span class="v">${arr.length*(arr.length-1)}</span><span class="l">Tổng cặp</span></div></div>`;
+  document.getElementById('examplePairs').innerHTML=h;
+}
+
+// ===== BRUTE FORCE =====
+let bfRunning=false,bfTimer=null,bfI=0,bfJ=0,bfBest=0,bfCount=0,bfBestPair=null,bfPairsData=[];
+function resetBF(){
+  pauseBF();bfI=0;bfJ=0;bfBest=0;bfCount=0;bfBestPair=null;bfPairsData=[];
+  document.getElementById('bfPairs').innerHTML='';
+  document.getElementById('bfStats').innerHTML='';
+  document.getElementById('bfArrVis').innerHTML='';
+  renderArrVis('bfArrVis',-1,-1);
+}
+function pauseBF(){bfRunning=false;if(bfTimer)clearTimeout(bfTimer);bfTimer=null;}
+
+function bfDoStep(){
+  if(bfI>=arr.length){renderBFStats(true);return true;}
+  while(bfI<arr.length){
+    if(bfJ>=arr.length){bfJ=0;bfI++;if(bfI>=arr.length){renderBFStats(true);return true;}continue;}
+    if(bfI!==bfJ&&arr[bfI]>=arr[bfJ]) break;
+    bfJ++;
+  }
+  if(bfI>=arr.length){renderBFStats(true);return true;}
+  let m=arr[bfI]%arr[bfJ];
+  bfCount++;
+  let isBest=false;
+  if(m>bfBest){bfBest=m;bfBestPair=[bfI,bfJ];isBest=true;}
+  if(bfPairsData.length<60) bfPairsData.push({i:bfI,j:bfJ,ai:arr[bfI],aj:arr[bfJ],m,isBest:bfBestPair&&bfI===bfBestPair[0]&&bfJ===bfBestPair[1]});
+  renderArrVis('bfArrVis',bfI,bfJ,bfBestPair?[bfBestPair[0],bfBestPair[1]]:[]);
+  renderBFPairs();renderBFStats(false);
+  bfJ++;
+  return false;
+}
+function stepBF(){bfDoStep();}
+function runBF(){
+  if(bfRunning)return;bfRunning=true;
+  function loop(){
+    if(!bfRunning)return;
+    if(bfDoStep()){bfRunning=false;return;}
+    let spd=Math.max(20,500-document.getElementById('bfSpeed').value*48);
+    bfTimer=setTimeout(loop,spd);
+  }
+  loop();
+}
+function renderBFPairs(){
+  let h='';
+  bfPairsData.forEach((p,idx)=>{
+    let cls='pair-card';
+    let isCurrentBest=bfBestPair&&p.i===bfBestPair[0]&&p.j===bfBestPair[1];
+    if(isCurrentBest) cls+=' best';
+    if(idx===bfPairsData.length-1) cls+=' current';
+    if(p.m===0) cls+=' zero';
+    h+=`<div class="${cls}"><div class="pv">${p.m}</div><div class="pl">${p.ai} mod ${p.aj}</div></div>`;
+  });
+  document.getElementById('bfPairs').innerHTML=h;
+}
+function renderBFStats(done){
+  let total=0;for(let i=0;i<arr.length;i++)for(let j=0;j<arr.length;j++)if(i!==j&&arr[i]>=arr[j])total++;
+  let h=`<div class="stat hl"><span class="v">${bfCount}/${total}</span><span class="l">Cặp đã thử</span></div>`;
+  h+=`<div class="stat${bfBest>0?' ok':''}"><span class="v">${bfBest}</span><span class="l">Max hiện tại</span></div>`;
+  if(done) h+=`<div class="stat ok"><span class="v">✓ Xong!</span><span class="l">O(N²) = ${total} phép</span></div>`;
+  document.getElementById('bfStats').innerHTML=h;
+}
+
+// ===== PHASE 2: Duyệt bội visualization =====
+function updateMulVis(){
+  let x=+document.getElementById('mulSlider').value;
+  document.getElementById('mulXLabel').textContent=x;
+  let maxV=Math.max(...arr);
+  let sorted=[...new Set(arr)].sort((a,b)=>a-b);
+
+  let h='<div style="margin:10px 0">';
+  h+='<div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px">';
+  for(let v=1;v<=maxV;v++){
+    let inArr=arr.includes(v);
+    let isMul=v%x===0;
+    let bg=inArr?'var(--green-bg)':'var(--bg3)';
+    let brd=isMul?'2px solid var(--accent)':'1px solid var(--border)';
+    h+=`<div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:.75rem;font-weight:${inArr?700:400};background:${bg};border:${brd};color:${inArr?'var(--green)':'var(--text3)'}">${v}</div>`;
+  }
+  h+='</div></div>';
+  document.getElementById('mulVis').innerHTML=h;
+
+  h='<div class="seg-chart">';
+  let ans=0;let ansInfo='';
+  for(let k=1;k*x<=maxV;k++){
+    let L=k*x,R=Math.min((k+1)*x-1,maxV);
+    let inRange=sorted.filter(v=>v>=L&&v<=R);
+    let best=inRange.length>0?Math.max(...inRange):-1;
+    let remainder=best>=0?best-L:-1;
+    if(remainder>ans){ans=remainder;ansInfo=`${best} mod ${x} = ${remainder}`;}
+    let pctL=((L-1)/maxV*100);
+    let pctW=((R-L+1)/maxV*100);
+    let col=remainder>0?'var(--green)':'var(--accent)';
+    h+=`<div class="seg-row"><div class="seg-label">[${L}..${R}]</div><div class="seg-track">`;
+    h+=`<div class="seg-bar" style="left:${pctL}%;width:${pctW}%;background:${col}55">`;
+    if(best>=0) h+=`<span style="color:var(--text);font-size:.7rem">max=${best}, dư=${remainder}</span>`;
+    else h+=`<span style="color:var(--text3);font-size:.7rem">trống</span>`;
+    h+=`</div></div></div>`;
+  }
+  h+='</div>';
+  if(ans>0) h+=`<div class="stats"><div class="stat ok"><span class="v">${ans}</span><span class="l">Max dư (x=${x})</span></div><div class="stat hl"><span class="v">${ansInfo}</span><span class="l">Cặp</span></div></div>`;
+  document.getElementById('mulSegments').innerHTML=h;
+}
+
+function renderNearestVis(){
+  let maxV=Math.max(...arr);
+  let visited=new Array(maxV+1).fill(false);
+  arr.forEach(v=>{visited[v]=true;});
+  let nearest=new Array(maxV+1).fill(-1);
+  let last=-1;
+  for(let x=1;x<=maxV;x++){
+    if(visited[x]) last=x;
+    nearest[x]=last;
+  }
+  let h='<div class="nearest-vis">';
+  for(let x=1;x<=maxV;x++){
+    let cls='nv-cell';
+    if(visited[x]) cls+=' exists';
+    h+=`<div class="${cls}"><span class="nv-x">${x}</span><span class="nv-v">${nearest[x]===-1?'−':nearest[x]}</span></div>`;
+  }
+  h+='</div>';
+  h+='<p style="font-size:.78rem;color:var(--text2);margin-top:4px">Hàng trên: x &nbsp;|&nbsp; Hàng dưới: nearest[x] &nbsp;|&nbsp; <span style="color:var(--green)">Xanh</span> = có trong dãy</p>';
+  document.getElementById('nearestVis').innerHTML=h;
+}
+
+// ===== PHASE 3: Thuật toán animation =====
+let algoRunning=false,algoTimer=null;
+let algoMaxV,algoVisited,algoNearest,algoSorted;
+let algoXIdx,algoMulIdx,algoAns,algoSteps,algoDone;
+
+function buildAlgoData(){
+  algoMaxV=Math.max(...arr);
+  algoVisited=new Array(algoMaxV+1).fill(false);
+  arr.forEach(v=>{algoVisited[v]=true;});
+  algoNearest=new Array(algoMaxV+1).fill(-1);
+  let last=-1;
+  for(let x=1;x<=algoMaxV;x++){
+    if(algoVisited[x]) last=x;
+    algoNearest[x]=last;
+  }
+  algoSorted=[...new Set(arr)].sort((a,b)=>a-b);
+}
+
+function resetAlgo(){
+  pauseAlgo();
+  buildAlgoData();
+  algoXIdx=0;algoMulIdx=-1;algoAns=0;algoSteps=0;algoDone=false;
+  renderAlgoVisited();renderAlgoNearest();
+  document.getElementById('algoCurX').textContent='?';
+  document.getElementById('algoNumLine').innerHTML='<span style="color:var(--text2);font-size:.85rem">Nhấn ▶ để bắt đầu</span>';
+  document.getElementById('algoSegInfo').innerHTML='';
+  document.getElementById('algoLog').innerHTML='';
+  renderAlgoStats();
+}
+function pauseAlgo(){algoRunning=false;if(algoTimer)clearTimeout(algoTimer);algoTimer=null;}
+
+function renderAlgoVisited(){
+  let h='<p style="font-size:.82rem;margin-bottom:4px"><b>visited[]:</b></p><div style="display:flex;gap:2px;flex-wrap:wrap">';
+  for(let x=1;x<=algoMaxV;x++){
+    let v=algoVisited[x];
+    h+=`<div style="width:32px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:.7rem;font-weight:600;background:${v?'var(--green-bg)':'var(--bg3)'};color:${v?'var(--green)':'var(--text3)'};border:1px solid ${v?'var(--green)':'var(--border)'}">${x}</div>`;
+  }
+  h+='</div>';
+  document.getElementById('algoVisited').innerHTML=h;
+}
+function renderAlgoNearest(){
+  let h='<p style="font-size:.82rem;margin:8px 0 4px"><b>nearest[]:</b></p><div class="nearest-vis">';
+  for(let x=1;x<=algoMaxV;x++){
+    let cls='nv-cell';
+    if(algoVisited[x]) cls+=' exists';
+    h+=`<div class="${cls}"><span class="nv-x">${x}</span><span class="nv-v">${algoNearest[x]===-1?'−':algoNearest[x]}</span></div>`;
+  }
+  h+='</div>';
+  document.getElementById('algoNearest').innerHTML=h;
+}
+function renderAlgoStats(){
+  let h=`<div class="stat hl"><span class="v">${algoSteps}</span><span class="l">Bước</span></div>`;
+  h+=`<div class="stat${algoAns>0?' ok':''}"><span class="v">${algoAns}</span><span class="l">ans</span></div>`;
+  if(algoDone) h+=`<div class="stat ok"><span class="v">✓ Xong!</span><span class="l">Đáp án = ${algoAns}</span></div>`;
+  document.getElementById('algoStats').innerHTML=h;
+}
+
+function algoLog(msg,cls){
+  let d=document.getElementById('algoLog');
+  d.innerHTML+=`<div class="log-e ${cls||''}">${msg}</div>`;
+  d.scrollTop=d.scrollHeight;
+}
+
+function algoDoStep(){
+  if(algoDone) return true;
+
+  if(algoMulIdx===-1){
+    while(algoXIdx<algoSorted.length&&algoSorted[algoXIdx]*2>algoMaxV) algoXIdx++;
+    if(algoXIdx>=algoSorted.length){algoDone=true;algoLog(`🎉 Hoàn thành! Đáp án = ${algoAns}`,'ok');renderAlgoStats();return true;}
+    let x=algoSorted[algoXIdx];
+    document.getElementById('algoCurX').textContent=x;
+    algoLog(`━━ x = ${x} ━━`,'info');
+    algoMulIdx=2;
+    renderAlgoNumLine(x,-1,-1,-1);
+    return false;
+  }
+
+  let x=algoSorted[algoXIdx];
+  let j=algoMulIdx*x;
+  if(j>algoMaxV){
+    algoXIdx++;algoMulIdx=-1;
+    return false;
+  }
+
+  let L=j,R=Math.min(j+x-1,algoMaxV);
+  let y=algoNearest[R];
+  algoSteps++;
+
+  if(y!==-1&&y>=L){
+    let remainder=y-j;
+    if(remainder>algoAns){
+      algoAns=remainder;
+      algoLog(`  [${L}..${R}]: nearest[${R}]=${y}, dư=${y}−${j}=<b>${remainder}</b> → ans=${algoAns} ✓`,'ok');
+    } else {
+      algoLog(`  [${L}..${R}]: nearest[${R}]=${y}, dư=${remainder} (không cải thiện)`);
+    }
+  } else if(y!==-1&&y<L){
+    algoLog(`  [${L}..${R}]: nearest[${R}]=${y} < L=${L} → <b>ngoài đoạn!</b>`,'warn');
+  } else {
+    algoLog(`  [${L}..${R}]: nearest[${R}]=−1 → trống`);
+  }
+
+  renderAlgoNumLine(x,L,R,y);
+  renderAlgoStats();
+  algoMulIdx++;
+  return false;
+}
+
+function renderAlgoNumLine(x,L,R,y){
+  let h='<div style="position:relative;margin:12px 0 30px">';
+  h+='<div style="display:flex;gap:2px;flex-wrap:wrap">';
+  for(let v=1;v<=algoMaxV;v++){
+    let inArr=algoVisited[v];
+    let inRange=v>=L&&v<=R;
+    let isMul=v%x===0&&v>0;
+    let isY=v===y&&y>=L;
+    let bg=isY?'var(--yellow-bg)':inRange?(inArr?'var(--green-bg)':'var(--accent-bg)'):inArr?'var(--green-bg)':'var(--bg3)';
+    let brd=isY?'2px solid var(--yellow)':isMul?'2px solid var(--accent)':inRange?'1px solid var(--accent)':'1px solid var(--border)';
+    h+=`<div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:.75rem;font-weight:${inArr||isY?700:400};background:${bg};border:${brd};color:${isY?'var(--yellow)':inArr?'var(--green)':'var(--text3)'}">${v}</div>`;
+  }
+  h+='</div>';
+  if(L>0) h+=`<p style="font-size:.78rem;color:var(--text2);margin-top:6px">Đoạn [${L}..${R}] — nearest[${R}] = ${y===-1?'−1':y}${y>=L&&y!==-1?' ✓ trong đoạn':y!==-1?' ✗ ngoài đoạn':''}</p>`;
+  h+='</div>';
+  document.getElementById('algoNumLine').innerHTML=h;
+
+  if(L>0){
+    let info=`<div class="stats">`;
+    info+=`<div class="stat"><span class="v">${x}</span><span class="l">x (ước)</span></div>`;
+    info+=`<div class="stat"><span class="v">[${L}..${R}]</span><span class="l">Đoạn</span></div>`;
+    info+=`<div class="stat"><span class="v">${y===-1?'−1':y}</span><span class="l">nearest[${R}]</span></div>`;
+    if(y>=L&&y!==-1) info+=`<div class="stat ok"><span class="v">${y-L}</span><span class="l">Dư = ${y}−${L}</span></div>`;
+    info+=`</div>`;
+    document.getElementById('algoSegInfo').innerHTML=info;
+  }
+}
+
+function stepAlgo(){algoDoStep();}
+function runAlgo(){
+  if(algoRunning)return;algoRunning=true;
+  function loop(){
+    if(!algoRunning)return;
+    let done=algoDoStep();
+    if(done){algoRunning=false;return;}
+    let spd=Math.max(30,500-document.getElementById('algoSpeed').value*46);
+    algoTimer=setTimeout(loop,spd);
+  }
+  loop();
+}
+
+// ===== PHASE 4: Complexity =====
+function updateCX(){
+  let maxV=+document.getElementById('cxSlider').value;
+  document.getElementById('cxLabel').textContent=`maxV = ${maxV.toLocaleString()}`;
+  let N=Math.min(maxV,200000);
+  let bf=N*N;
+  let opt=maxV*Math.log(maxV);
+  let maxH=180;
+  let logBF=Math.log10(bf+1);
+  let logOpt=Math.log10(opt+1);
+  let maxLog=Math.max(logBF,logOpt,1);
+
+  let h='';
+  let hBF=Math.max(8,logBF/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bf>1e12?bf.toExponential(1):bf.toLocaleString()}</div></div><div class="cx-bar-bottom">Brute Force<br>O(N²)</div></div>`;
+  let hOpt=Math.max(8,logOpt/maxLog*maxH);
+  h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hOpt}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${opt>1e12?opt.toExponential(1):Math.round(opt).toLocaleString()}</div></div><div class="cx-bar-bottom">Duyệt bội<br>O(maxV×ln(maxV))</div></div>`;
+  document.getElementById('cxChart').innerHTML=h;
+
+  let ratio=bf/opt;
+  document.getElementById('cxCompare').innerHTML=`<div class="why insight" style="text-align:center;margin-top:12px">Với N = ${N.toLocaleString()}, maxV = ${maxV.toLocaleString()}:<br>Duyệt bội nhanh hơn Brute Force <b style="font-size:1.2rem;color:var(--green)">${ratio>1e9?ratio.toExponential(1):Math.round(ratio).toLocaleString()} lần</b>!</div>`;
+
+  let hh='<div style="display:flex;align-items:flex-end;gap:4px;height:120px;margin:12px 0">';
+  let terms=[1,2,3,4,5,6,8,10,15,20];
+  terms=terms.filter(t=>t<=maxV);
+  let hmaxVal=1;
+  hh+='';
+  terms.forEach(k=>{
+    let val=maxV/k;
+    if(val>hmaxVal) hmaxVal=val;
+  });
+  terms.forEach(k=>{
+    let val=maxV/k;
+    let ht=Math.max(4,val/hmaxVal*100);
+    hh+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%"><div style="width:100%;border-radius:4px 4px 0 0;background:var(--accent);margin-top:auto;height:${ht}px;position:relative;min-width:20px"><span style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:.65rem;white-space:nowrap">${Math.round(val)}</span></div><div style="font-size:.65rem;color:var(--text2);margin-top:2px">M/${k}</div></div>`;
+  });
+  hh+='</div><p style="font-size:.78rem;color:var(--text2);text-align:center">Các số hạng trong chuỗi điều hòa: maxV/1 + maxV/2 + maxV/3 + …</p>';
+  document.getElementById('harmonicChart').innerHTML=hh;
+}
+
+// ===== SOLUTION TAB =====
+let solLoaded=false;
+const MD_CONTENT=`# Bài 02 — Maximum Value (Codeforces 484B)
+
+> **Nguồn:** Codeforces — Bài về nhà sửa Buổi 3 T2 (bài kinh điển, từng xuất hiện trong phỏng vấn)
+> **Kiến thức liên quan:** Duyệt bội · Mảng nearest · [Bài 01 — Video Cards](01-VideoCards.md) (cùng pattern duyệt bội)
+
+---
+
+## 1. Đề bài
+
+Cho dãy số \`a\` gồm \`N\` số nguyên dương. Xét tất cả các cặp \`a[i] >= a[j]\`, hãy cho biết \`a[i] mod a[j]\` **lớn nhất** là bao nhiêu?
+
+**Ràng buộc:** \`1 <= N <= 200.000\`, \`1 <= a[i] <= 1.000.000\`
+
+\`\`\`
+Ví dụ:
+a = [5, 2, 8, 4, 6]
+
+5 mod 2 = 1
+8 mod 5 = 3
+8 mod 4 = 0
+6 mod 5 = 1
+...
+→ Đáp án = 3 (8 mod 5)
+\`\`\`
+
+> Giảng viên: "Bài này là một cái bài khá là kinh điển nha mọi người nha, và hình như mình nhớ là đã từng xuất hiện trong phỏng vấn rồi. Cái vụ duyệt bội này cũng có xuất hiện trong phỏng vấn nha."
+
+---
+
+## 2. Thử sức với Brute Force
+
+Duyệt tất cả cặp \`(i, j)\` với \`a[i] >= a[j]\`, tính \`a[i] mod a[j]\`:
+
+\`\`\`
+for i: 1 → n:
+    for j: 1 → n:
+        nếu a[i] >= a[j]:
+            ans = max(ans, a[i] mod a[j])
+\`\`\`
+
+**Trace với a = [5, 2, 8, 4, 6]:**
+
+\`\`\`
+  5 mod 2 = 1       8 mod 2 = 0       6 mod 2 = 0
+  5 mod 4 = 1       8 mod 5 = 3       6 mod 4 = 2
+  8 mod 4 = 0       8 mod 6 = 2       6 mod 5 = 1
+  ...               ...               ...
+
+  ans = max(1, 0, 0, 1, 3, 0, 2, 2, 1, ...) = 3
+\`\`\`
+
+**Chi phí:** O(N²) ≈ 4 × 10^10 → **TLE!**
+
+---
+
+## 3. Hành trình tìm lời giải
+
+### Bước 1 — Nhận xét cốt lõi: Phép mod thực chất là phép trừ
+
+> Giảng viên: "Bài toán kêu a[i] mod gì đó nhưng thật ra lời giải lại **không liên quan gì tới phép mod**."
+
+\`\`\`
+x mod y = x - k*y
+         (tìm bội k*y lớn nhất có thể sao cho k*y <= x)
+\`\`\`
+
+**Ví dụ:** \`23 mod 6\`
+
+\`\`\`
+Tìm bội lớn nhất của 6 mà ≤ 23:
+  3 × 6 = 18 ← bội lớn nhất
+
+23 mod 6 = 23 - 18 = 5
+\`\`\`
+
+> Giảng viên: "Đưa 23 về bội lớn nhất của 6 là 18, cái phần dư có phải là ta lấy 23 trừ cho cái bội này."
+
+**Vậy bài toán trở thành:** Với mỗi y (có trong dãy), tìm x (có trong dãy) nằm trong đoạn \`[k*y .. (k+1)*y - 1]\` sao cho \`x - k*y\` lớn nhất → chọn **x lớn nhất** trong đoạn.
+
+### Bước 2 — Duyệt bội, mỗi đoạn chỉ cần số lớn nhất
+
+> Giảng viên: "Chúng ta chỉ quan tâm số lớn nhất trong đoạn này thôi — tại vì cùng trừ cho cận dưới thì số lớn nhất cho số dư lớn nhất."
+
+Với mốc \`x = 6\`:
+
+\`\`\`
+Đoạn [6..11]:  tìm số lớn nhất → giả sử 8  → dư = 8 - 6 = 2
+Đoạn [12..17]: tìm số lớn nhất → giả sử 16 → dư = 16 - 12 = 4
+Đoạn [18..23]: tìm số lớn nhất → giả sử 23 → dư = 23 - 18 = 5
+\`\`\`
+
+\`\`\`mermaid
+flowchart LR
+    subgraph TrucSo["Truc so voi x = 6"]
+        A["[6..11]: max = 8 → du 2"] --> B["[12..17]: max = 16 → du 4"]
+        B --> C["[18..23]: max = 23 → du 5"]
+    end
+    C --> D["ans = max-2, 4, 5 = 5"]
+\`\`\`
+
+### Bước 3 — Xây dựng mảng nearest: "Cho tôi biết thằng lớn nhất ≤ x"
+
+> Giảng viên: "Gọi nearest[x] là giá trị y lớn nhất mà y ≤ x và y có trong dãy a. Nếu y không có thì nearest[x] = -1."
+
+**Cách xây dựng:** Quét từ trái sang phải, giữ biến \`last\` = giá trị gần nhất đã thấy.
+
+\`\`\`
+đặt last = -1
+for x: 1 → 1.000.000:
+    nếu visited[x] == true: last = x
+    nearest[x] = last
+\`\`\`
+
+**Trace chi tiết:**
+
+Giả sử dãy a chứa: {3, 5, 9}
+
+\`\`\`
+x = 1: visited[1]=F, last=-1  → nearest[1] = -1
+x = 2: visited[2]=F, last=-1  → nearest[2] = -1
+x = 3: visited[3]=T, last=3   → nearest[3] = 3
+x = 4: visited[4]=F, last=3   → nearest[4] = 3
+x = 5: visited[5]=T, last=5   → nearest[5] = 5
+x = 6: visited[6]=F, last=5   → nearest[6] = 5
+x = 7: visited[7]=F, last=5   → nearest[7] = 5
+x = 8: visited[8]=F, last=5   → nearest[8] = 5
+x = 9: visited[9]=T, last=9   → nearest[9] = 9
+x = 10: visited[10]=F, last=9 → nearest[10] = 9
+x = 11: visited[11]=F, last=9 → nearest[11] = 9
+\`\`\`
+
+> Giảng viên: "nearest[4] bằng 3 — tức là thằng 3 là thằng gần nhất bé hơn bằng 4 mà nó có tồn tại."
+
+\`\`\`mermaid
+flowchart LR
+    A["Duyet x: 1 → 1 trieu"] --> B{"visited[x] = true?"}
+    B -- "Co" --> C["last = x"]
+    B -- "Khong" --> D["Giu last"]
+    C --> E["nearest[x] = last"]
+    D --> E
+    E --> F["Ket qua: nearest[x] = gia tri lon nhat co mat <= x"]
+\`\`\`
+
+### Bước 4 — Điều kiện quan trọng: y phải >= L
+
+> Giảng viên: "Mọi người mà lập tức gán answer vào maximum như thế này là **chết** nha!"
+
+Ví dụ: \`nearest[11] = 5\`, nhưng đoạn đang xét là \`[6..11]\`. Thằng 5 bị **nhỏ hơn** cận dưới 6 → có nghĩa là **từ 6 tới 11 không có số nào** xuất hiện trong dãy a.
+
+> Giảng viên: "y khác -1 và y lớn bằng L có nghĩa là: có tồn tại một thằng lớn nhất bé hơn hoặc bằng R, và thằng đó phải nằm trong đoạn [L..R]."
+
+### Bước 5 — Ghép lại hoàn chỉnh
+
+\`\`\`
+// Bước 1: Đánh dấu visited
+for i: 1 → n: visited[a[i]] = true
+
+// Bước 2: Xây dựng nearest
+last = -1
+for x: 1 → 1.000.000:
+    nếu visited[x]: last = x
+    nearest[x] = last
+
+// Bước 3: Duyệt bội, tìm số dư lớn nhất
+for x: 1 → 1.000.000:
+    nếu visited[x]:
+        for j: x → 1.000.000, j += x:
+            L = j, R = min(j + x - 1, 1.000.000)
+            y = nearest[R]
+            nếu y != -1 và y >= L:
+                ans = max(ans, y - j)
+\`\`\`
+
+---
+
+## 4. Minh họa tổng quan
+
+\`\`\`mermaid
+flowchart TD
+    A["Bai toan: a[i] mod a[j] lon nhat"] --> B["Nhan xet: x mod y = x - k*y"]
+    B --> C["Duyet boi y, moi doan tim so lon nhat"]
+    C --> D["Xay dung nearest[x] bang 1 vong for"]
+    D --> E["y = nearest[R]"]
+    E --> F{"y != -1 va y >= L?"}
+    F -- "Co" --> G["ans = max-ans, y - j"]
+    F -- "Khong" --> H["Bo qua doan nay"]
+\`\`\`
+
+\`\`\`mermaid
+flowchart TD
+    subgraph Pattern["Pattern: Duyet boi + nearest"]
+        A1["Duyet boi: chia truc so thanh doan"]
+        A2["nearest: tim gia tri lon nhat <= x co mat trong day"]
+        A1 --> A3["Moi doan: y = nearest[R], du = y - L"]
+        A2 --> A3
+    end
+\`\`\`
+
+---
+
+## 5. Phân tích độ phức tạp
+
+### Xây bảng visited
+
+\`\`\`
+Duyệt dãy a: O(N)
+\`\`\`
+
+### Xây mảng nearest
+
+\`\`\`
+Duyệt từ 1 → maxV: O(maxV)
+\`\`\`
+
+### Duyệt bội
+
+\`\`\`
+Giống bài 01 — chuỗi điều hòa:
+  maxV/1 + maxV/2 + ... + maxV/maxV = maxV × ln(maxV)
+
+Với maxV = 1.000.000:
+  10^6 × ln(10^6) ≈ 10^6 × 13.8 ≈ 1.4 × 10^7
+\`\`\`
+
+### Tổng hợp
+
+| Thành phần | Chi phí | Giải thích |
+|---|---|---|
+| Xây visited | O(N) | Đánh dấu giá trị có mặt |
+| Xây nearest | O(maxV) | 1 vòng for giữ biến last |
+| Duyệt bội | O(maxV × ln(maxV)) | Chuỗi điều hòa |
+| Truy vấn nearest | O(1) mỗi lần | Truy cập mảng |
+| **Tổng** | **O(N + maxV × ln(maxV))** | ≈ 1.4 × 10^7 |
+
+---
+
+## 6. So sánh tốc độ
+
+| Phương pháp | Chi phí | Kết quả |
+|---|---|---|
+| Brute Force: duyệt mọi cặp | O(N²) ≈ 4 × 10^10 | ❌ TLE |
+| Duyệt bội + nearest | O(maxV × ln(maxV)) ≈ 1.4 × 10^7 | ✅ AC |
+
+> **Mấu chốt:** "Bài toán kêu mod nhưng thật ra lời giải không liên quan gì tới phép mod" — biến mod thành phép trừ, rồi duyệt bội tìm max.
+
+---
+
+## 7. Liên hệ
+
+- **Bài 01 — Video Cards:** Cùng buổi, cùng duyệt bội. Video Cards **đếm** số lượng, Maximum Value **tìm max** trong mỗi đoạn.
+- **T2B3 — Counting Divisors:** Cùng pattern duyệt bội \`for j = i, 2i, 3i, ...\`.
+- **Prefix Sum (T1):** Mảng nearest cũng có tính chất tương tự prefix — xây dựng bảng trước, truy vấn O(1) sau.
+
+---
+
+## 8. Bài học rút ra
+
+1. **"Mod thực chất là trừ"**: \`x mod y = x - k*y\`. Nhận xét này biến bài toán phức tạp thành duyệt bội + tìm max đơn giản.
+2. **Mảng nearest:** Quét 1 vòng for giữ biến \`last\` → xây dựng bảng "giá trị lớn nhất ≤ x có trong dãy" trong O(maxV). Kỹ thuật rất hay.
+3. **Điều kiện y >= L:** Phải kiểm tra cẩn thận — nearest[R] có thể trả về giá trị nằm ngoài đoạn [L..R].
+4. **Bài phỏng vấn:** Duyệt bội + nearest đã từng xuất hiện trong phỏng vấn thực tế.
+
+---
+
+## 9. Code
+
+\`\`\`java
+import java.util.*;
+import java.io.*;
+
+public class P02_MaximumValue {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine().trim());
+        StringTokenizer st = new StringTokenizer(br.readLine().trim());
+
+        int MAX = 1_000_001;
+        boolean[] visited = new boolean[MAX];
+
+        for (int i = 0; i < n; i++) {
+            int x = Integer.parseInt(st.nextToken());
+            visited[x] = true;
+        }
+
+        // Xây dựng nearest[x] = giá trị lớn nhất <= x có trong dãy a
+        int[] nearest = new int[MAX];
+        int last = -1;
+        for (int x = 1; x < MAX; x++) {
+            if (visited[x]) last = x;
+            nearest[x] = last;
+        }
+
+        // Duyệt bội, tìm số dư lớn nhất
+        int ans = 0;
+        for (int x = 1; x < MAX; x++) {
+            if (!visited[x]) continue;
+            for (int j = x + x; j < MAX; j += x) {
+                // Đoạn [j .. min(j + x - 1, MAX-1)]
+                int R = Math.min(j + x - 1, MAX - 1);
+                int y = nearest[R];
+                if (y != -1 && y >= j) {
+                    ans = Math.max(ans, y - j);
+                }
+            }
+        }
+
+        System.out.println(ans);
+    }
+}
+\`\`\`
+`;
+
+function loadSolution(){
+  marked.setOptions({highlight:(code,lang)=>{try{return lang&&hljs.getLanguage(lang)?hljs.highlight(code,{language:lang}).value:hljs.highlightAuto(code).value}catch(e){return code}},breaks:false,gfm:true});
+  document.getElementById('solContent').innerHTML=marked.parse(MD_CONTENT);
+  document.querySelectorAll('.sol pre code').forEach(el=>{
+    let cls=el.className||'';
+    if(cls.includes('mermaid')||cls.includes('language-mermaid')){
+      let div=document.createElement('div');div.className='mermaid';div.textContent=el.textContent;
+      el.closest('pre').replaceWith(div);
+    }
+  });
+  mermaid.initialize({startOnLoad:false,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default',securityLevel:'loose'});
+  mermaid.run({querySelector:'.sol .mermaid'});
+  solLoaded=true;
+}
+
+// ===== INIT =====
+renderPhase0();
+</script>
+</body>
+</html>

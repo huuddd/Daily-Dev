@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 10 — Điểm Tách</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--bg4:#e2e8f0;
+  --text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#3b82f6;--accent2:#60a5fa;--accent-bg:#eff6ff;
+  --green:#22c55e;--green-bg:#f0fdf4;--red:#ef4444;--red-bg:#fef2f2;
+  --yellow:#f59e0b;--yellow-bg:#fffbeb;--purple:#a855f7;--purple-bg:#faf5ff;
+  --cyan:#06b6d4;--orange:#f97316;--pink:#ec4899;
+  --border:#e2e8f0;--shadow:0 2px 8px rgba(0,0,0,.06);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --accent:#60a5fa;--accent2:#93c5fd;--accent-bg:#1e3a5f;
+  --green:#4ade80;--green-bg:#052e16;--red:#f87171;--red-bg:#450a0a;
+  --yellow:#fbbf24;--yellow-bg:#451a03;--purple:#c084fc;--purple-bg:#2e1065;
+  --cyan:#22d3ee;--orange:#fb923c;--pink:#f472b6;
+  --border:#334155;--shadow:0 2px 8px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--text2);font-size:.88rem;margin-bottom:14px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:600;margin:0 2px}
+.badge-bs{background:var(--accent-bg);color:var(--accent)}
+.badge-prefix{background:var(--green-bg);color:var(--green)}
+.badge-query{background:var(--purple-bg);color:var(--purple)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;padding:12px 8px;cursor:pointer;border:none;background:none;color:var(--text2);font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s;text-align:center}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tc{display:none}.tc.active{display:block}
+
+/* Panels */
+.p{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pt{font-weight:700;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pt .icon{font-size:1.2rem}
+
+/* Phase navigation */
+.phases{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.phase-btn{padding:8px 16px;border:2px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.2s}
+.phase-btn:hover{border-color:var(--accent);color:var(--accent)}
+.phase-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--bg3);font-size:.7rem;margin-right:4px}
+.phase-btn.active .num{background:rgba(255,255,255,.3)}
+.phase-panel{display:none}.phase-panel.active{display:block}
+
+/* WHY box */
+.why{background:var(--yellow-bg);border:1px solid var(--yellow);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:.88rem;position:relative}
+.why::before{content:'💡 Tại sao?';font-weight:700;color:var(--yellow);display:block;margin-bottom:4px;font-size:.82rem}
+.why.insight{background:var(--accent-bg);border-color:var(--accent)}
+.why.insight::before{content:'🎯 Nhận xét quan trọng';color:var(--accent)}
+.why.teacher{background:var(--purple-bg);border-color:var(--purple)}
+.why.teacher::before{content:'👨‍🏫 Giảng viên';color:var(--purple)}
+
+/* Array vis */
+.arr-vis{display:flex;gap:3px;margin:10px 0;flex-wrap:wrap;align-items:flex-end}
+.arr-cell{min-width:48px;text-align:center;border-radius:6px;font-size:.78rem;font-weight:600;border:2px solid var(--border);background:var(--bg2);transition:.3s;padding:6px 4px;position:relative}
+.arr-cell .idx{font-size:.62rem;color:var(--text3);display:block}
+.arr-cell .val{font-size:1rem;font-weight:800;display:block}
+.arr-cell.left-part{border-color:var(--accent);background:var(--accent-bg)}
+.arr-cell.right-part{border-color:var(--purple);background:var(--purple-bg)}
+.arr-cell.split-point{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.08)}
+.arr-cell.best-split{border-color:var(--green);background:var(--green-bg)}
+.arr-cell.mid-cell{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+
+/* Prefix sum row */
+.prefix-row{display:flex;gap:3px;margin:6px 0;flex-wrap:wrap}
+.prefix-cell{min-width:48px;text-align:center;border-radius:6px;font-size:.72rem;font-weight:600;border:1px solid var(--border);background:var(--bg3);padding:4px;color:var(--text2)}
+.prefix-cell .plbl{font-size:.6rem;color:var(--text3);display:block}
+
+/* Brute force */
+.bf-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bf-card{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.78rem;background:var(--bg2);transition:.3s;min-width:140px}
+.bf-card.best{border-color:var(--green);background:var(--green-bg)}
+.bf-card.current{border-color:var(--yellow);background:var(--yellow-bg);transform:scale(1.05)}
+.bf-card .bf-val{font-weight:700;font-size:.9rem}
+.bf-card .bf-parts{color:var(--text2);font-size:.72rem}
+.counter-box{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg3);border-radius:8px;font-size:.88rem;margin:6px 0}
+.counter-box .big{font-size:1.4rem;font-weight:800;color:var(--red)}
+
+/* Monotonicity slider */
+.mono-slider-wrap{margin:16px 0}
+.mono-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:linear-gradient(to right,var(--red),var(--yellow),var(--green));outline:none}
+.mono-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--accent);cursor:pointer;box-shadow:var(--shadow)}
+.mono-result{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.mono-card{flex:1;min-width:120px;padding:10px;border-radius:8px;text-align:center;font-size:.85rem;border:2px solid var(--border)}
+.mono-card.pos{border-color:var(--green);background:var(--green-bg)}
+.mono-card.neg{border-color:var(--red);background:var(--red-bg)}
+.mono-card.zero{border-color:var(--yellow);background:var(--yellow-bg)}
+.mono-card .val{font-size:1.3rem;font-weight:800}
+
+/* F(p) chart */
+.fp-chart{position:relative;margin:12px 0;height:180px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);overflow:hidden}
+.fp-zero-line{position:absolute;left:0;right:0;height:2px;background:var(--text3)}
+.fp-bar{position:absolute;width:36px;border-radius:4px 4px 0 0;transition:.4s;display:flex;align-items:flex-start;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;padding-top:2px}
+.fp-bar.neg{border-radius:0 0 4px 4px}
+.fp-label{position:absolute;bottom:-18px;font-size:.65rem;color:var(--text2);text-align:center;font-weight:600}
+
+/* BS vis */
+.bs-track{position:relative;height:36px;margin:20px 0 30px;background:var(--bg3);border-radius:18px;overflow:visible}
+.bs-range{position:absolute;top:0;height:100%;border-radius:18px;transition:.4s}
+.bs-ptr{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;transition:.4s;z-index:2}
+.bs-ptr-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap}
+.bs-ptr-val{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--text2);white-space:nowrap}
+.bs-history{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.bs-step{padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:600}
+.bs-step.ok{background:var(--green-bg);color:var(--green)}
+.bs-step.ng{background:var(--red-bg);color:var(--red)}
+
+/* Complexity chart */
+.cx-chart{display:flex;align-items:flex-end;gap:16px;height:200px;padding:10px 0;margin:16px 0}
+.cx-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.cx-bar{width:100%;border-radius:6px 6px 0 0;transition:height .8s;position:relative}
+.cx-bar-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;white-space:nowrap}
+.cx-bar-bottom{font-size:.75rem;text-align:center;margin-top:6px;color:var(--text2);font-weight:600}
+.cx-table{width:100%;font-size:.82rem;margin:12px 0;border-collapse:collapse}
+.cx-table th,.cx-table td{padding:8px 10px;border:1px solid var(--border);text-align:center}
+.cx-table th{background:var(--bg3);font-weight:600}
+.cx-table .fast{color:var(--green);font-weight:700}
+.cx-table .slow{color:var(--red);font-weight:700}
+
+/* Controls */
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.btn{padding:7px 16px;border:1px solid var(--border);border-radius:7px;background:var(--bg2);color:var(--text);cursor:pointer;font-size:.84rem;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Log */
+.log{max-height:180px;overflow-y:auto;font-size:.78rem;padding:10px;background:var(--bg3);border-radius:8px;font-family:'Fira Code',monospace;line-height:1.5}
+.log-e{padding:2px 0;border-bottom:1px solid var(--border)}
+.log-e.ok{color:var(--green)}.log-e.ng{color:var(--red)}.log-e.info{color:var(--accent)}.log-e.warn{color:var(--yellow)}
+
+/* Stats row */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{padding:8px 14px;background:var(--bg3);border-radius:8px;font-size:.84rem;text-align:center}
+.stat .v{font-weight:800;font-size:1.1rem;display:block}
+.stat .l{font-size:.72rem;color:var(--text2)}
+.stat.ok .v{color:var(--green)}.stat.ng .v{color:var(--red)}.stat.hl .v{color:var(--accent)}
+
+/* Input */
+.input-row{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.input-row input{width:40px;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;font-size:.85rem;font-weight:600}
+.input-row label{font-size:.82rem;color:var(--text2)}
+.query-input{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.query-input label{font-size:.85rem;font-weight:600}
+.query-input input{width:50px;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg2);color:var(--text);text-align:center;font-size:.85rem}
+
+/* Solution */
+.sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
+.sol h2{font-size:1.25rem;color:var(--accent);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.sol h3{font-size:1.05rem;margin:14px 0 6px}
+.sol h4{font-size:.95rem;margin:10px 0 5px}
+.sol p{margin:7px 0}
+.sol ul,.sol ol{margin:7px 0 7px 20px}
+.sol blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:10px 0;background:var(--accent-bg);border-radius:0 6px 6px 0}
+.sol pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;overflow-x:auto;margin:10px 0}
+.sol code{font-family:'Fira Code',monospace;font-size:.84rem}
+.sol :not(pre)>code{background:var(--bg3);padding:2px 5px;border-radius:4px;font-size:.84em}
+.sol table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+.sol th,.sol td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.sol th{background:var(--bg3);font-weight:600}
+.sol .mermaid{margin:14px 0;text-align:center}
+
+/* Number line */
+.numline{position:relative;height:60px;margin:16px 0 10px;background:var(--bg3);border-radius:8px;overflow:visible}
+.numline-seg{position:absolute;top:8px;height:20px;border-radius:4px;transition:.4s;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff}
+.numline-tick{position:absolute;bottom:0;width:1px;height:14px;background:var(--border)}
+.numline-ticklbl{position:absolute;bottom:-16px;font-size:.6rem;color:var(--text3);transform:translateX(-50%)}
+
+/* Check anim */
+.check-vis{margin:10px 0}
+.check-arr{display:flex;gap:3px;margin:8px 0;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title">Bài 10 — Điểm Tách</h1>
+<p class="subtitle">
+  <span class="badge badge-bs">Binary Search</span>
+  <span class="badge badge-prefix">Prefix Sum</span>
+  <span class="badge badge-query">Truy vấn đoạn</span>
+</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sim')">🎮 Mô phỏng</button>
+  <button class="tab" onclick="switchTab('sol')">📖 Lời giải</button>
+</div>
+
+<!-- ==================== MÔ PHỎNG ==================== -->
+<div id="tab-sim" class="tc active">
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)"><span class="num">1</span>Đề bài</button>
+  <button class="phase-btn" onclick="goPhase(1)"><span class="num">2</span>Brute Force</button>
+  <button class="phase-btn" onclick="goPhase(2)"><span class="num">3</span>Nhận xét đơn điệu</button>
+  <button class="phase-btn" onclick="goPhase(3)"><span class="num">4</span>Thuật toán</button>
+  <button class="phase-btn" onclick="goPhase(4)"><span class="num">5</span>Độ phức tạp</button>
+</div>
+
+<!-- ===== PHASE 0: Đề bài ===== -->
+<div class="phase-panel active" id="ph0">
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Cho dãy <b>a</b> gồm <b>n</b> số nguyên dương. Mỗi truy vấn cho hai chỉ số <b>l, r</b>.</p>
+    <p style="font-size:.9rem;margin-bottom:8px">Chọn chỉ số <b>p</b> (l ≤ p &lt; r) chia đoạn [l, r] thành <b>[l, p]</b> và <b>[p+1, r]</b>.</p>
+    <p style="font-size:.9rem;margin-bottom:10px"><b>Mục tiêu:</b> Tìm <b>p</b> sao cho <code>|sum(l..p) − sum(p+1..r)|</code> <b>nhỏ nhất</b>.</p>
+
+    <div style="font-size:.85rem;margin-bottom:8px;font-weight:600">Dãy a (nhấn ô để sửa):</div>
+    <div class="input-row" id="arrInput"></div>
+    <div class="ctrls">
+      <button class="btn" onclick="addEl()">+ Thêm</button>
+      <button class="btn" onclick="removeEl()">− Bớt</button>
+      <button class="btn" onclick="loadExample()">📥 Ví dụ mẫu</button>
+    </div>
+    <div class="query-input">
+      <label>Truy vấn:</label>
+      <label>l =</label><input type="number" id="qL" min="1" value="1" onchange="refreshAll()">
+      <label>r =</label><input type="number" id="qR" min="2" value="5" onchange="refreshAll()">
+    </div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Dãy và Prefix Sum</div>
+    <div id="arrVis"></div>
+    <div style="font-size:.8rem;color:var(--text2);margin:4px 0">Prefix Sum S[i] = a[1] + a[2] + ... + a[i]:</div>
+    <div id="prefixVis"></div>
+    <div class="why">Prefix Sum cho phép tính <b>tổng đoạn [l..p]</b> trong O(1): <code>sum(l..p) = S[p] − S[l−1]</code>. Đây là nền tảng từ T1!</div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">✂️</span>Minh họa chia đoạn</div>
+    <p style="font-size:.85rem;margin-bottom:6px">Kéo thanh trượt để chọn điểm tách <b>p</b>:</p>
+    <div class="mono-slider-wrap">
+      <input type="range" class="mono-slider" id="splitSlider" min="1" max="4" value="3" oninput="updateSplit(+this.value)">
+    </div>
+    <div id="splitVis"></div>
+    <div class="mono-result" id="splitResult"></div>
+  </div>
+</div>
+
+<!-- ===== PHASE 1: Brute Force ===== -->
+<div class="phase-panel" id="ph1">
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử tất cả điểm tách</div>
+    <p style="font-size:.88rem">Duyệt mọi <b>p</b> từ l đến r−1, tính |sum trái − sum phải| → lấy min.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy Brute Force</button>
+      <button class="btn" onclick="resetBF()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bfSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bfStats"></div>
+    <div id="bfArrVis"></div>
+    <div class="bf-grid" id="bfCards"></div>
+  </div>
+  <div class="why">
+    Với mỗi truy vấn duyệt <b>r − l</b> giá trị p → <b>O(N)</b> mỗi truy vấn.<br>
+    Nếu không dùng prefix sum, tính tổng mỗi lần O(N) → <b>O(Q × N²) = TLE!</b><br>
+    Dùng prefix sum: O(Q × N) vẫn chậm nếu Q và N lớn (200.000 × 200.000 = 4 × 10¹⁰).<br><br>
+    <b>Cần tìm cách nhanh hơn O(N) cho mỗi truy vấn!</b>
+  </div>
+</div>
+
+<!-- ===== PHASE 2: Nhận xét đơn điệu ===== -->
+<div class="phase-panel" id="ph2">
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu của F(p)</div>
+    <div class="why teacher">
+      Đặt <b>F(p) = sum(l..p) − sum(p+1..r)</b> = hiệu hai phần.<br>
+      Dùng prefix sum: <b>F(p) = 2×(S[p] − S[l−1]) − W</b> với W = tổng toàn đoạn.<br><br>
+      Vì a[i] toàn dương → S[p] tăng nghiêm ngặt → <b>F(p) cũng tăng nghiêm ngặt theo p</b>!
+    </div>
+    <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt p</b> để quan sát F(p) thay đổi:</p>
+    <div class="mono-slider-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span id="monoMinLbl">p = l</span><span id="monoCurLbl">p = ?</span><span id="monoMaxLbl">p = r−1</span></div>
+      <input type="range" class="mono-slider" id="monoSlider" min="1" max="4" value="1" oninput="updateMono(+this.value)">
+    </div>
+    <div class="mono-result" id="monoCards"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Đồ thị F(p) — Hàm tăng nghiêm ngặt</div>
+    <div class="fp-chart" id="fpChart"></div>
+    <div style="font-size:.75rem;color:var(--text2);text-align:center;margin-top:20px">p →</div>
+  </div>
+  <div class="why insight">
+    <b>F(p) tăng nghiêm ngặt</b> → chuyển từ <span style="color:var(--red)">âm</span> sang <span style="color:var(--green)">dương</span>.<br>
+    |F(p)| nhỏ nhất khi F(p) <b>gần 0 nhất</b> → tìm điểm chuyển dấu bằng <b>Binary Search</b>!<br><br>
+    Thay vì duyệt O(N), ta chỉ cần <b>O(log N)</b> bước!
+  </div>
+</div>
+
+<!-- ===== PHASE 3: Thuật toán BS ===== -->
+<div class="phase-panel" id="ph3">
+  <div class="p">
+    <div class="pt"><span class="icon">🔍</span>Binary Search tìm điểm chuyển dấu</div>
+    <div class="why teacher">
+      BS tìm <b>p đầu tiên</b> mà F(p) ≥ 0. Đáp án nằm ở <b>p</b> hoặc <b>p−1</b> — luôn thử cả hai ứng viên!
+    </div>
+    <div class="ctrls">
+      <button class="btn primary" id="btnPlayBS" onclick="togglePlayBS()">▶ Chạy</button>
+      <button class="btn" id="btnStepBS" onclick="doStepBS()">⏭ Bước tiếp</button>
+      <button class="btn" onclick="resetBSPhase()">🔄 Reset</button>
+      <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
+      <input type="range" id="bsSpeed" min="1" max="10" value="5" style="width:80px">
+    </div>
+    <div class="stats" id="bsStats"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📏</span>Binary Search: lo / hi / mid</div>
+    <div class="bs-track" id="bsTrack"></div>
+    <div class="bs-history" id="bsHist"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">🧮</span>Check F(mid)</div>
+    <div id="bsCheckVis"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📝</span>Nhật ký</div>
+    <div class="log" id="bsLog"></div>
+  </div>
+  <div class="p" id="bsCandidates" style="display:none">
+    <div class="pt"><span class="icon">🏆</span>So sánh ứng viên</div>
+    <div id="bsCandVis"></div>
+    <div class="why">Điểm gần 0 nhất có thể ở <b>bên trái hoặc bên phải</b> điểm chuyển dấu → luôn thử cả <b>p</b> và <b>p−1</b>!</div>
+  </div>
+</div>
+
+<!-- ===== PHASE 4: Độ phức tạp ===== -->
+<div class="phase-panel" id="ph4">
+  <div class="p">
+    <div class="pt"><span class="icon">⚡</span>So sánh độ phức tạp</div>
+    <div class="ctrls">
+      <label style="font-size:.85rem">Chọn N:</label>
+      <input type="range" id="cxN" min="100" max="200000" value="200000" step="100" oninput="updateCX(+this.value)" style="width:180px">
+      <span id="cxNLabel" style="font-weight:700">N = 200,000</span>
+      <label style="font-size:.85rem;margin-left:12px">Q:</label>
+      <input type="range" id="cxQ" min="100" max="200000" value="200000" step="100" oninput="updateCX()" style="width:180px">
+      <span id="cxQLabel" style="font-weight:700">Q = 200,000</span>
+    </div>
+    <div class="cx-chart" id="cxChart"></div>
+  </div>
+  <div class="p">
+    <div class="pt"><span class="icon">📋</span>Bảng phân tích chi tiết</div>
+    <table class="cx-table">
+      <thead><tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr></thead>
+      <tbody>
+        <tr><td>Prefix Sum</td><td>O(N)</td><td>Xây dựng 1 lần</td></tr>
+        <tr><td>Mỗi truy vấn (BS)</td><td>O(log N)</td><td>BS trên đoạn [l, r−1]</td></tr>
+        <tr><td>So sánh ứng viên</td><td>O(1)</td><td>Thử p và p−1</td></tr>
+        <tr class="fast"><td><b>Tổng (Prefix + BS)</b></td><td class="fast"><b>O(N + Q log N)</b></td><td class="fast">≈ 3.8 × 10⁶ thao tác</td></tr>
+        <tr class="slow"><td><b>Brute Force</b></td><td class="slow"><b>O(Q × N)</b></td><td class="slow">≈ 4 × 10¹⁰ → TLE</td></tr>
+      </tbody>
+    </table>
+    <div id="cxCompare"></div>
+  </div>
+  <div class="why insight">
+    Với N = Q = 200.000:<br>
+    • <b>Brute Force:</b> 200.000 × 200.000 = <b>4 × 10¹⁰</b> thao tác → <b>vài phút</b> → ❌ TLE<br>
+    • <b>Prefix Sum + BS:</b> 200.000 + 200.000 × 18 ≈ <b>3.8 × 10⁶</b> thao tác → <b>vài mili giây</b> → ✅ AC<br><br>
+    Nhanh hơn <b>~10.000 lần</b>. Nhờ nhận ra F(p) tăng nghiêm ngặt!
+  </div>
+</div>
+
+</div><!-- tab-sim -->
+
+<!-- ==================== LỜI GIẢI ==================== -->
+<div id="tab-sol" class="tc">
+  <div class="sol" id="solContent">Đang tải nội dung...</div>
+</div>
+
+</div><!-- wrap -->
+
+<script>
+// ===== GLOBAL STATE =====
+let arr = [1, 6, 2, 8, 3];
+let qL = 1, qR = 5;
+
+function getQL() { qL = Math.max(1, Math.min(arr.length - 1, +document.getElementById('qL').value)); return qL; }
+function getQR() { qR = Math.max(qL + 1, Math.min(arr.length, +document.getElementById('qR').value)); return qR; }
+function prefixSum() { let s = [0]; for (let i = 0; i < arr.length; i++) s.push(s[i] + arr[i]); return s; }
+function rangeSum(S, l, r) { return S[r] - S[l - 1]; }
+function computeF(S, l, r, p) { let W = S[r] - S[l - 1]; return 2 * (S[p] - S[l - 1]) - W; }
+
+// ===== TABS =====
+let solLoaded = false;
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
+  document.querySelectorAll('.tc').forEach((e, i) => e.classList.toggle('active', i === (t === 'sim' ? 0 : 1)));
+  if (t === 'sol' && !solLoaded) loadSolution();
+}
+
+// ===== PHASES =====
+let curPhase = 0;
+function goPhase(p) {
+  curPhase = p;
+  document.querySelectorAll('.phase-btn').forEach((e, i) => e.classList.toggle('active', i === p));
+  document.querySelectorAll('.phase-panel').forEach((e, i) => e.classList.toggle('active', i === p));
+  if (p === 0) { refreshAll(); }
+  if (p === 2) { setupMono(); updateMono(+document.getElementById('monoSlider').value); }
+  if (p === 4) updateCX();
+}
+
+// ===== INPUT =====
+function renderInput() {
+  let h = '';
+  arr.forEach((v, i) => {
+    h += `<input type="number" min="1" max="99" value="${v}" onchange="arr[${i}]=Math.max(1,+this.value);refreshAll()" style="width:44px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);text-align:center;font-size:.95rem;font-weight:700">`;
+  });
+  document.getElementById('arrInput').innerHTML = h;
+}
+function addEl() { if (arr.length < 10) { arr.push(Math.ceil(Math.random() * 9)); refreshAll(); } }
+function removeEl() { if (arr.length > 3) { arr.pop(); refreshAll(); } }
+function loadExample() { arr = [1, 6, 2, 8, 3]; document.getElementById('qL').value = 1; document.getElementById('qR').value = 5; refreshAll(); resetBF(); resetBSPhase(); }
+
+function refreshAll() {
+  renderInput();
+  let l = getQL(), r = getQR();
+  document.getElementById('qR').max = arr.length;
+  document.getElementById('qL').max = arr.length - 1;
+  renderArrayVis();
+  renderPrefixVis();
+  let slider = document.getElementById('splitSlider');
+  slider.min = l; slider.max = r - 1;
+  if (+slider.value < l) slider.value = l;
+  if (+slider.value > r - 1) slider.value = r - 1;
+  updateSplit(+slider.value);
+}
+
+// ===== ARRAY VIS =====
+function renderArrayVis() {
+  let S = prefixSum(), l = getQL(), r = getQR();
+  let h = '<div class="arr-vis">';
+  arr.forEach((v, i) => {
+    let idx = i + 1;
+    let inRange = idx >= l && idx <= r;
+    let cls = inRange ? 'arr-cell' : 'arr-cell';
+    let style = inRange ? '' : 'opacity:.4';
+    h += `<div class="${cls}" style="${style}"><span class="idx">a[${idx}]</span><span class="val">${v}</span></div>`;
+  });
+  h += '</div>';
+  document.getElementById('arrVis').innerHTML = h;
+}
+
+function renderPrefixVis() {
+  let S = prefixSum();
+  let h = '<div class="prefix-row">';
+  S.forEach((v, i) => {
+    h += `<div class="prefix-cell"><span class="plbl">S[${i}]</span>${v}</div>`;
+  });
+  h += '</div>';
+  document.getElementById('prefixVis').innerHTML = h;
+}
+
+// ===== SPLIT VIS =====
+function updateSplit(p) {
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let sumL = rangeSum(S, l, p), sumR = rangeSum(S, p + 1, r);
+  let diff = Math.abs(sumL - sumR);
+
+  let h = '<div class="arr-vis">';
+  for (let i = l; i <= r; i++) {
+    let cls = 'arr-cell';
+    if (i <= p) cls += ' left-part';
+    else cls += ' right-part';
+    if (i === p) cls += ' split-point';
+    h += `<div class="${cls}"><span class="idx">a[${i}]</span><span class="val">${arr[i - 1]}</span></div>`;
+  }
+  h += '</div>';
+  document.getElementById('splitVis').innerHTML = h;
+
+  document.getElementById('splitResult').innerHTML = `
+    <div class="mono-card" style="border-color:var(--accent)"><div class="val" style="color:var(--accent)">${sumL}</div>sum(${l}..${p})</div>
+    <div class="mono-card" style="border-color:var(--purple)"><div class="val" style="color:var(--purple)">${sumR}</div>sum(${p + 1}..${r})</div>
+    <div class="mono-card ${diff === 0 ? 'zero' : ''}"><div class="val">|${sumL} − ${sumR}| = ${diff}</div>Hiệu</div>
+  `;
+}
+
+// ===== BRUTE FORCE =====
+let bfRunning = false, bfTimer = null;
+function resetBF() {
+  bfRunning = false; if (bfTimer) clearTimeout(bfTimer);
+  document.getElementById('bfCards').innerHTML = '';
+  document.getElementById('bfStats').innerHTML = '';
+  if (document.getElementById('bfArrVis')) document.getElementById('bfArrVis').innerHTML = '';
+}
+
+function runBF() {
+  if (bfRunning) return;
+  resetBF(); bfRunning = true;
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let candidates = [];
+  for (let p = l; p < r; p++) {
+    let sumL = rangeSum(S, l, p), sumR = rangeSum(S, p + 1, r);
+    candidates.push({ p, sumL, sumR, diff: Math.abs(sumL - sumR) });
+  }
+
+  let best = Infinity, bestIdx = -1, count = 0;
+  let container = document.getElementById('bfCards');
+  let statsEl = document.getElementById('bfStats');
+
+  function step(idx) {
+    if (!bfRunning || idx >= candidates.length) {
+      bfRunning = false;
+      statsEl.innerHTML = `<div class="stat ok"><span class="v">${best}</span><span class="l">Đáp án</span></div><div class="stat hl"><span class="v">${candidates.length}</span><span class="l">Điểm tách đã thử</span></div><div class="stat ng"><span class="v">O(${r - l})</span><span class="l">Chi phí / truy vấn</span></div>`;
+      renderBFArr(candidates[bestIdx].p);
+      return;
+    }
+    let c = candidates[idx];
+    count++;
+    if (c.diff < best) { best = c.diff; bestIdx = idx; }
+
+    // Render array
+    renderBFArr(c.p);
+
+    let card = document.createElement('div');
+    card.className = `bf-card current ${idx === bestIdx ? 'best' : ''}`;
+    card.innerHTML = `<div class="bf-parts">p=${c.p}: [${c.sumL}] | [${c.sumR}]</div><div class="bf-val" ${c.diff === best ? 'style="color:var(--green)"' : ''}>|${c.sumL} − ${c.sumR}| = ${c.diff}</div>`;
+    container.appendChild(card);
+    setTimeout(() => { card.classList.remove('current'); if (idx === bestIdx) card.classList.add('best'); }, 200);
+
+    // Update all cards best status
+    Array.from(container.children).forEach((el, i) => {
+      if (i === bestIdx) el.classList.add('best');
+      else el.classList.remove('best');
+    });
+
+    statsEl.innerHTML = `<div class="stat hl"><span class="v">${count}/${candidates.length}</span><span class="l">Đã thử</span></div><div class="stat ok"><span class="v">${best}</span><span class="l">Best</span></div>`;
+    let spd = 600 - document.getElementById('bfSpeed').value * 55;
+    bfTimer = setTimeout(() => step(idx + 1), spd);
+  }
+  step(0);
+}
+
+function renderBFArr(splitP) {
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let bestP = -1, bestDiff = Infinity;
+  for (let p = l; p < r; p++) {
+    let d = Math.abs(computeF(S, l, r, p));
+    if (d < bestDiff) { bestDiff = d; bestP = p; }
+  }
+  let h = '<div class="arr-vis" style="margin:8px 0">';
+  for (let i = l; i <= r; i++) {
+    let cls = 'arr-cell';
+    if (i <= splitP) cls += ' left-part';
+    else cls += ' right-part';
+    if (i === splitP) cls += ' split-point';
+    h += `<div class="${cls}"><span class="idx">a[${i}]</span><span class="val">${arr[i - 1]}</span></div>`;
+  }
+  h += '</div>';
+  document.getElementById('bfArrVis').innerHTML = h;
+}
+
+// ===== MONOTONICITY =====
+function setupMono() {
+  let l = getQL(), r = getQR();
+  let slider = document.getElementById('monoSlider');
+  slider.min = l; slider.max = r - 1;
+  if (+slider.value < l) slider.value = l;
+  if (+slider.value > r - 1) slider.value = r - 1;
+  document.getElementById('monoMinLbl').textContent = `p = ${l}`;
+  document.getElementById('monoMaxLbl').textContent = `p = ${r - 1}`;
+  renderFPChart();
+}
+
+function updateMono(p) {
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let fp = computeF(S, l, r, p);
+  let sumL = rangeSum(S, l, p), sumR = rangeSum(S, p + 1, r);
+  let W = S[r] - S[l - 1];
+
+  document.getElementById('monoCurLbl').textContent = `p = ${p}`;
+
+  let cls = fp > 0 ? 'pos' : fp < 0 ? 'neg' : 'zero';
+  document.getElementById('monoCards').innerHTML = `
+    <div class="mono-card"><div class="val" style="color:var(--accent)">${sumL}</div>sum(${l}..${p})</div>
+    <div class="mono-card"><div class="val" style="color:var(--purple)">${sumR}</div>sum(${p + 1}..${r})</div>
+    <div class="mono-card ${cls}"><div class="val">${fp >= 0 ? '+' : ''}${fp}</div>F(${p}) = 2×${S[p] - S[l - 1]} − ${W}</div>
+    <div class="mono-card"><div class="val">${Math.abs(fp)}</div>|F(${p})|</div>
+  `;
+
+  renderFPChart(p);
+}
+
+function renderFPChart(highlightP) {
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let values = [];
+  for (let p = l; p < r; p++) values.push({ p, fp: computeF(S, l, r, p) });
+
+  let maxAbs = Math.max(1, ...values.map(v => Math.abs(v.fp)));
+  let chartH = 170;
+  let zeroY = chartH / 2;
+  let barW = Math.min(44, Math.max(24, (900 - 40) / values.length - 6));
+  let gap = 6;
+  let totalW = values.length * (barW + gap);
+
+  let h = `<div class="fp-zero-line" style="top:${zeroY}px"></div>`;
+  h += `<div style="position:absolute;left:4px;top:${zeroY - 10}px;font-size:.6rem;color:var(--text3)">0</div>`;
+
+  values.forEach((v, i) => {
+    let barH = Math.max(4, Math.abs(v.fp) / maxAbs * (chartH / 2 - 10));
+    let x = 40 + i * (barW + gap);
+    let isNeg = v.fp < 0;
+    let color = isNeg ? 'var(--red)' : v.fp === 0 ? 'var(--yellow)' : 'var(--green)';
+    let isHL = highlightP === v.p;
+    let opacity = isHL ? '1' : '0.6';
+
+    if (isNeg) {
+      h += `<div class="fp-bar neg" style="left:${x}px;top:${zeroY + 2}px;width:${barW}px;height:${barH}px;background:${color};opacity:${opacity};align-items:flex-end;padding-bottom:2px;padding-top:0">${v.fp}</div>`;
+    } else {
+      h += `<div class="fp-bar" style="left:${x}px;top:${zeroY - barH - 2}px;width:${barW}px;height:${barH}px;background:${color};opacity:${opacity}">${v.fp > 0 ? '+' : ''}${v.fp}</div>`;
+    }
+    h += `<div class="fp-label" style="left:${x}px;width:${barW}px;bottom:2px">p=${v.p}</div>`;
+
+    if (isHL) {
+      h += `<div style="position:absolute;left:${x - 2}px;top:0;bottom:0;width:${barW + 4}px;border:2px solid var(--yellow);border-radius:6px;pointer-events:none"></div>`;
+    }
+  });
+
+  document.getElementById('fpChart').innerHTML = h;
+  document.getElementById('fpChart').style.width = Math.max(totalW + 50, 100) + 'px';
+  document.getElementById('fpChart').style.minWidth = '100%';
+}
+
+// ===== BS PHASE =====
+let bsLo, bsHi, bsMid, bsFoundP, bsState, bsPlaying = false, bsTimer2 = null;
+let bsHistArr = [];
+
+function resetBSPhase() {
+  stopBS();
+  let l = getQL(), r = getQR();
+  bsLo = l; bsHi = r - 1; bsMid = -1; bsFoundP = r; bsState = 'ready';
+  bsHistArr = [];
+  document.getElementById('bsLog').innerHTML = '';
+  document.getElementById('bsHist').innerHTML = '';
+  document.getElementById('bsCandidates').style.display = 'none';
+  document.getElementById('bsCandVis').innerHTML = '';
+  document.getElementById('bsCheckVis').innerHTML = '<span style="color:var(--text2);font-size:.85rem">Nhấn "Bước tiếp" để bắt đầu</span>';
+  renderBSTrack(); renderBSStats();
+}
+
+function bsLog(msg, cls) {
+  let d = document.getElementById('bsLog');
+  d.innerHTML += `<div class="log-e ${cls || ''}">${msg}</div>`;
+  d.scrollTop = d.scrollHeight;
+}
+
+function renderBSTrack() {
+  let l = getQL(), r = getQR();
+  let lo = bsLo, hi = bsHi;
+  let range = r - 1 - l; if (range <= 0) range = 1;
+  const pct = v => ((v - l) / range * 90 + 5);
+
+  let h = '';
+  if (lo <= hi) {
+    let left = pct(lo), right = pct(hi);
+    h += `<div class="bs-range" style="left:${left}%;width:${right - left}%;background:var(--accent-bg)"></div>`;
+  }
+  h += `<div class="bs-ptr" style="left:${pct(lo)}%;background:var(--green)"><div class="bs-ptr-label" style="color:var(--green)">lo</div><div class="bs-ptr-val">${lo}</div></div>`;
+  h += `<div class="bs-ptr" style="left:${pct(hi)}%;background:var(--red)"><div class="bs-ptr-label" style="color:var(--red)">hi</div><div class="bs-ptr-val">${hi}</div></div>`;
+  if (bsMid >= 0) h += `<div class="bs-ptr" style="left:${pct(bsMid)}%;background:var(--yellow);width:20px;height:20px"><div class="bs-ptr-label" style="color:var(--yellow)">mid</div><div class="bs-ptr-val">${bsMid}</div></div>`;
+  if (bsFoundP < getQR()) h += `<div class="bs-ptr" style="left:${pct(bsFoundP)}%;background:var(--purple);width:14px;height:14px"><div class="bs-ptr-label" style="color:var(--purple)">p</div><div class="bs-ptr-val">${bsFoundP}</div></div>`;
+  document.getElementById('bsTrack').innerHTML = h;
+}
+
+function renderBSStats() {
+  let h = `<div class="stat hl"><span class="v">${bsLo}</span><span class="l">lo</span></div>`;
+  h += `<div class="stat hl"><span class="v">${bsHi}</span><span class="l">hi</span></div>`;
+  if (bsMid >= 0) h += `<div class="stat"><span class="v">${bsMid}</span><span class="l">mid</span></div>`;
+  if (bsFoundP < getQR()) h += `<div class="stat ok"><span class="v">${bsFoundP}</span><span class="l">p (ứng viên)</span></div>`;
+  h += `<div class="stat"><span class="v">${bsHistArr.length}</span><span class="l">Bước BS</span></div>`;
+  document.getElementById('bsStats').innerHTML = h;
+}
+
+function renderBSHist() {
+  let h = ''; bsHistArr.forEach(s => {
+    h += `<div class="bs-step ${s.ok ? 'ok' : 'ng'}">mid=${s.mid} F=${s.fp} ${s.ok ? '≥0 ✓' : '<0 ✗'}</div>`;
+  });
+  document.getElementById('bsHist').innerHTML = h;
+}
+
+function renderCheckVis(mid) {
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let fp = computeF(S, l, r, mid);
+  let sumL = rangeSum(S, l, mid), sumR = rangeSum(S, mid + 1, r);
+  let W = S[r] - S[l - 1];
+
+  let h = '<div class="check-arr">';
+  for (let i = l; i <= r; i++) {
+    let cls = 'arr-cell';
+    if (i <= mid) cls += ' left-part';
+    else cls += ' right-part';
+    if (i === mid) cls += ' mid-cell';
+    h += `<div class="${cls}"><span class="idx">a[${i}]</span><span class="val">${arr[i - 1]}</span></div>`;
+  }
+  h += '</div>';
+
+  h += `<div class="mono-result" style="margin-top:8px">
+    <div class="mono-card"><div class="val" style="color:var(--accent)">${sumL}</div>sum(${l}..${mid})</div>
+    <div class="mono-card"><div class="val" style="color:var(--purple)">${sumR}</div>sum(${mid + 1}..${r})</div>
+    <div class="mono-card ${fp >= 0 ? 'pos' : 'neg'}"><div class="val">${fp >= 0 ? '+' : ''}${fp}</div>F(${mid})</div>
+  </div>`;
+
+  h += `<div style="font-size:.82rem;margin-top:6px;color:var(--text2)">`;
+  h += `F(${mid}) = 2×(S[${mid}] − S[${l - 1}]) − W = 2×(${S[mid]} − ${S[l - 1]}) − ${W} = 2×${S[mid] - S[l - 1]} − ${W} = <b style="color:${fp >= 0 ? 'var(--green)' : 'var(--red)'}">${fp}</b>`;
+  if (fp >= 0) h += ` → <b style="color:var(--green)">≥ 0</b> → p = ${mid}, thu hẹp hi`;
+  else h += ` → <b style="color:var(--red)">&lt; 0</b> → mở rộng lo`;
+  h += `</div>`;
+
+  document.getElementById('bsCheckVis').innerHTML = h;
+}
+
+function doStepBS() {
+  if (bsState === 'done') return;
+  let l = getQL(), r = getQR(), S = prefixSum();
+
+  if (bsLo > bsHi) {
+    bsState = 'done';
+    bsLog(`✅ BS hoàn thành! p = ${bsFoundP}`, 'ok');
+    showCandidates();
+    renderBSStats();
+    stopBS();
+    return;
+  }
+
+  bsMid = Math.floor((bsLo + bsHi) / 2);
+  let fp = computeF(S, l, r, bsMid);
+
+  bsLog(`━━ lo=${bsLo} hi=${bsHi} → mid=${bsMid} ━━`, 'info');
+  bsLog(`  F(${bsMid}) = 2×(${S[bsMid]} − ${S[l - 1]}) − ${S[r] - S[l - 1]} = ${fp}`, 'info');
+
+  if (fp >= 0) {
+    bsFoundP = bsMid;
+    bsHi = bsMid - 1;
+    bsLog(`  F(${bsMid}) = ${fp} ≥ 0 → p = ${bsMid}, hi = ${bsHi}`, 'ok');
+    bsHistArr.push({ mid: bsMid, fp, ok: true });
+  } else {
+    bsLo = bsMid + 1;
+    bsLog(`  F(${bsMid}) = ${fp} < 0 → lo = ${bsLo}`, 'ng');
+    bsHistArr.push({ mid: bsMid, fp, ok: false });
+  }
+
+  renderCheckVis(bsMid);
+  renderBSTrack(); renderBSStats(); renderBSHist();
+
+  if (bsLo > bsHi) {
+    bsState = 'done';
+    bsLog(`✅ BS hoàn thành! p = ${bsFoundP}`, 'ok');
+    showCandidates();
+    renderBSStats();
+    stopBS();
+  }
+}
+
+function showCandidates() {
+  let l = getQL(), r = getQR(), S = prefixSum();
+  let p = bsFoundP;
+  document.getElementById('bsCandidates').style.display = 'block';
+
+  let cands = [];
+  if (p <= r - 1) {
+    let fp = computeF(S, l, r, p);
+    cands.push({ p, fp, absFp: Math.abs(fp) });
+  }
+  if (p - 1 >= l) {
+    let fp = computeF(S, l, r, p - 1);
+    cands.push({ p: p - 1, fp, absFp: Math.abs(fp) });
+  }
+
+  let bestAbs = Math.min(...cands.map(c => c.absFp));
+
+  let h = '<div class="mono-result">';
+  cands.forEach(c => {
+    let isBest = c.absFp === bestAbs;
+    h += `<div class="mono-card ${isBest ? 'pos' : ''}" style="${isBest ? 'border-width:3px' : ''}">
+      <div class="val" style="color:${isBest ? 'var(--green)' : 'var(--text)'}">${c.absFp}</div>
+      |F(${c.p})| = |${c.fp}|
+      ${isBest ? '<div style="font-size:.75rem;margin-top:4px;font-weight:700;color:var(--green)">← Đáp án!</div>' : ''}
+    </div>`;
+  });
+  h += '</div>';
+
+  h += `<div style="margin-top:8px;font-size:.88rem"><b>Đáp án:</b> min(${cands.map(c => `|F(${c.p})| = ${c.absFp}`).join(', ')}) = <b style="color:var(--green);font-size:1.1rem">${bestAbs}</b></div>`;
+
+  bsLog(`🏆 Ứng viên: ${cands.map(c => `p=${c.p} → |F|=${c.absFp}`).join(', ')}`, 'info');
+  bsLog(`🎉 Đáp án = ${bestAbs}`, 'ok');
+
+  document.getElementById('bsCandVis').innerHTML = h;
+}
+
+function togglePlayBS() {
+  if (bsPlaying) stopBS();
+  else { bsPlaying = true; document.getElementById('btnPlayBS').textContent = '⏸ Dừng'; autoBS(); }
+}
+function stopBS() { bsPlaying = false; if (bsTimer2) clearTimeout(bsTimer2); bsTimer2 = null; document.getElementById('btnPlayBS').textContent = '▶ Chạy'; }
+function autoBS() {
+  if (!bsPlaying || bsState === 'done') { stopBS(); return; }
+  doStepBS();
+  let spd = 800 - document.getElementById('bsSpeed').value * 70;
+  bsTimer2 = setTimeout(autoBS, spd);
+}
+
+// ===== COMPLEXITY =====
+function updateCX(nVal) {
+  let N = nVal || +document.getElementById('cxN').value;
+  let Q = +document.getElementById('cxQ').value;
+  document.getElementById('cxNLabel').textContent = `N = ${N.toLocaleString()}`;
+  document.getElementById('cxQLabel').textContent = `Q = ${Q.toLocaleString()}`;
+
+  let bf = Q * N;
+  let opt = N + Q * Math.ceil(Math.log2(N + 1));
+  let maxH = 180;
+  let logBF = Math.log10(bf + 1);
+  let logOpt = Math.log10(opt + 1);
+  let maxLog = Math.max(logBF, logOpt, 1);
+
+  let h = '';
+  let hBF = Math.max(8, logBF / maxLog * maxH);
+  h += `<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hBF}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label" style="color:var(--red)">${bf > 1e9 ? bf.toExponential(1) : bf.toLocaleString()}</div></div><div class="cx-bar-bottom">Brute Force<br>O(Q × N)</div></div>`;
+  let hOpt = Math.max(8, logOpt / maxLog * maxH);
+  h += `<div class="cx-bar-wrap"><div class="cx-bar" style="height:${hOpt}px;background:linear-gradient(to top,var(--green),var(--cyan));margin-top:auto"><div class="cx-bar-label" style="color:var(--green)">${opt > 1e9 ? opt.toExponential(1) : opt.toLocaleString()}</div></div><div class="cx-bar-bottom">Prefix + BS<br>O(N + Q log N)</div></div>`;
+  document.getElementById('cxChart').innerHTML = h;
+
+  let ratio = bf / opt;
+  document.getElementById('cxCompare').innerHTML = `
+    <div class="why insight" style="text-align:center;margin-top:12px">
+      Với N = ${N.toLocaleString()}, Q = ${Q.toLocaleString()}: Prefix Sum + BS nhanh hơn Brute Force <b style="font-size:1.2rem;color:var(--green)">${ratio > 1e6 ? ratio.toExponential(1) : Math.round(ratio).toLocaleString()} lần</b>!
+    </div>`;
+}
+
+// ===== SOLUTION TAB =====
+async function loadSolution() {
+  try {
+    const r = await fetch('10-DiemTach.md');
+    if (!r.ok) throw new Error('File not found');
+    const md = await r.text();
+    marked.setOptions({ highlight: (code, lang) => { try { return lang && hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : hljs.highlightAuto(code).value } catch (e) { return code } }, breaks: false, gfm: true });
+    document.getElementById('solContent').innerHTML = marked.parse(md);
+    document.querySelectorAll('.sol pre code').forEach(el => {
+      let cls = el.className || '';
+      if (cls.includes('mermaid') || cls.includes('language-mermaid')) {
+        let div = document.createElement('div'); div.className = 'mermaid'; div.textContent = el.textContent;
+        el.closest('pre').replaceWith(div);
+      }
+    });
+    mermaid.initialize({ startOnLoad: false, theme: window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'default', securityLevel: 'loose' });
+    mermaid.run({ querySelector: '.sol .mermaid' });
+    solLoaded = true;
+  } catch (e) {
+    document.getElementById('solContent').innerHTML = `<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
+  }
+}
+
+// ===== INIT =====
+renderInput();
+refreshAll();
+resetBSPhase();
+</script>
+</body>
+</html>
