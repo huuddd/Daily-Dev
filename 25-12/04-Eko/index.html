@@ -259,6 +259,75 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 2: Tính đơn điệu ===== -->
 <div class="phase-panel" id="ph2">
+  <!-- Câu hỏi panel -->
+  <div class="p">
+    <div class="pt"><span class="icon">❓</span>Câu hỏi đặt ra</div>
+    <p style="font-size:.88rem;margin-bottom:8px">Brute force thử mọi H từ 0 đến max. Nhưng ta nhận ra: nếu tìm được H nào đó lấy <b>đủ gỗ</b>, thì H thấp hơn chắc chắn cũng đủ (vì cắt thấp hơn → lấy <b>NHIỀU gỗ hơn</b>).</p>
+    <p style="font-size:.88rem">Ngược lại: nếu H nào đó <b>không đủ gỗ</b>, thì H cao hơn cũng chắc chắn không đủ (vì cắt cao hơn → lấy <b>ÍT gỗ hơn</b>).</p>
+    <p style="font-size:.88rem;margin-top:8px;color:var(--accent);font-weight:600">Thử kiểm chứng bằng ví dụ cụ thể xem sao? 👇</p>
+  </div>
+
+  <!-- Bảng ví dụ cụ thể -->
+  <div class="p">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ: cây = [20, 15, 10, 17], cần M = 7</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0">
+      <thead>
+        <tr style="background:var(--bg3)">
+          <th style="padding:8px 10px;border:1px solid var(--border);text-align:center">Mức cưa H</th>
+          <th style="padding:8px 10px;border:1px solid var(--border);text-align:center">Tính gỗ từng cây</th>
+          <th style="padding:8px 10px;border:1px solid var(--border);text-align:center">Tổng gỗ</th>
+          <th style="padding:8px 10px;border:1px solid var(--border);text-align:center">Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:var(--green-bg)">
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">H = 0</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center">20 + 15 + 10 + 17</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">62</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--green);font-weight:700">✅ DƯ</td>
+        </tr>
+        <tr style="background:var(--green-bg)">
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">H = 10</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center">10 + 5 + 0 + 7</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">22</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--green);font-weight:700">✅ DƯ</td>
+        </tr>
+        <tr style="background:var(--green-bg);border:3px solid var(--green)">
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">H = 15</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center">5 + 0 + 0 + 2</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">7</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--green);font-weight:700">✅ VỪA ĐỦ ← đáp án!</td>
+        </tr>
+        <tr style="background:var(--red-bg)">
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">H = 16</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center">4 + 0 + 0 + 1</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">5</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--red);font-weight:700">❌ THIẾU</td>
+        </tr>
+        <tr style="background:var(--red-bg)">
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">H = 17</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center">3 + 0 + 0 + 0</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">3</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--red);font-weight:700">❌ THIẾU</td>
+        </tr>
+        <tr style="background:var(--red-bg)">
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">H = 20</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center">0 + 0 + 0 + 0</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">0</td>
+          <td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--red);font-weight:700">❌ THIẾU</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="text-align:center;font-size:.82rem;color:var(--text2);margin-top:4px">↑ Nhìn cột "Kết quả": toàn ✅ trước, rồi toàn ❌ — không bao giờ xen kẽ!</div>
+  </div>
+
+  <!-- Phát hiện box -->
+  <div class="why" style="background:var(--yellow-bg);border-color:var(--yellow);font-size:.9rem">
+    <div style="font-weight:700;color:var(--yellow);margin-bottom:4px;font-size:.85rem">💡 Phát hiện</div>
+    Có một <b>ngưỡng H*</b>: dưới H* → luôn ✅, trên H* → luôn ❌.<br>
+    <b>Không bao giờ xen kẽ!</b> → Đây là tính chất <b>đơn điệu</b> → Dùng được <b>Binary Search!</b>
+  </div>
+
   <div class="p">
     <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
     <div class="why teacher">"Gợi ý cho mọi người: mức cưa càng lên cao thì tổng lượng gỗ càng giảm."</div>

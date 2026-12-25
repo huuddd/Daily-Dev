@@ -291,9 +291,62 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 2: Tính đơn điệu ===== -->
 <div class="phase-panel" id="ph2">
+
+  <!-- Panel 1: Câu hỏi chuyển đổi -->
   <div class="p">
-    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
-    <div class="why teacher">"Bài này kêu tìm <b>khoảng cách nhỏ nhất</b> thỏa mãn — tìm giá trị nhỏ nhất D sao cho ghép được. Hãy kiểm tra tính đơn điệu!"</div>
+    <div class="pt"><span class="icon">❓</span>Chuyển đổi câu hỏi</div>
+    <div style="background:var(--accent-bg);border:2px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:.9rem;line-height:1.7">
+      <div style="margin-bottom:8px">Có 2 hàng cảm biến <b style="color:var(--accent)">A</b> và <b style="color:var(--purple)">B</b>. Ghép mỗi cảm biến A với 1 cảm biến B sao cho <b>khoảng cách max nhỏ nhất</b>.</div>
+      <div style="margin-bottom:6px">Thay vì thử mọi cách ghép, hỏi:</div>
+      <div style="background:var(--bg2);border:2px dashed var(--yellow);border-radius:8px;padding:12px 16px;font-size:.95rem;font-weight:600;text-align:center">
+        "Nếu cho khoảng cách max = D, ghép được không?"
+      </div>
+      <div style="margin-top:8px;color:var(--text2);font-size:.82rem">→ Biến bài toán <b>tối ưu</b> thành bài toán <b>quyết định</b> (yes/no) rồi Binary Search trên D!</div>
+    </div>
+  </div>
+
+  <!-- Panel 2: Ví dụ cụ thể với ghép nối trực quan -->
+  <div class="p">
+    <div class="pt"><span class="icon">🔬</span>Ví dụ cụ thể: thử ghép với D khác nhau</div>
+    <div style="font-size:.85rem;margin-bottom:10px;color:var(--text2)">A = [1, 4, 7] &nbsp;·&nbsp; B = [2, 5, 9]</div>
+    <div class="ctrls" style="margin-bottom:12px">
+      <button class="btn" id="monoExD1" onclick="showMonoExample(1)" style="font-weight:700">Thử D = 1</button>
+      <button class="btn" id="monoExD2" onclick="showMonoExample(2)" style="font-weight:700">Thử D = 2</button>
+      <button class="btn" id="monoExD3" onclick="showMonoExample(3)" style="font-weight:700">Thử D = 3</button>
+    </div>
+    <div id="monoExampleVis"></div>
+    <div id="monoExampleLog" style="margin-top:10px"></div>
+  </div>
+
+  <!-- Panel 3: Bảng đơn điệu D=0..5 -->
+  <div class="p">
+    <div class="pt"><span class="icon">📊</span>Bảng khả thi theo D</div>
+    <div style="overflow-x:auto">
+      <table class="cx-table" id="monoTable" style="text-align:center">
+        <thead><tr><th>D</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody><tr><td style="font-weight:700">Ghép được?</td>
+          <td class="slow">❌</td><td class="slow">❌</td><td class="fast">✅</td><td class="fast">✅</td><td class="fast">✅</td><td class="fast">✅</td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div style="text-align:center;font-size:.92rem;font-weight:600;margin-top:8px;color:var(--accent)">
+      ❌ ❌ ✅ ✅ ✅ ✅ → Đơn điệu! Khi D tăng → chỉ dễ hơn, không bao giờ khó hơn!
+    </div>
+  </div>
+
+  <!-- Panel 4: Phát hiện -->
+  <div class="why insight" style="font-size:.92rem;padding:14px 18px">
+    <div style="margin-bottom:4px"><b>D tăng</b> → phạm vi ghép rộng hơn → dễ ghép hơn</div>
+    <div style="margin-bottom:4px">→ Nếu D = k ghép được thì D = k+1 <b>chắc chắn</b> cũng ghép được</div>
+    <div style="margin-top:8px;padding:8px 12px;background:var(--bg2);border-radius:6px;text-align:center;font-size:1rem">
+      💡 Tính đơn điệu → <b>Binary Search trên D</b>!
+    </div>
+  </div>
+
+  <!-- Existing slider panel below -->
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Thử nghiệm với dữ liệu của bạn</div>
+    <div class="why teacher">"Bài này kêu tìm <b>khoảng cách nhỏ nhất</b> thỏa mãn — tìm giá trị nhỏ nhất D sao cho ghép được. Kéo thanh trượt để kiểm tra!"</div>
     <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi D (khoảng cách tối đa cho phép) và quan sát:</p>
     <div class="mono-slider-wrap">
       <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>D = 0</span><span id="monoDLabel">D = 0</span><span id="monoDMax">D = 10</span></div>
@@ -406,7 +459,7 @@ function goPhase(p){
   document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
   if(p===0) renderNLInit();
-  if(p===2) initMono();
+  if(p===2){initMono();showMonoExample(1);}
   if(p===4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -867,8 +920,103 @@ async function loadSolution(){
   }
 }
 
+// ===== MONOTONICITY CONCRETE EXAMPLE =====
+function showMonoExample(D){
+  // Highlight active button
+  [1,2,3].forEach(d=>{
+    let btn=document.getElementById('monoExD'+d);
+    btn.classList.toggle('primary',d===D);
+  });
+
+  const exA=[1,4,7], exB=[2,5,9];
+  // Try greedy pairing step by step
+  let steps=[], pairs=[], j=0, ok=true;
+  for(let i=0;i<exA.length;i++){
+    let tried=[];
+    let paired=false;
+    for(let jj=j;jj<exB.length;jj++){
+      let dist=Math.abs(exA[i]-exB[jj]);
+      let fits=dist<=D;
+      tried.push({j:jj,bv:exB[jj],dist,fits});
+      if(fits&&!paired){
+        pairs.push({i,j:jj,av:exA[i],bv:exB[jj],dist});
+        j=jj+1;paired=true;break;
+      }
+    }
+    if(!paired) ok=false;
+    steps.push({i,av:exA[i],tried,paired});
+  }
+
+  // Render SVG visualization
+  const W=340,H=130,padL=30,padR=20;
+  const usable=W-padL-padR;
+  const aX=padL+40, bX=W-padR-40;
+  const topY=25, gap=35;
+
+  let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:400px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">`;
+  // Labels
+  svg+=`<text x="${aX}" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">Hàng A</text>`;
+  svg+=`<text x="${bX}" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="var(--purple)">Hàng B</text>`;
+
+  // Draw nodes
+  exA.forEach((v,i)=>{
+    let y=topY+i*gap;
+    let isPaired=pairs.some(p=>p.i===i);
+    svg+=`<circle cx="${aX}" cy="${y}" r="16" fill="${isPaired?'var(--accent)':'var(--bg3)'}" stroke="var(--accent)" stroke-width="2"/>`;
+    svg+=`<text x="${aX}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${isPaired?'#fff':'var(--accent)'}">${v}</text>`;
+  });
+  exB.forEach((v,i)=>{
+    let y=topY+i*gap;
+    let isPaired=pairs.some(p=>p.j===i);
+    svg+=`<circle cx="${bX}" cy="${y}" r="16" fill="${isPaired?'var(--purple)':'var(--bg3)'}" stroke="var(--purple)" stroke-width="2"/>`;
+    svg+=`<text x="${bX}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${isPaired?'#fff':'var(--purple)'}">${v}</text>`;
+  });
+
+  // Draw pairing lines - check all tried connections
+  steps.forEach(st=>{
+    let aY=topY+st.i*gap;
+    st.tried.forEach(t=>{
+      let bY=topY+t.j*gap;
+      let midX=(aX+bX)/2;
+      if(t.fits && pairs.some(p=>p.i===st.i&&p.j===t.j)){
+        svg+=`<line x1="${aX+16}" y1="${aY}" x2="${bX-16}" y2="${bY}" stroke="var(--green)" stroke-width="2.5"/>`;
+        svg+=`<text x="${midX}" y="${(aY+bY)/2-4}" text-anchor="middle" font-size="9" fill="var(--green)" font-weight="700">${t.dist}✅</text>`;
+      } else if(!t.fits){
+        svg+=`<line x1="${aX+16}" y1="${aY}" x2="${bX-16}" y2="${bY}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4,3" opacity=".6"/>`;
+        svg+=`<text x="${midX}" y="${(aY+bY)/2-4}" text-anchor="middle" font-size="9" fill="var(--red)" font-weight="600">${t.dist}❌</text>`;
+      }
+    });
+  });
+
+  svg+='</svg>';
+
+  // Result badge
+  let badge=ok
+    ?`<div style="text-align:center;margin-top:8px;padding:8px;background:var(--green-bg);border:2px solid var(--green);border-radius:8px;font-weight:700;color:var(--green)">✅ D = ${D}: Ghép thành công tất cả ${exA.length} cặp!</div>`
+    :`<div style="text-align:center;margin-top:8px;padding:8px;background:var(--red-bg);border:2px solid var(--red);border-radius:8px;font-weight:700;color:var(--red)">❌ D = ${D}: Không ghép được hết!</div>`;
+
+  document.getElementById('monoExampleVis').innerHTML=svg+badge;
+
+  // Step-by-step log
+  let log='<div style="font-size:.82rem;line-height:1.6">';
+  steps.forEach(st=>{
+    let parts=st.tried.map(t=>{
+      let color=t.fits?'var(--green)':'var(--red)';
+      let icon=t.fits?'✅':'❌';
+      return `<span style="color:${color}">|${st.av}−${t.bv}|=${t.dist}${t.dist<=D?'≤':'>'}${D}${icon}</span>`;
+    });
+    let prefix=st.paired
+      ?`<span style="color:var(--green);font-weight:600">A${st.i+1}→B:</span>`
+      :`<span style="color:var(--red);font-weight:600">A${st.i+1}→?:</span>`;
+    log+=`<div style="margin:3px 0">${prefix} ${parts.join(', ')}</div>`;
+  });
+  log+='</div>';
+  document.getElementById('monoExampleLog').innerHTML=log;
+}
+
 // ===== INIT =====
 renderInputs();renderNLInit();resetAlgo();
+showMonoExample(1);
 </script>
 </body>
 </html>

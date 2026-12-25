@@ -163,6 +163,39 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 .arr-item{padding:4px 10px;border-radius:6px;font-size:.82rem;font-weight:600;background:var(--bg3);border:1px solid var(--border)}
 .arr-item.hl{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 
+/* Concrete example */
+.ex-question{background:var(--accent-bg);border:1px solid var(--accent);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;font-size:.88rem;line-height:1.65}
+.ex-question b{color:var(--accent)}
+.ex-numberline{position:relative;height:52px;margin:16px 24px 24px;background:var(--bg4);border-radius:4px;height:6px}
+.ex-pkg-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;z-index:2;border:2px solid var(--bg2)}
+.ex-pkg-label{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:600;color:var(--text2);white-space:nowrap}
+.ex-trip-bg{position:absolute;top:-12px;height:30px;border-radius:15px;opacity:.18;z-index:0}
+.ex-trip-label{position:absolute;top:-30px;font-size:.68rem;font-weight:700;white-space:nowrap}
+.ex-try{border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;background:var(--bg2)}
+.ex-try-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;font-size:.92rem;cursor:pointer}
+.ex-try-d{padding:3px 10px;border-radius:6px;font-size:.88rem;font-weight:800}
+.ex-try-d.ok{background:var(--green-bg);color:var(--green)}
+.ex-try-d.ng{background:var(--red-bg);color:var(--red)}
+.ex-trip-row{display:flex;align-items:center;gap:6px;margin:5px 0 5px 8px;font-size:.84rem;flex-wrap:wrap}
+.ex-trip-icon{font-size:1.1rem}
+.ex-trip-pkgs{display:flex;gap:3px}
+.ex-trip-pkg{width:28px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff}
+.ex-trip-cost{padding:2px 8px;border-radius:5px;font-size:.78rem;font-weight:600}
+.ex-trip-cost.ok{background:var(--green-bg);color:var(--green)}
+.ex-trip-cost.ng{background:var(--red-bg);color:var(--red)}
+.ex-verdict{font-weight:700;font-size:.88rem;margin-top:6px;padding:4px 10px;border-radius:6px;display:inline-block}
+.ex-verdict.ok{background:var(--green-bg);color:var(--green)}
+.ex-verdict.ng{background:var(--red-bg);color:var(--red)}
+.ex-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:12px 0}
+.ex-table th,.ex-table td{padding:6px 8px;border:1px solid var(--border);text-align:center}
+.ex-table th{background:var(--bg3);font-weight:600}
+.ex-table .ok{color:var(--green);font-weight:700}
+.ex-table .ng{color:var(--red);font-weight:700}
+.ex-table .ans{background:var(--green-bg);font-weight:800}
+.discovery{background:linear-gradient(135deg,var(--accent-bg),var(--green-bg));border:2px solid var(--accent);border-radius:var(--r);padding:16px;margin:14px 0;font-size:.9rem;line-height:1.7}
+.discovery::before{content:'💡 Phát hiện';font-weight:800;color:var(--accent);display:block;margin-bottom:6px;font-size:.95rem}
+.discovery .arrow{display:inline-block;color:var(--accent);font-weight:800;margin:0 4px}
+
 /* Solution */
 .sol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
 .sol h1{font-size:1.5rem;text-align:left;background:none;-webkit-text-fill-color:var(--text);margin:20px 0 10px}
@@ -262,9 +295,121 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 2: Tính đơn điệu ===== -->
 <div class="phase-panel" id="ph2">
+
+  <!-- 1) Câu hỏi panel -->
+  <div class="p ex-question">
+    <div class="pt"><span class="icon">❓</span>Câu hỏi cốt lõi</div>
+    Có <b>n gói hàng</b> trên trục số, xe chở tối đa <b>c gói</b> mỗi chuyến, mỗi chuyến tốn <b>chi phí = khoảng cách xa nhất</b> trong chuyến (max − min). Tối đa <b>k chuyến</b>.<br>
+    <b>Hỏi:</b> Chi phí lớn nhất D nhỏ nhất là bao nhiêu để chia được thành ≤ k chuyến?
+  </div>
+
+  <!-- 2) Concrete example -->
   <div class="p">
-    <div class="pt"><span class="icon">📈</span>Khám phá tính đơn điệu</div>
-    <div class="why teacher">Bài này kêu tìm <b>giá trị nhỏ nhất</b> của chi phí max thỏa mãn → Hãy kiểm tra tính đơn điệu:</div>
+    <div class="pt"><span class="icon">📦</span>Ví dụ cụ thể: gói hàng tại [1, 3, 5, 8, 12], c=2, k=3</div>
+    <div id="exNumberLine"></div>
+
+    <!-- Try D=4 -->
+    <div class="ex-try">
+      <div class="ex-try-header">Thử <span class="ex-try-d ok">D = 4</span></div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon">🚚₁</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:#3b82f6">1</div>
+          <div class="ex-trip-pkg" style="background:#3b82f6">3</div>
+        </div>
+        <span style="font-size:.82rem">cost = 3−1 = 2</span>
+        <span class="ex-trip-cost ok">2 ≤ 4 ✓</span>
+      </div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon">🚚₂</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:#8b5cf6">5</div>
+          <div class="ex-trip-pkg" style="background:#8b5cf6">8</div>
+        </div>
+        <span style="font-size:.82rem">cost = 8−5 = 3</span>
+        <span class="ex-trip-cost ok">3 ≤ 4 ✓</span>
+      </div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon">🚚₃</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:#22c55e">12</div>
+        </div>
+        <span style="font-size:.82rem">cost = 0</span>
+        <span class="ex-trip-cost ok">0 ≤ 4 ✓</span>
+      </div>
+      <div class="ex-verdict ok">3 chuyến ≤ k=3 → ✅ Khả thi!</div>
+    </div>
+
+    <!-- Try D=2 -->
+    <div class="ex-try">
+      <div class="ex-try-header">Thử <span class="ex-try-d ng">D = 2</span></div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon">🚚₁</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:#3b82f6">1</div>
+          <div class="ex-trip-pkg" style="background:#3b82f6">3</div>
+        </div>
+        <span style="font-size:.82rem">cost = 3−1 = 2</span>
+        <span class="ex-trip-cost ok">2 ≤ 2 ✓</span>
+      </div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon">🚚₂</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:#8b5cf6">5</div>
+        </div>
+        <span style="font-size:.82rem">cost = 0</span>
+        <span class="ex-trip-cost ok">0 ≤ 2 ✓</span>
+        <span style="font-size:.78rem;color:var(--text2)">(8−5=3 > 2, không thêm được)</span>
+      </div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon">🚚₃</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:#22c55e">8</div>
+        </div>
+        <span style="font-size:.82rem">cost = 0</span>
+        <span class="ex-trip-cost ok">0 ≤ 2 ✓</span>
+        <span style="font-size:.78rem;color:var(--text2)">(12−8=4 > 2, không thêm được)</span>
+      </div>
+      <div class="ex-trip-row">
+        <span class="ex-trip-icon" style="opacity:.5">🚚₄</span>
+        <div class="ex-trip-pkgs">
+          <div class="ex-trip-pkg" style="background:var(--red)">12</div>
+        </div>
+        <span style="font-size:.82rem">← chuyến thứ 4!</span>
+        <span class="ex-trip-cost ng">cần 4 chuyến > k=3</span>
+      </div>
+      <div class="ex-verdict ng">4 chuyến > k=3 → ❌ Không khả thi!</div>
+    </div>
+
+    <!-- Summary table -->
+    <div style="margin-top:12px">
+      <div style="font-weight:700;font-size:.88rem;margin-bottom:6px">📊 Bảng tổng hợp:</div>
+      <table class="ex-table">
+        <thead><tr><th>D</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>…</th><th>11</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Số chuyến</td><td>5</td><td>5</td><td>4</td><td>3</td><td>3</td><td>3</td><td>…</td><td>3</td></tr>
+          <tr><td style="font-weight:600">≤ k=3?</td>
+            <td class="ng">❌</td><td class="ng">❌</td><td class="ng">❌</td>
+            <td class="ok ans">✅</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td><td class="ok">✅</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="text-align:center;font-size:.82rem;color:var(--text2)">❌❌❌<b style="color:var(--green);font-size:1rem">|</b>✅✅✅✅✅… → Điểm chuyển: <b style="color:var(--green)">D = 3</b> (đáp án!)</div>
+    </div>
+  </div>
+
+  <!-- 3) Phát hiện box -->
+  <div class="discovery">
+    D tăng <span class="arrow">→</span> mỗi chuyến chở được <b>RỘNG hơn</b> (khoảng cách cho phép lớn hơn)
+    <span class="arrow">→</span> cần <b>ÍT chuyến hơn</b>.<br>
+    Số chuyến <b>chỉ giảm hoặc giữ nguyên</b> khi D tăng — <b>đơn điệu!</b><br>
+    <span class="arrow">→</span> Dùng <b>Binary Search</b> tìm D nhỏ nhất mà số chuyến ≤ k.
+  </div>
+
+  <!-- Existing slider below -->
+  <div class="p">
+    <div class="pt"><span class="icon">📈</span>Thử nghiệm với dữ liệu của bạn</div>
+    <div class="why teacher">Kéo thanh trượt bên dưới để xác nhận tính đơn điệu trên <b>dữ liệu bạn đã nhập</b> ở phase 1:</div>
     <p style="font-size:.88rem;margin:8px 0"><b>Kéo thanh trượt</b> để thay đổi D (chi phí tối đa cho phép) và quan sát số chuyến cần thiết:</p>
     <div class="mono-slider-wrap">
       <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text2)"><span>D = 0</span><span id="monoTLabel">D = 0</span><span id="monoMaxLabel">D = ?</span></div>
@@ -384,7 +529,7 @@ function goPhase(p){
   document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
   if(p===0) renderProblemVis();
-  if(p===2) initMono();
+  if(p===2){renderExNumberLine();initMono();}
   if(p===4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -558,6 +703,20 @@ function renderFactChart(){
     h+=`<div class="cx-bar-wrap"><div class="cx-bar" style="height:${ht}px;background:linear-gradient(to top,var(--red),var(--orange));margin-top:auto"><div class="cx-bar-label">${d.v>=1e6?(d.v/1e6).toFixed(1)+'M':d.v.toLocaleString()}</div></div><div class="cx-bar-bottom">n=${d.n}<br>C(n−1,k−1)</div></div>`;
   });
   document.getElementById('factChart').innerHTML=h;
+}
+
+// ===== CONCRETE EXAMPLE NUMBER LINE =====
+function renderExNumberLine(){
+  const pkgs=[1,3,5,8,12];
+  const minV=1, maxV=12, range=maxV-minV;
+  const colors=['#3b82f6','#3b82f6','#8b5cf6','#8b5cf6','#22c55e'];
+  const pct=v=>((v-minV)/range*100);
+  let h='<div style="position:relative;height:6px;margin:28px 24px 32px;background:var(--bg4);border-radius:4px">';
+  pkgs.forEach((v,i)=>{
+    h+=`<div class="ex-pkg-dot" style="left:${pct(v)}%;background:${colors[i]}"><span>${v}</span><div class="ex-pkg-label">📦</div></div>`;
+  });
+  h+='</div>';
+  document.getElementById('exNumberLine').innerHTML=h;
 }
 
 // ===== MONOTONICITY =====

@@ -250,6 +250,54 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 2: Nhận xét then chốt ===== -->
 <div class="phase-panel" id="ph2">
+
+  <!-- NEW: Câu hỏi quan trọng -->
+  <div class="p" style="border-left:4px solid var(--yellow);background:var(--yellow-bg)">
+    <div class="pt"><span class="icon">❓</span>Câu hỏi quan trọng</div>
+    <p style="font-size:.92rem">Brute force thử từng mốc x, rồi duyệt <b>từng số a[j]</b> để tính tổng → O(N²).</p>
+    <p style="font-size:.95rem;font-weight:700;color:var(--accent);margin-top:8px">Thay vì xét từng số a[j] rồi tính floor(a[j]/x)×x, có cách nào tính nhanh hơn?</p>
+  </div>
+
+  <!-- NEW: Ví dụ cụ thể với x=3 -->
+  <div class="p">
+    <div class="pt"><span class="icon">🔬</span>Thử với x = 3 — Xem chuyện gì xảy ra</div>
+    <p style="font-size:.88rem;margin-bottom:10px">Dãy a = [3, 5, 7, 11, 2]. Mốc x = 3 → các bội: 3, 6, 9, 12...</p>
+    <table class="grid-table" style="margin-bottom:12px">
+      <tr><td class="hdr">a[j]</td><td>3</td><td>5</td><td>7</td><td>11</td><td>2</td></tr>
+      <tr><td class="hdr">Bội gần nhất ≤ a[j]</td>
+        <td class="ok-cell"><b>3</b> <span style="font-size:.65rem">(1×3)</span></td>
+        <td class="ok-cell"><b>3</b> <span style="font-size:.65rem">(1×3)</span></td>
+        <td class="ok-cell"><b>6</b> <span style="font-size:.65rem">(2×3)</span></td>
+        <td class="ok-cell"><b>9</b> <span style="font-size:.65rem">(3×3)</span></td>
+        <td style="color:var(--text2)"><b>0</b> <span style="font-size:.65rem">(0×3)</span></td>
+      </tr>
+    </table>
+    <p style="font-size:.88rem;font-weight:600;margin-bottom:8px">Nhóm theo kết quả biến đổi:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+      <div class="range-box" style="border-color:var(--text3);background:var(--bg3);color:var(--text2)">
+        <b>→ 0:</b> số trong [0..2] → có: <b>2</b> (1 số)
+      </div>
+      <div class="range-box active">
+        <b>→ 3:</b> số trong [3..5] → có: <b>3, 5</b> (2 số)
+      </div>
+      <div class="range-box" style="border-color:var(--purple);background:var(--purple-bg);color:var(--purple)">
+        <b>→ 6:</b> số trong [6..8] → có: <b>7</b> (1 số)
+      </div>
+      <div class="range-box" style="border-color:var(--cyan);background:var(--bg3);color:var(--cyan)">
+        <b>→ 9:</b> số trong [9..11] → có: <b>11</b> (1 số)
+      </div>
+    </div>
+    <p style="font-size:.85rem;color:var(--text2);margin-top:6px">Số nào nằm trong <b>[3..5]</b> đều biến thành <b>3</b>, số trong <b>[6..8]</b> đều thành <b>6</b>, số trong <b>[9..11]</b> đều thành <b>9</b>... — mỗi nhóm là một <b>đoạn liên tục</b>!</p>
+  </div>
+
+  <!-- NEW: 💡 Phát hiện -->
+  <div class="why insight" style="font-size:.9rem">
+    <b>Thay vì xét TỪNG SỐ</b> a[j] rồi tính floor(a[j]/x)×x, ta <b>gom theo NHÓM bội!</b><br><br>
+    Mỗi nhóm <b>[k×x .. (k+1)×x − 1]</b> có cùng kết quả <b>k×x</b>.<br>
+    Chỉ cần biết <b>bao nhiêu số</b> trong mỗi nhóm → <b>sum += số_lượng × k×x</b>.<br><br>
+    Vậy cần: đếm nhanh số phần tử trong đoạn [L..R] → dùng <b>mảng count[] + prefix sum</b>!
+  </div>
+
   <div class="p">
     <div class="pt"><span class="icon">🎯</span>Nhận xét: Số biến thành cùng bội → đoạn liên tục</div>
     <div class="why teacher">"Khi ta có một số x làm mốc, những số mà biến đổi thành k×x thì sẽ là những số nằm trong đoạn [k×x .. (k+1)×x−1] — tức là chúng tụ tập lại thành một đoạn liên tục."</div>
