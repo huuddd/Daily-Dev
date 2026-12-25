@@ -219,8 +219,17 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 <div class="phase-panel active" id="ph0">
   <div class="p">
     <div class="pt"><span class="icon">📋</span>Hiểu đề bài</div>
-    <p style="font-size:.9rem;margin-bottom:10px">Lưới <b>n × n</b>. Có <b>n cảnh sát</b>, mỗi người ở 1 hàng riêng. Cảnh sát hàng i đứng tại cột <b>c[i]</b>, di chuyển ngang 1 ô mất <b>t[i]</b> thời gian.</p>
-    <p style="font-size:.9rem;margin-bottom:10px"><b>Mục tiêu:</b> Mỗi cột phải có đúng 1 cảnh sát. Tìm <b>thời điểm sớm nhất</b> hoàn thành.</p>
+    <p style="font-size:.92rem;margin-bottom:10px">Hình dung một <b>bảng n × n</b> (n hàng, n cột). Có <b>n cảnh sát</b>, mỗi người đứng ở <b>1 hàng riêng</b>:</p>
+    <ul style="font-size:.88rem;margin:6px 0 10px 20px;line-height:1.8">
+      <li>Cảnh sát hàng i đang đứng tại <b>cột c[i]</b></li>
+      <li>Cảnh sát chỉ di chuyển <b>ngang</b> (sang trái/phải trong cùng hàng)</li>
+      <li>Mỗi lần đi sang cột kế bên mất <b>t[i]</b> thời gian (mỗi người có tốc độ khác nhau)</li>
+      <li>Tất cả di chuyển <b>cùng lúc</b> (đồng thời)</li>
+    </ul>
+    <div class="why" style="margin-bottom:10px">
+      <b>Mục tiêu:</b> Phân công sao cho <b>mỗi cột có đúng 1 cảnh sát</b>. Vì mọi người di chuyển cùng lúc, tổng thời gian = thời gian của <b>người chậm nhất</b>. Tìm cách phân công sao cho thời gian này <b>nhỏ nhất</b>.
+    </div>
+    <p style="font-size:.88rem;margin-bottom:6px"><b>Ví dụ:</b> CS1 đứng ở cột 5, t=10. Nếu được gán đến cột 3: đi |5−3| = 2 bước × 10 = <b>20 đơn vị thời gian</b>.</p>
     <div class="input-grid" id="inputArea"></div>
     <div class="ctrls">
       <button class="btn" onclick="addCS()">+ Thêm CS</button>
@@ -231,34 +240,65 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
   <div class="p">
     <div class="pt"><span class="icon">🏢</span>Lưới ban đầu</div>
     <div class="grid-vis" id="gridInit"></div>
-    <div class="why">Mỗi cảnh sát chỉ di chuyển <b>ngang</b> (cùng hàng). Cảnh sát ở cột 5 với t=10 thì qua 1 cột mất 10 đơn vị thời gian. Qua 2 cột mất 20. Vì vậy thời gian phụ thuộc vào khoảng cách × tốc độ.</div>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:4px">📖 <b>Cách đọc lưới:</b> 👮 = vị trí hiện tại của cảnh sát. Mỗi hàng = 1 cảnh sát. Mỗi cột cần đúng 1 người.</p>
+    <div class="why">Thời gian = <b>khoảng cách × tốc độ</b>. VD: CS1 ở cột 5, t=10 → đi đến cột 3 mất |5−3| × 10 = <b>20</b>. Đi đến cột 1 mất |5−1| × 10 = <b>40</b>. Cột càng xa → thời gian càng lớn.</div>
   </div>
 </div>
 
 <!-- ===== PHASE 1: Brute Force ===== -->
 <div class="phase-panel" id="ph1">
+
+  <!-- Bước 1: Giải thích "gán" là gì -->
   <div class="p">
-    <div class="pt"><span class="icon">🐌</span>Brute Force — Thử tất cả hoán vị</div>
-    <p style="font-size:.88rem">Thử mọi cách gán cảnh sát → cột. Mỗi hoán vị tính thời gian max → lấy hoán vị tốt nhất.</p>
+    <div class="pt"><span class="icon">🤔</span>Bước 1: "Gán cảnh sát cho cột" nghĩa là gì?</div>
+    <p style="font-size:.9rem;margin-bottom:10px">Có <b>5 cảnh sát</b> và <b>5 cột</b>. Mỗi cảnh sát phải đi đến <b>đúng 1 cột</b>, và mỗi cột chỉ nhận <b>đúng 1 người</b>.</p>
+    <p style="font-size:.9rem;margin-bottom:10px">Vì cảnh sát di chuyển <b>đồng thời</b> (cùng lúc), nên tổng thời gian = <b>thời gian của người chậm nhất</b> (ai xong sau cùng thì mới hoàn thành).</p>
+    <div class="why">
+      Tưởng tượng: 5 người chạy đua cùng lúc, mỗi người về 1 đích khác nhau. <b>Khi nào tất cả đều về đích?</b> → Khi người <b>chậm nhất</b> về xong!
+    </div>
+  </div>
+
+  <!-- Bước 2: Ví dụ cụ thể 2 cách gán -->
+  <div class="p">
+    <div class="pt"><span class="icon">🔬</span>Bước 2: So sánh 2 cách gán</div>
+    <div id="bfExamples"></div>
+  </div>
+
+  <!-- Bước 3: Brute Force = thử hết -->
+  <div class="p">
+    <div class="pt"><span class="icon">🐌</span>Bước 3: Brute Force = Thử tất cả cách gán</div>
+    <p style="font-size:.88rem;margin-bottom:6px">Có bao nhiêu cách gán 5 người vào 5 cột? Người 1 có <b>5 lựa chọn</b>, người 2 có <b>4</b>, người 3 có <b>3</b>... → <b>5 × 4 × 3 × 2 × 1 = 5! = 120 cách</b>.</p>
+    <p style="font-size:.88rem;margin-bottom:10px">Brute Force thử <b>tất cả 120 cách</b>, tính thời gian mỗi cách, lấy cách tốt nhất:</p>
     <div class="ctrls">
-      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy Brute Force</button>
+      <button class="btn primary" id="btnBF" onclick="runBF()">▶ Chạy thử 120 cách</button>
       <button class="btn" onclick="resetBF()">🔄 Reset</button>
       <label style="font-size:.82rem;color:var(--text2)">Tốc độ</label>
       <input type="range" id="bfSpeed" min="1" max="10" value="6" style="width:80px">
     </div>
+    <p style="font-size:.82rem;color:var(--text2);margin-top:6px">📖 <b>Cách đọc:</b> Mỗi thẻ = 1 cách gán (CS1→cột?, CS2→cột?...). Số T = thời gian người chậm nhất. Thẻ <span style="color:var(--green);font-weight:700">xanh</span> = cách tốt nhất tìm được đến giờ.</p>
     <div class="stats" id="bfStats"></div>
     <div class="perm-grid" id="bfPerms"></div>
   </div>
-  <div class="why">
-    Với n=5: <b>5! = 120</b> hoán vị → ổn.<br>
-    Nhưng n=10: <b>10! = 3,628,800</b> hoán vị → chậm.<br>
-    n=15: <b>15! = 1,307,674,368,000</b> → <b>KHÔNG THỂ!</b><br><br>
-    <b>O(n! × n)</b> tăng nhanh hơn mọi hàm mũ. Phải tìm cách khác!
+
+  <!-- Bước 4: Tại sao chậm -->
+  <div class="p" style="border:2px solid var(--red)">
+    <div class="pt"><span class="icon">💥</span>Bước 4: Tại sao Brute Force quá chậm?</div>
+    <table class="cx-table" style="font-size:.88rem">
+      <thead><tr><th>Số CS (n)</th><th>Số cách gán (n!)</th><th>Thời gian</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>120</td><td style="color:var(--green);font-weight:700">⚡ Rất nhanh</td></tr>
+        <tr><td>8</td><td>40,320</td><td style="color:var(--green)">Nhanh</td></tr>
+        <tr><td>10</td><td>3,628,800</td><td style="color:var(--yellow);font-weight:700">⚠️ Bắt đầu chậm</td></tr>
+        <tr><td>12</td><td>479,001,600</td><td style="color:var(--orange);font-weight:700">🐢 Chậm</td></tr>
+        <tr><td>15</td><td>1,307,674,368,000</td><td style="color:var(--red);font-weight:700">❌ KHÔNG THỂ</td></tr>
+        <tr><td>20</td><td>2.4 × 10<sup>18</sup></td><td style="color:var(--red);font-weight:700">❌ Vũ trụ cũng không đủ</td></tr>
+      </tbody>
+    </table>
+    <div class="why teacher" style="margin-top:10px">Bài này n có thể lên đến <b>10,000</b>. Giai thừa 10000! là con số có <b>hàng chục nghìn chữ số</b>. Rõ ràng cần cách tiếp cận <b>hoàn toàn khác</b>!</div>
   </div>
   <div class="p" id="bfExplosion" style="display:none">
-    <div class="pt"><span class="icon">💥</span>Bùng nổ giai thừa</div>
+    <div class="pt"><span class="icon">📊</span>Biểu đồ so sánh</div>
     <div class="cx-chart" id="factChart"></div>
-    <div class="why teacher">Với n chỉ cần lớn hơn 12 một chút là đã không thể duyệt hết. Giai thừa tăng nhanh khủng khiếp — cần một cách tiếp cận hoàn toàn khác!</div>
   </div>
 </div>
 
@@ -493,6 +533,7 @@ function goPhase(p){
   curPhase=p;
   document.querySelectorAll('.phase-btn').forEach((e,i)=>e.classList.toggle('active',i===p));
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
+  if(p===1){renderBFExamples();}
   if(p===2){initMonoStatic();updateMono(+document.getElementById('monoSlider').value);}
   if(p===3){initGreedyExplain();}
   if(p===4) updateCX(+document.getElementById('cxN').value);
@@ -528,6 +569,74 @@ function renderGridInit(){
   }
   h+='</table>';
   document.getElementById('gridInit').innerHTML=h;
+}
+
+// ===== BRUTE FORCE EXAMPLES =====
+function renderBFExamples(){
+  const N=n();
+  // Example 1: assign CS[i] → column i+1 (identity)
+  // Example 2: a better assignment
+  let assign1=[], assign2=[];
+  for(let i=0;i<N;i++) assign1.push(i+1);
+  // For assign2, use a simple greedy: each CS goes to nearest free column
+  let used=new Set();
+  let pairs=police.map((p,i)=>({i,c:p.c,t:p.t}));
+  // Sort by flexibility (smaller range first) — just use police order for simplicity
+  for(let i=0;i<N;i++){
+    let bestCol=-1, bestTime=Infinity;
+    for(let c=1;c<=N;c++){
+      if(used.has(c)) continue;
+      let time=Math.abs(police[i].c-c)*police[i].t;
+      if(time<bestTime){bestTime=time;bestCol=c;}
+    }
+    assign2.push(bestCol);
+    used.add(bestCol);
+  }
+
+  function renderAssign(assign, label, color){
+    let h=`<div style="margin-bottom:14px;padding:12px;border:2px solid ${color};border-radius:8px;background:${color}11">`;
+    h+=`<div style="font-weight:700;color:${color};margin-bottom:8px;font-size:.9rem">${label}</div>`;
+    h+=`<table style="width:100%;border-collapse:collapse;font-size:.84rem">`;
+    h+=`<tr style="background:var(--bg3)"><th style="padding:6px;border:1px solid var(--border)">Cảnh sát</th><th style="padding:6px;border:1px solid var(--border)">Vị trí hiện tại</th><th style="padding:6px;border:1px solid var(--border)">→ Cột đích</th><th style="padding:6px;border:1px solid var(--border)">Khoảng cách</th><th style="padding:6px;border:1px solid var(--border)">Tốc độ (t)</th><th style="padding:6px;border:1px solid var(--border)">Thời gian</th></tr>`;
+    let maxTime=0;
+    let times=[];
+    for(let i=0;i<N;i++){
+      let dist=Math.abs(police[i].c-assign[i]);
+      let time=dist*police[i].t;
+      times.push(time);
+      maxTime=Math.max(maxTime,time);
+    }
+    for(let i=0;i<N;i++){
+      let dist=Math.abs(police[i].c-assign[i]);
+      let isMax=times[i]===maxTime;
+      let bg=isMax?'background:var(--yellow-bg)':'';
+      h+=`<tr style="${bg}"><td style="padding:6px;border:1px solid var(--border);font-weight:600">👮 CS${i+1}</td>`;
+      h+=`<td style="padding:6px;border:1px solid var(--border);text-align:center">cột ${police[i].c}</td>`;
+      h+=`<td style="padding:6px;border:1px solid var(--border);text-align:center;font-weight:700">cột ${assign[i]}</td>`;
+      h+=`<td style="padding:6px;border:1px solid var(--border);text-align:center">|${police[i].c} − ${assign[i]}| = ${dist}</td>`;
+      h+=`<td style="padding:6px;border:1px solid var(--border);text-align:center">${police[i].t}</td>`;
+      h+=`<td style="padding:6px;border:1px solid var(--border);text-align:center;font-weight:700;${isMax?'color:var(--red);font-size:1rem':''}">${dist} × ${police[i].t} = ${times[i]}${isMax?' ← chậm nhất!':''}</td>`;
+      h+=`</tr>`;
+    }
+    h+=`</table>`;
+    h+=`<div style="margin-top:8px;font-size:.95rem;font-weight:700">Tổng thời gian = max(${times.join(', ')}) = <span style="color:${color};font-size:1.1rem">${maxTime}</span></div>`;
+    h+=`</div>`;
+    return h;
+  }
+
+  let h=renderAssign(assign1, '📋 Cách 1: CS1→cột 1, CS2→cột 2, ... (theo thứ tự)', 'var(--red)');
+  h+=renderAssign(assign2, '📋 Cách 2: Mỗi CS đi đến cột gần nhất còn trống', 'var(--green)');
+
+  let t1=0,t2=0;
+  for(let i=0;i<N;i++){
+    t1=Math.max(t1,Math.abs(police[i].c-assign1[i])*police[i].t);
+    t2=Math.max(t2,Math.abs(police[i].c-assign2[i])*police[i].t);
+  }
+  h+=`<div class="why" style="margin-top:8px">
+    Cách 1: T = ${t1} vs Cách 2: T = ${t2}. ${t2<t1?'Cách 2 tốt hơn!':'Hai cách bằng nhau.'} Nhưng liệu có cách <b>tốt hơn nữa</b> không? → Brute Force thử <b>TẤT CẢ</b> các cách để tìm ra.
+  </div>`;
+
+  document.getElementById('bfExamples').innerHTML=h;
 }
 
 // ===== BRUTE FORCE =====
