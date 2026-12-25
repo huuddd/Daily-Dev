@@ -345,6 +345,93 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- GIẢI THÍCH TỪNG BƯỚC (trước mô phỏng tương tác) -->
+  <div class="p" style="border-left:4px solid var(--accent)">
+    <div class="pt"><span class="icon">📐</span>Bài toán con: Tìm dư lớn nhất cho ước x</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Cho ước <b>x</b> (có trong dãy), cần tìm <b>a[i] mod x</b> lớn nhất. Bội của x chia trục số thành đoạn:</p>
+    <div style="background:var(--bg3);padding:12px;border-radius:8px;font-family:'Fira Code',monospace;font-size:.88rem;text-align:center;margin:8px 0">
+      [x, 2x−1], [2x, 3x−1], [3x, 4x−1], ...
+    </div>
+    <p style="font-size:.88rem;color:var(--text2)">Trong mỗi đoạn [kx, (k+1)x−1], <b>số lớn nhất</b> cho <b>dư lớn nhất</b> (vì cùng trừ cho kx). Tìm nhanh bằng <b>nearest[R]</b> → O(1).</p>
+  </div>
+
+  <div class="p" style="border-left:4px solid var(--green)">
+    <div class="pt"><span class="icon">🔬</span>Minh hoạ cụ thể: dãy [5, 2, 8, 4, 6]</div>
+    <p style="font-size:.85rem;margin-bottom:6px"><b>Bước 1 — visited[]:</b> đánh dấu giá trị có mặt</p>
+    <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">1</div><div style="background:var(--bg3);color:var(--text3);border-radius:4px;padding:2px 6px;font-size:.72rem">✗</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">2</div><div style="background:var(--green-bg);color:var(--green);border-radius:4px;padding:2px 6px;font-size:.72rem;font-weight:700;border:1px solid var(--green)">✓</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">3</div><div style="background:var(--bg3);color:var(--text3);border-radius:4px;padding:2px 6px;font-size:.72rem">✗</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">4</div><div style="background:var(--green-bg);color:var(--green);border-radius:4px;padding:2px 6px;font-size:.72rem;font-weight:700;border:1px solid var(--green)">✓</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">5</div><div style="background:var(--green-bg);color:var(--green);border-radius:4px;padding:2px 6px;font-size:.72rem;font-weight:700;border:1px solid var(--green)">✓</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">6</div><div style="background:var(--green-bg);color:var(--green);border-radius:4px;padding:2px 6px;font-size:.72rem;font-weight:700;border:1px solid var(--green)">✓</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">7</div><div style="background:var(--bg3);color:var(--text3);border-radius:4px;padding:2px 6px;font-size:.72rem">✗</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.7rem">8</div><div style="background:var(--green-bg);color:var(--green);border-radius:4px;padding:2px 6px;font-size:.72rem;font-weight:700;border:1px solid var(--green)">✓</div></div>
+    </div>
+    <p style="font-size:.85rem;margin-bottom:6px"><b>Bước 2 — nearest[]:</b> giá trị lớn nhất ≤ v có trong dãy</p>
+    <div style="display:flex;gap:2px;flex-wrap:wrap;margin-bottom:10px">
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">1</div><div style="background:var(--bg3);border-radius:4px;padding:2px 4px;font-size:.72rem;color:var(--text3)">−1</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">2</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent)">2</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">3</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent)">2</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">4</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent)">4</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">5</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent)">5</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">6</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent)">6</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">7</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent)">6</div></div>
+      <div style="text-align:center;min-width:34px"><div style="font-size:.65rem;color:var(--text3)">v</div><div style="font-size:.7rem">8</div><div style="background:var(--accent-bg);border-radius:4px;padding:2px 4px;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent)">8</div></div>
+    </div>
+  </div>
+
+  <div class="p" style="border-left:4px solid var(--purple)">
+    <div class="pt"><span class="icon">👣</span>Từng bước cụ thể: thử x = 5</div>
+    <p style="font-size:.85rem;color:var(--text2);margin-bottom:6px">x = 5, bội: 5, 10, 15... Chỉ có 1 đoạn trên trục số [1..8]:</p>
+    <div class="ctrls">
+      <button class="btn primary" onclick="autoWalk02()">▶ Auto-play</button>
+      <button class="btn" onclick="nextWalk02()">⏭ Bước tiếp</button>
+      <button class="btn" onclick="initWalk02()">🔄 Reset</button>
+    </div>
+    <div id="walk02Container">
+      <div class="walk-step-02" style="display:none;padding:10px;margin:6px 0;background:var(--accent-bg);border:1px solid var(--accent);border-radius:8px;font-size:.85rem">
+        <b style="color:var(--accent)">Đoạn [5..9]:</b> (nhưng maxV = 8, nên thực tế [5..8])<br>
+        nearest[8] = <b>8</b> → 8 ≥ 5 ✓ (nằm trong đoạn)<br>
+        dư = 8 − 5 = <b style="color:var(--green)">3</b> → ans = <span style="font-weight:800;color:var(--green)">3</span>
+      </div>
+      <div class="walk-step-02" style="display:none;padding:10px;margin:6px 0;background:var(--green-bg);border:1px solid var(--green);border-radius:8px;font-size:.85rem">
+        <b style="color:var(--green)">✓ Kết quả x = 5:</b> Tìm được dư = <b>3</b> (tức 8 mod 5 = 3).<br>
+        Đây chính là đáp án bài toán! Chỉ cần <b>1 bước</b> cho x = 5.
+      </div>
+    </div>
+
+    <div style="margin-top:12px;padding:10px;background:var(--bg3);border-radius:8px;font-size:.85rem">
+      <b>Thử thêm x = 2</b> (j = 4, 6, 8):<br>
+      • [4..5]: nearest[5] = 5, 5 ≥ 4 ✓ → dư = 5−4 = <b>1</b><br>
+      • [6..7]: nearest[7] = 6, 6 ≥ 6 ✓ → dư = 6−6 = <b>0</b><br>
+      • [8..8]: nearest[8] = 8, 8 ≥ 8 ✓ → dư = 8−8 = <b>0</b><br>
+      → x = 2 cho max dư = 1 (kém hơn x = 5 cho dư = 3)
+    </div>
+  </div>
+
+  <div class="why">
+    <b>Điều kiện y ≥ L rất quan trọng!</b> Ví dụ: nếu nearest[R] trả về giá trị <b>nằm ngoài</b> đoạn [L..R], thì trong đoạn đó không có phần tử nào → bỏ qua.<br>
+    <span style="color:var(--red)">Quên kiểm tra y ≥ L → <b>sai kết quả!</b></span>
+  </div>
+
+  <div class="p" style="border-left:4px solid var(--yellow)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;padding-left:20px;line-height:1.8">
+      <li><b>Xây visited[v]</b> = giá trị v có trong dãy không → O(N)</li>
+      <li><b>Xây nearest[v]</b> = giá trị lớn nhất ≤ v có trong dãy → O(maxV)</li>
+      <li>Với mỗi <b>ước x</b> có trong dãy:<br>
+        &nbsp;&nbsp;→ Duyệt bội j = 2x, 3x, 4x, ...<br>
+        &nbsp;&nbsp;→ Đoạn [j .. j+x−1]: y = nearest[R]<br>
+        &nbsp;&nbsp;→ Nếu y ≥ L: ans = max(ans, y − j)</li>
+      <li>Trả về <b>ans</b></li>
+    </ol>
+  </div>
+
+  <hr style="border:none;border-top:2px dashed var(--border);margin:18px 0">
+  <p style="text-align:center;color:var(--text2);font-size:.85rem;font-weight:600;margin-bottom:14px">▼ Mô phỏng tương tác ▼</p>
+
   <div class="p">
     <div class="pt"><span class="icon">⚡</span>Thuật toán — Duyệt bội + nearest</div>
     <div class="ctrls">
@@ -531,7 +618,7 @@ function goPhase(p){
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
   if(p===0) renderPhase0();
   if(p===2){updateMulVis();renderNearestVis();}
-  if(p===3) resetAlgo();
+  if(p===3){initWalk02();resetAlgo();}
   if(p===4) updateCX();
 }
 
@@ -709,6 +796,21 @@ function renderNearestVis(){
   h+='</div>';
   h+='<p style="font-size:.78rem;color:var(--text2);margin-top:4px">Hàng trên: x &nbsp;|&nbsp; Hàng dưới: nearest[x] &nbsp;|&nbsp; <span style="color:var(--green)">Xanh</span> = có trong dãy</p>';
   document.getElementById('nearestVis').innerHTML=h;
+}
+
+// ===== PHASE 3: STEP WALKTHROUGH =====
+let walkStep02=0;
+function initWalk02(){walkStep02=0;document.querySelectorAll('.walk-step-02').forEach(el=>el.style.display='none');}
+function nextWalk02(){
+  let steps=document.querySelectorAll('.walk-step-02');
+  if(walkStep02<steps.length){steps[walkStep02].style.display='';walkStep02++;}
+}
+function autoWalk02(){
+  initWalk02();
+  let steps=document.querySelectorAll('.walk-step-02');
+  let i=0;
+  function go(){if(i<steps.length){steps[i].style.display='';i++;setTimeout(go,900);}};
+  go();
 }
 
 // ===== PHASE 3: Thuật toán animation =====

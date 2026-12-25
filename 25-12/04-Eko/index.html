@@ -357,6 +357,75 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán BS ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- 1. Giải thích bài toán con check(H) -->
+  <div class="p" style="border-left:4px solid var(--green)">
+    <div class="pt"><span class="icon">✅</span>Bài toán con: check(H) làm gì?</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Cho mức cưa <b>H</b>, hàm <code>check(H)</code> trả lời: <b style="color:var(--accent)">"Cưa ở mức H có thu đủ M mét gỗ không?"</b></p>
+    <div style="background:var(--bg3);border-radius:8px;padding:12px 16px;margin:8px 0;font-family:'Fira Code',monospace;font-size:.88rem">
+      check(H) = <b>Σ max(0, tree[i] − H)</b> ≥ M ?
+    </div>
+    <p style="font-size:.85rem;color:var(--text2)">Duyệt qua từng cây: nếu cây cao hơn H → lấy phần vượt quá. Cây thấp hơn H → bỏ qua. Cộng tổng rồi so với M.</p>
+  </div>
+
+  <!-- 2. Ví dụ cụ thể với số -->
+  <div class="p" style="border-left:4px solid var(--accent)">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ cụ thể: cây = [20, 15, 10, 17], M = 7</div>
+    <p style="font-size:.88rem;margin-bottom:10px">Thử <b>check(H = 15)</b> — cưa ở mức 15, lấy gỗ từng cây:</p>
+    <table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:8px 0">
+      <thead><tr style="background:var(--bg3)">
+        <th style="padding:8px 10px;border:1px solid var(--border)">Cây</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">Chiều cao</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">So với H=15</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">Gỗ thu</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🌲 1</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">20</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--green)">20 &gt; 15 ✓</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700;color:var(--green)">20 − 15 = <b>5</b></td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🌲 2</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">15</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--red)">15 = 15 ✗</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--text2)">max(0, 15−15) = <b>0</b></td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🌲 3</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">10</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--red)">10 &lt; 15 ✗</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--text2)">max(0, 10−15) = <b>0</b></td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🌲 4</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">17</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--green)">17 &gt; 15 ✓</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700;color:var(--green)">17 − 15 = <b>2</b></td></tr>
+        <tr style="background:var(--accent-bg);font-weight:700"><td colspan="3" style="padding:8px 10px;border:1px solid var(--border);text-align:right">Tổng gỗ = 5 + 0 + 0 + 2 =</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-size:1.1rem;color:var(--green)">7 ≥ 7 ✅</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:.85rem;color:var(--green);font-weight:600">→ check(15) = true — cưa ở mức 15 thu đủ 7 mét gỗ!</p>
+  </div>
+
+  <!-- 3. Walkthrough từng bước BS -->
+  <div class="p" style="border-left:4px solid var(--purple)">
+    <div class="pt"><span class="icon">👣</span>Từng bước Binary Search</div>
+    <p style="font-size:.85rem;margin-bottom:8px">BS tìm <b>H cao nhất</b> sao cho check(H) = true. Ví dụ: cây = [20, 15, 10, 17], M = 7</p>
+    <div id="ekoWalkthrough" style="margin:8px 0"></div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="playEkoWalkthrough()">▶ Phát từng bước</button>
+      <button class="btn" onclick="resetEkoWalkthrough()">🔄 Lại từ đầu</button>
+    </div>
+  </div>
+
+  <!-- 4. WHY box -->
+  <div class="why">
+    Tại sao dùng BS? Vì check(H) có tính <b>đơn điệu</b>: nếu check(H) = true thì check(H−1) cũng true (cưa thấp hơn → nhiều gỗ hơn).<br>
+    Mỗi bước BS loại <b>một nửa</b> không gian → chỉ cần <b>~30 bước</b> thay vì thử hàng tỷ giá trị H!<br><br>
+    Khi check(mid) = true → ghi nhận <code>ans = mid</code>, thử cao hơn (<code>lo = mid + 1</code>) vì ta muốn <b>H lớn nhất</b>.<br>
+    Khi check(mid) = false → phải hạ xuống (<code>hi = mid − 1</code>).
+  </div>
+
+  <!-- 5. Tóm tắt thuật toán -->
+  <div class="p" style="border-left:4px solid var(--cyan);background:var(--bg2)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;margin-left:20px;line-height:2">
+      <li>Khởi tạo: <code>lo = 0</code>, <code>hi = max(tree[])</code>, <code>ans = 0</code></li>
+      <li>Lặp <code>while lo ≤ hi</code>: tính <code>mid = (lo + hi) / 2</code></li>
+      <li>Gọi <code>check(mid)</code>: duyệt N cây, tính tổng gỗ = Σ max(0, tree[i] − mid)</li>
+      <li>Nếu tổng ≥ M → <code>ans = mid</code>, <code>lo = mid + 1</code> (thử mức cưa <b>cao hơn</b>)</li>
+      <li>Nếu tổng &lt; M → <code>hi = mid − 1</code> (phải <b>hạ</b> mức cưa)</li>
+      <li>Kết thúc khi <code>lo &gt; hi</code> → đáp án là <code>ans</code></li>
+    </ol>
+  </div>
+
+  <!-- 6. Separator -->
+  <hr style="border:none;border-top:2px dashed var(--border);margin:20px 0 10px">
+  <p style="text-align:center;font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:14px">▼ Mô phỏng tương tác ▼</p>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search trên kết quả H</div>
     <div class="ctrls">
@@ -800,6 +869,44 @@ async function loadSolution(){
     document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
   }
 }
+
+// ===== EKO WALKTHROUGH =====
+const ekoSteps=[
+  {lo:0,hi:20,mid:10,wood:22,detail:'(20−10)+(15−10)+(17−10) = 10+5+7 = 22',ok:true,action:'22 ≥ 7 ✅ → ans=10, lo=11'},
+  {lo:11,hi:20,mid:15,wood:7,detail:'(20−15)+(17−15) = 5+2 = 7',ok:true,action:'7 ≥ 7 ✅ → ans=15, lo=16'},
+  {lo:16,hi:20,mid:18,wood:2,detail:'(20−18) = 2',ok:false,action:'2 < 7 ❌ → hi=17'},
+  {lo:16,hi:17,mid:16,wood:5,detail:'(20−16)+(17−16) = 4+1 = 5',ok:false,action:'5 < 7 ❌ → hi=15'},
+  {lo:16,hi:15,mid:null,wood:null,detail:null,ok:null,action:'lo=16 > hi=15 → DỪNG. Đáp án = 15 🎉'}
+];
+let ekoWkIdx=0,ekoWkTimer=null;
+function renderEkoWalkthrough(){
+  let h='<table style="width:100%;border-collapse:collapse;font-size:.84rem"><thead><tr style="background:var(--bg3)"><th style="padding:6px 8px;border:1px solid var(--border)">Bước</th><th style="padding:6px 8px;border:1px solid var(--border)">lo</th><th style="padding:6px 8px;border:1px solid var(--border)">hi</th><th style="padding:6px 8px;border:1px solid var(--border)">mid</th><th style="padding:6px 8px;border:1px solid var(--border)">Tính gỗ</th><th style="padding:6px 8px;border:1px solid var(--border)">Quyết định</th></tr></thead><tbody>';
+  for(let i=0;i<ekoSteps.length&&i<=ekoWkIdx;i++){
+    let s=ekoSteps[i];
+    let bg=i===ekoWkIdx?'var(--accent-bg)':'';
+    let last=s.mid===null;
+    h+=`<tr style="background:${bg}">
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700">${last?'✓':i+1}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;color:var(--green);font-weight:700">${s.lo}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;color:var(--red);font-weight:700">${s.hi}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700;color:var(--yellow)">${s.mid!==null?s.mid:'—'}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);font-size:.8rem">${s.detail||'—'}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);font-weight:600;color:${s.ok===true?'var(--green)':s.ok===false?'var(--red)':'var(--accent)'}">${s.action}</td>
+    </tr>`;
+  }
+  h+='</tbody></table>';
+  document.getElementById('ekoWalkthrough').innerHTML=h;
+}
+function playEkoWalkthrough(){
+  if(ekoWkTimer)return;
+  if(ekoWkIdx>=ekoSteps.length-1){ekoWkIdx=0;renderEkoWalkthrough();}
+  ekoWkTimer=setInterval(()=>{
+    if(ekoWkIdx>=ekoSteps.length-1){clearInterval(ekoWkTimer);ekoWkTimer=null;return;}
+    ekoWkIdx++;renderEkoWalkthrough();
+  },1200);
+}
+function resetEkoWalkthrough(){if(ekoWkTimer){clearInterval(ekoWkTimer);ekoWkTimer=null;}ekoWkIdx=0;renderEkoWalkthrough();}
+renderEkoWalkthrough();
 
 // ===== INIT =====
 renderInputs();renderInitTrees();

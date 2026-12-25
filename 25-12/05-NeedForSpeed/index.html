@@ -315,6 +315,76 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: BS số thực ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- 1. Giải thích bài toán con check(C) -->
+  <div class="p" style="border-left:4px solid var(--green)">
+    <div class="pt"><span class="icon">✅</span>Bài toán con: check(C) làm gì?</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Cho giá trị boost <b>C</b>, hàm <code>check(C)</code> trả lời: <b style="color:var(--accent)">"Với tốc độ tăng thêm C, tổng thời gian có ≤ T không?"</b></p>
+    <div style="background:var(--bg3);border-radius:8px;padding:12px 16px;margin:8px 0;font-family:'Fira Code',monospace;font-size:.88rem">
+      check(C) = <b>Σ d[i] / (s[i] + C)</b> ≤ T ?
+    </div>
+    <p style="font-size:.85rem;color:var(--text2)">Duyệt qua từng đoạn đường: tính thời gian = quãng đường / (vận tốc gốc + C). Cộng tổng rồi so với T.</p>
+  </div>
+
+  <!-- 2. Ví dụ cụ thể với số -->
+  <div class="p" style="border-left:4px solid var(--accent)">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ cụ thể: 3 đoạn, T = 3.0</div>
+    <p style="font-size:.85rem;margin-bottom:6px">Đoạn đường: <code>(d=5, s=3)</code>, <code>(d=8, s=2)</code>, <code>(d=3, s=6)</code></p>
+    <p style="font-size:.88rem;margin-bottom:10px">Thử <b>check(C = 2)</b> — tăng tốc thêm 2:</p>
+    <table style="width:100%;border-collapse:collapse;font-size:.86rem;margin:8px 0">
+      <thead><tr style="background:var(--bg3)">
+        <th style="padding:8px 10px;border:1px solid var(--border)">Đoạn</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">d</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">s</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">s + C = s + 2</th>
+        <th style="padding:8px 10px;border:1px solid var(--border)">Thời gian = d/(s+C)</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🛣️ 1</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">5</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">3</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--accent);font-weight:700">3 + 2 = 5</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">5 / 5 = <b>1.000</b></td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🛣️ 2</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">8</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">2</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--accent);font-weight:700">2 + 2 = 4</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">8 / 4 = <b>2.000</b></td></tr>
+        <tr><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">🛣️ 3</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">3</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center">6</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;color:var(--accent);font-weight:700">6 + 2 = 8</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-weight:700">3 / 8 = <b>0.375</b></td></tr>
+        <tr style="background:var(--red-bg);font-weight:700"><td colspan="4" style="padding:8px 10px;border:1px solid var(--border);text-align:right">Tổng = 1.000 + 2.000 + 0.375 =</td><td style="padding:8px 10px;border:1px solid var(--border);text-align:center;font-size:1.1rem;color:var(--red)">3.375 &gt; 3.0 ❌</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:.85rem;color:var(--red);font-weight:600">→ check(2) = false — C = 2 chưa đủ nhanh, cần tăng C thêm!</p>
+  </div>
+
+  <!-- 3. Walkthrough từng bước BS -->
+  <div class="p" style="border-left:4px solid var(--purple)">
+    <div class="pt"><span class="icon">👣</span>Từng bước Binary Search trên số thực</div>
+    <p style="font-size:.85rem;margin-bottom:8px">BS tìm <b>C</b> sao cho tổng thời gian = T. Dùng <code>for 100 bước</code>, <code>lo = mid / hi = mid</code> (không +1/−1).</p>
+    <div id="nfsWalkthrough" style="margin:8px 0"></div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="playNfsWalkthrough()">▶ Phát từng bước</button>
+      <button class="btn" onclick="resetNfsWalkthrough()">🔄 Lại từ đầu</button>
+    </div>
+  </div>
+
+  <!-- 4. WHY box -->
+  <div class="why">
+    C là <b>số thực</b> → không dùng <code>lo = mid + 1</code> (giữa mid và mid+1 còn vô số giá trị!).<br>
+    Thay vào đó: <code>lo = mid</code> / <code>hi = mid</code> và dùng <code>for cố định 100 bước</code>.<br><br>
+    Sau mỗi bước, khoảng [lo, hi] <b>giảm đi một nửa</b>. Sau 100 bước: sai số ≈ 10⁻²⁴ → gần như bằng 0!<br>
+    Lấy <code>lo</code> (hoặc <code>hi</code>) làm đáp án.
+  </div>
+
+  <!-- 5. Tóm tắt thuật toán -->
+  <div class="p" style="border-left:4px solid var(--cyan);background:var(--bg2)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;margin-left:20px;line-height:2">
+      <li>Khởi tạo: <code>lo = −min(s[])</code> (C tối thiểu), <code>hi = 10¹⁸</code> (C tối đa)</li>
+      <li>Lặp <code>for step = 1 → 100</code>: tính <code>mid = (lo + hi) / 2</code></li>
+      <li>Gọi <code>check(mid)</code>: duyệt N đoạn, tính tổng = Σ d[i] / (s[i] + mid)</li>
+      <li>Nếu tổng &gt; T → <code>lo = mid</code> (C quá nhỏ → tăng C)</li>
+      <li>Nếu tổng ≤ T → <code>hi = mid</code> (C đủ lớn → giảm C, tìm chính xác hơn)</li>
+      <li>Sau 100 bước: <code>lo ≈ hi ≈ C</code> → trả về <code>lo</code></li>
+    </ol>
+  </div>
+
+  <!-- 6. Separator -->
+  <hr style="border:none;border-top:2px dashed var(--border);margin:20px 0 10px">
+  <p style="text-align:center;font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:14px">▼ Mô phỏng tương tác ▼</p>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search trên số thực — Tìm C</div>
     <div class="ctrls">
@@ -825,6 +895,44 @@ async function loadSolution(){
     document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
   }
 }
+
+// ===== NFS WALKTHROUGH =====
+const nfsSteps=[
+  {step:1,lo:'-2.00',hi:'10.00',mid:'4.00',total:'2.348',ok:true,action:'2.348 ≤ 3 ✅ → hi = 4.00'},
+  {step:2,lo:'-2.00',hi:'4.00',mid:'1.00',total:'4.345',ok:false,action:'4.345 > 3 ❌ → lo = 1.00'},
+  {step:3,lo:'1.00',hi:'4.00',mid:'2.50',total:'3.040',ok:false,action:'3.040 > 3 ❌ → lo = 2.50'},
+  {step:4,lo:'2.50',hi:'4.00',mid:'3.25',total:'2.648',ok:true,action:'2.648 ≤ 3 ✅ → hi = 3.25'},
+  {step:5,lo:'2.50',hi:'3.25',mid:'2.875',total:'2.834',ok:true,action:'2.834 ≤ 3 ✅ → hi = 2.875'},
+  {step:'...',lo:'≈2.73',hi:'≈2.73',mid:'≈2.73',total:'≈3.000',ok:null,action:'lo ≈ hi → C ≈ 2.73 🎉'}
+];
+let nfsWkIdx=0,nfsWkTimer=null;
+function renderNfsWalkthrough(){
+  let h='<table style="width:100%;border-collapse:collapse;font-size:.84rem"><thead><tr style="background:var(--bg3)"><th style="padding:6px 8px;border:1px solid var(--border)">Bước</th><th style="padding:6px 8px;border:1px solid var(--border)">lo</th><th style="padding:6px 8px;border:1px solid var(--border)">hi</th><th style="padding:6px 8px;border:1px solid var(--border)">mid (C)</th><th style="padding:6px 8px;border:1px solid var(--border)">Tổng t</th><th style="padding:6px 8px;border:1px solid var(--border)">Quyết định</th></tr></thead><tbody>';
+  for(let i=0;i<nfsSteps.length&&i<=nfsWkIdx;i++){
+    let s=nfsSteps[i];
+    let bg=i===nfsWkIdx?'var(--accent-bg)':'';
+    h+=`<tr style="background:${bg}">
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700">${s.step}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;color:var(--green);font-weight:700">${s.lo}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;color:var(--red);font-weight:700">${s.hi}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700;color:var(--yellow)">${s.mid}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center">${s.total}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);font-weight:600;color:${s.ok===true?'var(--green)':s.ok===false?'var(--red)':'var(--accent)'}">${s.action}</td>
+    </tr>`;
+  }
+  h+='</tbody></table>';
+  document.getElementById('nfsWalkthrough').innerHTML=h;
+}
+function playNfsWalkthrough(){
+  if(nfsWkTimer)return;
+  if(nfsWkIdx>=nfsSteps.length-1){nfsWkIdx=0;renderNfsWalkthrough();}
+  nfsWkTimer=setInterval(()=>{
+    if(nfsWkIdx>=nfsSteps.length-1){clearInterval(nfsWkTimer);nfsWkTimer=null;return;}
+    nfsWkIdx++;renderNfsWalkthrough();
+  },1200);
+}
+function resetNfsWalkthrough(){if(nfsWkTimer){clearInterval(nfsWkTimer);nfsWkTimer=null;}nfsWkIdx=0;renderNfsWalkthrough();}
+renderNfsWalkthrough();
 
 // ===== INIT =====
 renderInput();resetBS();

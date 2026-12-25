@@ -304,6 +304,67 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Trò chơi tương tác ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- 1. Giải thích câu hỏi -->
+  <div class="p" style="border-left:4px solid var(--green)">
+    <div class="pt"><span class="icon">✅</span>Câu hỏi mỗi bước: "mid &lt; x?"</div>
+    <p style="font-size:.9rem;margin-bottom:8px">Mỗi bước BS, ta chọn <code>mid = (lo + hi) / 2</code> rồi hỏi hệ thống: <b style="color:var(--accent)">"mid có nhỏ hơn x không?"</b></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
+      <div style="padding:10px 14px;border-radius:8px;background:var(--green-bg);border:2px solid var(--green)">
+        <div style="font-weight:700;color:var(--green);margin-bottom:4px">YES → mid &lt; x</div>
+        <p style="font-size:.82rem">x nằm <b>bên phải</b> mid → <code>lo = mid + 1</code></p>
+      </div>
+      <div style="padding:10px 14px;border-radius:8px;background:var(--red-bg);border:2px solid var(--red)">
+        <div style="font-weight:700;color:var(--red);margin-bottom:4px">NO → mid ≥ x</div>
+        <p style="font-size:.82rem">x nằm <b>bên trái hoặc tại</b> mid → <code>hi = mid</code></p>
+      </div>
+    </div>
+    <p style="font-size:.82rem;color:var(--text2)">⚠️ Khi NO: dùng <code>hi = mid</code> (không phải <code>mid − 1</code>) vì mid có thể <b>chính là x</b>!</p>
+  </div>
+
+  <!-- 2. Ví dụ cụ thể với số -->
+  <div class="p" style="border-left:4px solid var(--accent)">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ cụ thể: N = 16, x = 11</div>
+    <p style="font-size:.88rem;margin-bottom:10px">Hệ thống giấu <b>x = 11</b>. BS tìm x bằng cách chia đôi [lo, hi]:</p>
+    <div id="hiWalkthrough" style="margin:8px 0"></div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="playHiWalkthrough()">▶ Phát từng bước</button>
+      <button class="btn" onclick="resetHiWalkthrough()">🔄 Lại từ đầu</button>
+    </div>
+  </div>
+
+  <!-- 3. Visual: trục số thu hẹp -->
+  <div class="p" style="border-left:4px solid var(--yellow)">
+    <div class="pt"><span class="icon">📏</span>Trục số thu hẹp từng bước</div>
+    <div id="hiNumberLine" style="margin:8px 0"></div>
+    <p style="font-size:.82rem;color:var(--text2);text-align:center;margin-top:6px">Mỗi bước loại bỏ <b>một nửa</b> khả năng. Vùng xám = đã loại. Vùng xanh = còn tìm kiếm.</p>
+  </div>
+
+  <!-- 4. WHY box -->
+  <div class="why">
+    Mỗi câu hỏi YES/NO cung cấp <b>1 bit</b> thông tin → chia đôi không gian tìm kiếm.<br>
+    Bắt đầu N khả năng, sau k câu → còn N/2ᵏ. Khi N/2ᵏ = 1 → tìm thấy x.<br><br>
+    Với N = 10⁹: <b>log₂(10⁹) ≈ 30</b> câu hỏi — đúng bằng giới hạn đề bài! 🎯<br>
+    BS interactive là chiến lược <b>tối ưu về mặt lý thuyết thông tin</b>.
+  </div>
+
+  <!-- 5. Tóm tắt thuật toán -->
+  <div class="p" style="border-left:4px solid var(--cyan);background:var(--bg2)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;margin-left:20px;line-height:2">
+      <li>Khởi tạo: <code>lo = 1</code>, <code>hi = N</code></li>
+      <li>Lặp <code>while lo &lt; hi</code>: tính <code>mid = (lo + hi) / 2</code></li>
+      <li>Hỏi hệ thống: <b>"mid &lt; x?"</b></li>
+      <li>Nếu YES → <code>lo = mid + 1</code> (x nằm bên phải)</li>
+      <li>Nếu NO → <code>hi = mid</code> (x nằm bên trái hoặc tại mid)</li>
+      <li>Kết thúc khi <code>lo = hi</code> → <code>x = lo</code> → in <code>! lo</code></li>
+    </ol>
+  </div>
+
+  <!-- 6. Separator -->
+  <hr style="border:none;border-top:2px dashed var(--border);margin:20px 0 10px">
+  <p style="text-align:center;font-size:.95rem;font-weight:700;color:var(--accent);margin-bottom:14px">▼ Mô phỏng tương tác ▼</p>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Trò chơi Binary Search</div>
     <div class="ctrls">
@@ -870,6 +931,68 @@ async function loadSolution(){
     document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
   }
 }
+
+// ===== HI WALKTHROUGH =====
+const hiSteps=[
+  {step:1,lo:1,hi:16,mid:8,answer:'YES',reason:'8 < 11',action:'lo = 8 + 1 = 9'},
+  {step:2,lo:9,hi:16,mid:12,answer:'NO',reason:'12 ≥ 11',action:'hi = 12'},
+  {step:3,lo:9,hi:12,mid:10,answer:'YES',reason:'10 < 11',action:'lo = 10 + 1 = 11'},
+  {step:4,lo:11,hi:12,mid:11,answer:'NO',reason:'11 ≥ 11 (11 = x!)',action:'hi = 11'},
+  {step:'✓',lo:11,hi:11,mid:null,answer:null,reason:null,action:'lo = hi = 11 → x = 11 🎉'}
+];
+let hiWkIdx=0,hiWkTimer=null;
+function renderHiWalkthrough(){
+  let h='<table style="width:100%;border-collapse:collapse;font-size:.84rem"><thead><tr style="background:var(--bg3)"><th style="padding:6px 8px;border:1px solid var(--border)">Bước</th><th style="padding:6px 8px;border:1px solid var(--border)">lo</th><th style="padding:6px 8px;border:1px solid var(--border)">hi</th><th style="padding:6px 8px;border:1px solid var(--border)">mid</th><th style="padding:6px 8px;border:1px solid var(--border)">mid &lt; x?</th><th style="padding:6px 8px;border:1px solid var(--border)">Lý do</th><th style="padding:6px 8px;border:1px solid var(--border)">Hành động</th></tr></thead><tbody>';
+  for(let i=0;i<hiSteps.length&&i<=hiWkIdx;i++){
+    let s=hiSteps[i];
+    let bg=i===hiWkIdx?'var(--accent-bg)':'';
+    let last=s.mid===null;
+    h+=`<tr style="background:${bg}">
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700">${s.step}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;color:var(--green);font-weight:700">${s.lo}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;color:var(--red);font-weight:700">${s.hi}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700;color:var(--yellow)">${s.mid!==null?s.mid:'—'}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);text-align:center;font-weight:700;color:${s.answer==='YES'?'var(--green)':'var(--red)'}">${s.answer||'—'}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);font-size:.8rem">${s.reason||'—'}</td>
+      <td style="padding:6px 8px;border:1px solid var(--border);font-weight:600;color:${last?'var(--accent)':s.answer==='YES'?'var(--green)':'var(--red)'}">${s.action}</td>
+    </tr>`;
+  }
+  h+='</tbody></table>';
+  document.getElementById('hiWalkthrough').innerHTML=h;
+  renderHiNumberLine();
+}
+function renderHiNumberLine(){
+  let curStep=Math.min(hiWkIdx,hiSteps.length-1);
+  let s=hiSteps[curStep];
+  let h='<div class="numline">';
+  for(let i=1;i<=16;i++){
+    let cls='';
+    if(i<s.lo||i>s.hi) cls='eliminated';
+    else if(i>=s.lo&&i<=s.hi) cls='in-range';
+    if(s.mid!==null&&i===s.mid) cls+=' mid-mark';
+    if(i===s.lo) cls+=' lo-mark';
+    if(i===s.hi) cls+=' hi-mark';
+    if(i===11) cls+=' target';
+    let label='';
+    if(i===s.lo&&s.lo!==s.hi) label='<div class="numcell-label" style="color:var(--green)">lo</div>';
+    if(i===s.hi&&s.lo!==s.hi) label='<div class="numcell-label" style="color:var(--red)">hi</div>';
+    if(s.lo===s.hi&&i===s.lo) label='<div class="numcell-label" style="color:var(--accent)">lo=hi</div>';
+    if(s.mid!==null&&i===s.mid) label='<div class="numcell-label" style="color:var(--yellow);top:-28px">mid</div>'+label;
+    h+=`<div class="numcell ${cls}">${label}${i}</div>`;
+  }
+  h+='</div>';
+  document.getElementById('hiNumberLine').innerHTML=h;
+}
+function playHiWalkthrough(){
+  if(hiWkTimer)return;
+  if(hiWkIdx>=hiSteps.length-1){hiWkIdx=0;renderHiWalkthrough();}
+  hiWkTimer=setInterval(()=>{
+    if(hiWkIdx>=hiSteps.length-1){clearInterval(hiWkTimer);hiWkTimer=null;return;}
+    hiWkIdx++;renderHiWalkthrough();
+  },1500);
+}
+function resetHiWalkthrough(){if(hiWkTimer){clearInterval(hiWkTimer);hiWkTimer=null;}hiWkIdx=0;renderHiWalkthrough();}
+renderHiWalkthrough();
 
 // ===== INIT =====
 </script>

@@ -436,6 +436,52 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- 3a) Explain subproblem -->
+  <div class="p">
+    <div class="pt"><span class="icon">🧩</span>Bài toán con: check(D) làm gì?</div>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>check(D)</b> trả lời: <em>"Với chi phí tối đa D cho mỗi chuyến, có chia được n gói thành ≤ k chuyến (mỗi chuyến ≤ c gói) không?"</em></p>
+    <p style="font-size:.88rem"><b>Cách làm (Greedy):</b> Dãy đã sort → duyệt trái sang phải. Mỗi chuyến lấy <b>nhiều gói nhất</b> có thể sao cho: ① số gói ≤ c, ② gói cuối − gói đầu ≤ D. Đếm tổng số chuyến.</p>
+  </div>
+
+  <!-- 3b) Concrete trace with auto-play -->
+  <div class="p">
+    <div class="pt"><span class="icon">📦</span>Trace cụ thể: check(D=4), dãy [0, 3, 4, 10, 11], c=3, k=2</div>
+    <div id="algoTraceArr"></div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="playAlgoTrace()">▶ Chạy từng bước</button>
+      <button class="btn" onclick="resetAlgoTrace()">🔄 Reset</button>
+    </div>
+    <div id="algoTraceSteps"></div>
+    <div id="algoTraceResult"></div>
+  </div>
+
+  <!-- 3c) WHY greedy correct -->
+  <div class="why">
+    <b>Tại sao greedy (lấy nhiều nhất) là tối ưu?</b><br>
+    Giả sử tại l=0, ta <em>có thể</em> lấy [0, 3, 4] nhưng chỉ lấy [0, 3]. Khi đó gói <b>4</b> phải sang chuyến sau → chuyến sau chứa [4, 10, 11] với cost = 7 > D → phải tách thêm → <b>cần nhiều chuyến hơn</b>.<br><br>
+    <b>Lấy ít hơn ⟹ chỉ có thể cần THÊM chuyến, không bao giờ ít hơn.</b><br>
+    → Greedy lấy max cho số chuyến <b>ít nhất có thể</b> → tối ưu cho hàm check!
+  </div>
+
+  <!-- 3d) Summary -->
+  <div class="p" style="background:var(--green-bg);border-color:var(--green)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;line-height:1.8;margin-left:16px">
+      <li>Nếu k × c &lt; n → in −1</li>
+      <li><b>Sort</b> dãy a[] tăng dần</li>
+      <li><b>Binary Search</b> trên D ∈ [0, a[n−1] − a[0]]</li>
+      <li>Mỗi mid → gọi <b>check(mid)</b>: greedy nhóm liên tiếp, đếm chuyến</li>
+      <li>check ✅ (≤ k chuyến) → ans = mid, hi = mid − 1</li>
+      <li>check ❌ (&gt; k chuyến) → lo = mid + 1</li>
+      <li>lo &gt; hi → đáp án = ans</li>
+    </ol>
+  </div>
+
+  <!-- 3e) Separator -->
+  <hr style="margin:20px 0;border:none;border-top:2px dashed var(--border)">
+  <div style="text-align:center;color:var(--text2);font-size:.9rem;font-weight:600;margin-bottom:14px">▼ Mô phỏng tương tác ▼</div>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search + Greedy Check</div>
     <div class="ctrls">
@@ -638,6 +684,7 @@ function goPhase(p){
   document.querySelectorAll('.phase-panel').forEach((e,i)=>e.classList.toggle('active',i===p));
   if(p===0) renderProblemVis();
   if(p===2){renderExNumberLine();initMono();}
+  if(p===3) resetAlgoTrace();
   if(p===4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -853,6 +900,54 @@ function updateMono(D){
     <div class="mono-card ${ok?'ok':'ng'}"><div class="val">${cnt} ${ok?'≤':'>'} ${K}</div>${ok?'Đủ chuyến':'Thiếu chuyến'}</div>
   `;
   renderTrucks('monoTrucks',trips,D,false);
+}
+
+// ===== ALGO TRACE (Phase 3 explanation) =====
+let atIdx12=-1, atTimer12=null;
+const AT_EX=[0,3,4,10,11], AT_D=4, AT_C2=3, AT_K2=2;
+function resetAlgoTrace(){
+  if(atTimer12){clearTimeout(atTimer12);atTimer12=null;}
+  atIdx12=-1;
+  let h='<div class="arr-display">';
+  AT_EX.forEach(v=>{h+=`<div class="arr-item">${v}</div>`;});
+  h+='</div><div style="font-size:.82rem;color:var(--text2);margin-top:4px">D = 4, c = 3, k = 2 — Greedy: mỗi chuyến lấy nhiều nhất có thể</div>';
+  document.getElementById('algoTraceArr').innerHTML=h;
+  document.getElementById('algoTraceSteps').innerHTML='';
+  document.getElementById('algoTraceResult').innerHTML='';
+}
+function playAlgoTrace(){
+  resetAlgoTrace();
+  atIdx12=0;
+  stepAlgoTrace12();
+}
+function stepAlgoTrace12(){
+  const steps=[
+    {hl:[0],desc:'<b>Chuyến 1:</b> bắt đầu tại l=0 (gói 0)',trip:null},
+    {hl:[0,1],desc:'r=1: a[1]−a[0] = 3−0 = 3 ≤ 4 ✓, 2 gói ≤ 3 ✓ → mở rộng',trip:null},
+    {hl:[0,1,2],desc:'r=2: a[2]−a[0] = 4−0 = 4 ≤ 4 ✓, 3 gói = c ✓ → mở rộng',trip:null},
+    {hl:[0,1,2],desc:'r=3: a[3]−a[0] = 10−0 = 10 > 4 ✗ → <b>DỪNG</b>',trip:{pkgs:[0,3,4],cost:4,num:1}},
+    {hl:[3],desc:'<b>Chuyến 2:</b> bắt đầu tại l=3 (gói 10)',trip:null},
+    {hl:[3,4],desc:'r=4: a[4]−a[3] = 11−10 = 1 ≤ 4 ✓, 2 gói ≤ 3 ✓ → mở rộng',trip:null},
+    {hl:[3,4],desc:'r=5: hết dãy → <b>DỪNG</b>',trip:{pkgs:[10,11],cost:1,num:2}},
+  ];
+  if(atIdx12>=steps.length){
+    document.getElementById('algoTraceResult').innerHTML='<div style="margin-top:8px;padding:8px 14px;border-radius:8px;font-weight:700;font-size:.88rem;background:var(--green-bg);color:var(--green)">✅ 2 chuyến ≤ k=2 → check(4) = TRUE → D=4 khả thi!</div>';
+    return;
+  }
+  const s=steps[atIdx12];
+  let ah='<div class="arr-display">';
+  AT_EX.forEach((v,i)=>{ah+=`<div class="arr-item${s.hl.includes(i)?' hl':''}">${v}</div>`;});
+  ah+='</div><div style="font-size:.82rem;color:var(--text2);margin-top:4px">D = 4, c = 3, k = 2</div>';
+  document.getElementById('algoTraceArr').innerHTML=ah;
+  const el=document.getElementById('algoTraceSteps');
+  if(s.trip){
+    const col=COLORS[(s.trip.num-1)*3%COLORS.length];
+    el.innerHTML+=`<div class="truck-row"><div class="truck-label" style="color:${col}">🚚 Chuyến ${s.trip.num}</div><span style="font-size:.82rem">[${s.trip.pkgs.join(', ')}]</span><div class="truck-cost ok">cost = ${s.trip.cost} ≤ 4 ✓</div></div>`;
+  }else{
+    el.innerHTML+=`<div class="log-e info" style="font-size:.82rem;border:none">${s.desc}</div>`;
+  }
+  atIdx12++;
+  atTimer12=setTimeout(stepAlgoTrace12,900);
 }
 
 // ===== BINARY SEARCH + GREEDY =====

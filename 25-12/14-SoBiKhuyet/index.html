@@ -305,6 +305,61 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán BS ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- ── Giải thích cụ thể TRƯỚC mô phỏng tương tác ── -->
+  <div class="p">
+    <div class="pt"><span class="icon">🧩</span>Bài toán con: Đếm số bị khuyết trước vị trí i</div>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>Công thức:</b> <code>f(i) = a[i] − i</code> = số lượng số bị khuyết trong đoạn [1..a[i]]</p>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>Mục tiêu:</b> Tìm <b>i nhỏ nhất</b> sao cho <code>f(i) ≥ k</code>. Khi đó đáp án = <code>k + (i − 1)</code>.</p>
+    <p style="font-size:.88rem">Vì f(i) <b>không giảm</b> → dùng Binary Search tìm vị trí đầu tiên thỏa mãn.</p>
+  </div>
+
+  <div class="p">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ cụ thể: a = [2, 3, 7, 10], k = 5</div>
+    <div style="overflow-x:auto">
+      <table class="cx-table" style="margin:8px 0">
+        <thead><tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+        <tbody>
+          <tr><td><b>a[i]</b></td><td>2</td><td>3</td><td>7</td><td>10</td></tr>
+          <tr><td><b>f(i) = a[i]−i</b></td><td>2−1 = <b>1</b></td><td>3−2 = <b>1</b></td><td>7−3 = <b>4</b></td><td>10−4 = <b>6</b></td></tr>
+          <tr><td><b>f(i) ≥ 5?</b></td><td style="color:var(--red)">1 &lt; 5 ✗</td><td style="color:var(--red)">1 &lt; 5 ✗</td><td style="color:var(--red)">4 &lt; 5 ✗</td><td style="color:var(--green)">6 ≥ 5 ✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--text2)">Vị trí đầu tiên f(i) ≥ 5 là <b>i = 4</b> → Đáp án = 5 + (4−1) = <b>8</b></p>
+  </div>
+
+  <div class="p">
+    <div class="pt"><span class="icon">👣</span>Chạy từng bước Binary Search — k = 5</div>
+    <div id="trace14Box" style="font-size:.85rem"><span style="color:var(--text2)">Nhấn "Tự động chạy" để xem từng bước</span></div>
+    <div class="ctrls" style="margin-top:8px">
+      <button class="btn primary" onclick="autoPlayTrace14()">▶ Tự động chạy</button>
+      <button class="btn" onclick="renderTrace14(0)">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div class="why">
+    <b>Tại sao đáp án = k + (pos − 1)?</b><br>
+    • Trước a[pos] có f(pos) ≥ k số bị khuyết → số bị khuyết thứ k nằm <b>trước</b> a[pos].<br>
+    • Có (pos−1) phần tử của dãy a đứng trước số bị khuyết thứ k.<br>
+    • Vậy trên trục số: vị trí đáp án = k (số bị khuyết) + (pos−1) (số có trong dãy) = <b>k + pos − 1</b>.
+  </div>
+
+  <div class="p" style="background:var(--green-bg);border-color:var(--green)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;padding-left:20px;line-height:1.8">
+      <li>Tính <code>f(i) = a[i] − i</code> (không cần lưu riêng, tính khi cần)</li>
+      <li>Binary Search: <code>lo = 1, hi = n, pos = n+1</code></li>
+      <li>Mỗi bước: <code>mid = (lo+hi)/2</code>, kiểm tra <code>a[mid]−mid ≥ k</code></li>
+      <li>Nếu ≥ k: <code>pos = mid, hi = mid−1</code> (tìm sớm hơn)</li>
+      <li>Nếu &lt; k: <code>lo = mid+1</code> (cần thêm số bị khuyết)</li>
+      <li>Đáp án: <code>k + (pos − 1)</code></li>
+    </ol>
+  </div>
+
+  <hr style="border:none;border-top:2px dashed var(--border);margin:20px 0">
+  <p style="text-align:center;color:var(--text2);font-size:.85rem;margin-bottom:10px">👇 <b>Mô phỏng tương tác</b> — thử với dữ liệu tùy chỉnh</p>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search trên f(i) = a[i] − i</div>
     <p style="font-size:.88rem;margin-bottom:6px">Tìm i <b>đầu tiên</b> sao cho f(i) = a[i] − i ≥ k. Đáp án = k + (i − 1).</p>
@@ -517,7 +572,7 @@ function goPhase(p) {
   if (p === 0) renderPhase0();
   if (p === 1) resetBF();
   if (p === 2) renderPhase2();
-  if (p === 3) resetBSAlgo();
+  if (p === 3) { renderTrace14(0); resetBSAlgo(); }
   if (p === 4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -850,6 +905,44 @@ async function loadSolution() {
   } catch (e) {
     document.getElementById('solContent').innerHTML = `<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
   }
+}
+
+// ===== PHASE 3 TRACE (auto-play walkthrough) =====
+const trace14Data = [
+  {lo:1,hi:4,mid:2,aVal:3,f:1,k:5,ok:false,action:'f(2) = 3−2 = 1 < 5 → lo = 3'},
+  {lo:3,hi:4,mid:3,aVal:7,f:4,k:5,ok:false,action:'f(3) = 7−3 = 4 < 5 → lo = 4'},
+  {lo:4,hi:4,mid:4,aVal:10,f:6,k:5,ok:true,action:'f(4) = 10−4 = 6 ≥ 5 → pos = 4, hi = 3'},
+  {done:true,pos:4,k:5,ans:8}
+];
+
+function renderTrace14(upTo) {
+  let h = '';
+  for (let s = 0; s <= Math.min(upTo, trace14Data.length - 1); s++) {
+    const d = trace14Data[s];
+    if (d.done) {
+      h += `<div style="padding:8px 12px;margin:4px 0;border-radius:6px;background:var(--green-bg);border:1px solid var(--green)">
+        <b>Kết thúc!</b> lo=4 > hi=3 → pos = ${d.pos}<br>Đáp án = ${d.k} + (${d.pos}−1) = <b style="font-size:1.1rem">${d.ans}</b> ✓</div>`;
+    } else {
+      let color = d.ok ? 'var(--green)' : 'var(--red)';
+      h += `<div style="padding:6px 12px;margin:4px 0;border-radius:6px;background:var(--bg3);border-left:3px solid ${color}">
+        <b>Bước ${s+1}:</b> lo=${d.lo}, hi=${d.hi} → mid = ⌊(${d.lo}+${d.hi})/2⌋ = ${d.mid}<br>
+        a[${d.mid}] = ${d.aVal} → <span style="color:${color}">${d.action}</span></div>`;
+    }
+  }
+  if (upTo < 0) h = '<span style="color:var(--text2)">Nhấn "Tự động chạy" để xem từng bước</span>';
+  document.getElementById('trace14Box').innerHTML = h;
+}
+
+function autoPlayTrace14() {
+  renderTrace14(-1);
+  let s = 0;
+  function next() {
+    if (s >= trace14Data.length) return;
+    renderTrace14(s);
+    s++;
+    setTimeout(next, 900);
+  }
+  setTimeout(next, 400);
 }
 
 // ===== INIT =====

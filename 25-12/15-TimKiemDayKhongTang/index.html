@@ -320,6 +320,61 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- ── Giải thích cụ thể TRƯỚC mô phỏng tương tác ── -->
+  <div class="p">
+    <div class="pt"><span class="icon">🧩</span>Bài toán con: findFirst trên dãy không tăng</div>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>Công thức:</b> Trên dãy giảm <code>a[1] ≥ a[2] ≥ ... ≥ a[n]</code>, tìm <b>i nhỏ nhất</b> sao cho <code>a[i] = x</code>.</p>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>Khác biệt so với dãy tăng:</b> Đảo chiều so sánh — số lớn ở trái, nhỏ ở phải.</p>
+    <p style="font-size:.88rem"><b>Xử lý trùng lặp:</b> Khi <code>a[mid] = x</code>, ghi nhận rồi tìm <b>bên trái</b> (<code>hi = mid−1</code>) để tìm vị trí sớm hơn.</p>
+  </div>
+
+  <div class="p">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ cụ thể: a = [10, 8, 8, 5, 3, 3, 1], x = 8</div>
+    <div style="overflow-x:auto">
+      <table class="cx-table" style="margin:8px 0">
+        <thead><tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+        <tbody>
+          <tr><td><b>a[i]</b></td><td>10</td><td style="background:var(--green-bg);color:var(--green);font-weight:700">8</td><td style="background:var(--green-bg);color:var(--green);font-weight:700">8</td><td>5</td><td>3</td><td>3</td><td>1</td></tr>
+          <tr><td><b>= 8?</b></td><td>10 &gt; 8</td><td style="color:var(--green)"><b>= 8 ✓</b></td><td style="color:var(--green)">= 8 ✓</td><td>5 &lt; 8</td><td>3 &lt; 8</td><td>3 &lt; 8</td><td>1 &lt; 8</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--text2)">Có <b>2 vị trí</b> bằng 8 (i=2 và i=3). Cần trả về vị trí <b>đầu tiên: i = 2</b>.</p>
+  </div>
+
+  <div class="p">
+    <div class="pt"><span class="icon">👣</span>Chạy từng bước findFirst — x = 8</div>
+    <div id="trace15Box" style="font-size:.85rem"><span style="color:var(--text2)">Nhấn "Tự động chạy" để xem từng bước</span></div>
+    <div class="ctrls" style="margin-top:8px">
+      <button class="btn primary" onclick="autoPlayTrace15()">▶ Tự động chạy</button>
+      <button class="btn" onclick="renderTrace15(0)">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div class="why">
+    <b>Tại sao khi a[mid] = x lại tìm bên trái (hi = mid−1)?</b><br>
+    • Vì cần vị trí <b>đầu tiên</b> (nhỏ nhất) có giá trị x.<br>
+    • Trên dãy không tăng, các phần tử bằng x nằm <b>liên tiếp</b>.<br>
+    • Ghi nhận ans = mid rồi tìm phía trái: nếu còn phần tử = x ở bên trái, ans sẽ được cập nhật nhỏ hơn.<br>
+    • Nếu không còn, ans giữ nguyên — đúng là vị trí đầu tiên!
+  </div>
+
+  <div class="p" style="background:var(--green-bg);border-color:var(--green)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán findFirst (dãy giảm)</div>
+    <ol style="font-size:.88rem;padding-left:20px;line-height:1.8">
+      <li>Khởi tạo: <code>lo = 1, hi = n, ans = -1</code></li>
+      <li>Mỗi bước: <code>mid = (lo+hi)/2</code></li>
+      <li>Nếu <code>a[mid] = x</code>: ghi <code>ans = mid</code>, tìm sớm hơn: <code>hi = mid−1</code></li>
+      <li>Nếu <code>a[mid] &gt; x</code>: x nhỏ hơn → bên phải: <code>lo = mid+1</code></li>
+      <li>Nếu <code>a[mid] &lt; x</code>: x lớn hơn → bên trái: <code>hi = mid−1</code></li>
+      <li>Trả về <code>ans</code> (−1 nếu không tìm thấy)</li>
+    </ol>
+  </div>
+
+  <hr style="border:none;border-top:2px dashed var(--border);margin:20px 0">
+  <p style="text-align:center;color:var(--text2);font-size:.85rem;margin-bottom:10px">👇 <b>Mô phỏng tương tác</b> — thử với dữ liệu tùy chỉnh</p>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search trên dãy giảm</div>
     <div class="ctrls">
@@ -559,7 +614,7 @@ function goPhase(p){
   if(p===0) renderBarsInit();
   if(p===1) resetBF();
   if(p===2) updateMono(+document.getElementById('monoSlider').value);
-  if(p===3) resetAlgo();
+  if(p===3){renderTrace15(0);resetAlgo();}
   if(p===4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -859,6 +914,44 @@ async function loadSolution(){
   }catch(e){
     document.getElementById('solContent').innerHTML=`<p style="color:var(--red)">Lỗi: ${e.message}. File .md cần nằm cùng thư mục.</p>`;
   }
+}
+
+// ===== PHASE 3 TRACE (auto-play walkthrough) =====
+const trace15Data = [
+  {lo:1,hi:7,mid:4,aM:5,x:8,cmp:'<',action:'a[4] = 5 < 8 → x lớn hơn, bên trái: hi = 3'},
+  {lo:1,hi:3,mid:2,aM:8,x:8,cmp:'=',action:'a[2] = 8 = 8 ✓ → ans = 2, tìm sớm hơn: hi = 1'},
+  {lo:1,hi:1,mid:1,aM:10,x:8,cmp:'>',action:'a[1] = 10 > 8 → x nhỏ hơn, bên phải: lo = 2'},
+  {done:true,ans:2}
+];
+
+function renderTrace15(upTo) {
+  let h = '';
+  for (let s = 0; s <= Math.min(upTo, trace15Data.length - 1); s++) {
+    const d = trace15Data[s];
+    if (d.done) {
+      h += `<div style="padding:8px 12px;margin:4px 0;border-radius:6px;background:var(--green-bg);border:1px solid var(--green)">
+        <b>Kết thúc!</b> lo=2 > hi=1 → Đáp án = <b style="font-size:1.1rem">ans = ${d.ans}</b> (vị trí đầu tiên có giá trị 8) ✓</div>`;
+    } else {
+      let color = d.cmp === '=' ? 'var(--green)' : d.cmp === '>' ? 'var(--orange)' : 'var(--red)';
+      h += `<div style="padding:6px 12px;margin:4px 0;border-radius:6px;background:var(--bg3);border-left:3px solid ${color}">
+        <b>Bước ${s+1}:</b> lo=${d.lo}, hi=${d.hi} → mid = ⌊(${d.lo}+${d.hi})/2⌋ = ${d.mid}<br>
+        <span style="color:${color}">${d.action}</span></div>`;
+    }
+  }
+  if (upTo < 0) h = '<span style="color:var(--text2)">Nhấn "Tự động chạy" để xem từng bước</span>';
+  document.getElementById('trace15Box').innerHTML = h;
+}
+
+function autoPlayTrace15() {
+  renderTrace15(-1);
+  let s = 0;
+  function next() {
+    if (s >= trace15Data.length) return;
+    renderTrace15(s);
+    s++;
+    setTimeout(next, 900);
+  }
+  setTimeout(next, 400);
 }
 
 // ===== INIT =====

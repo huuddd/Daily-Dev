@@ -302,6 +302,52 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- 3a) Explain subproblem -->
+  <div class="p">
+    <div class="pt"><span class="icon">🧩</span>Bài toán con: count(S) làm gì?</div>
+    <p style="font-size:.88rem;margin-bottom:8px"><b>count(S)</b> trả lời: <em>"Có bao nhiêu cặp (i, j) với i &lt; j mà a[i] + a[j] ≤ S?"</em></p>
+    <p style="font-size:.88rem"><b>Cách làm (Two Pointers):</b> Dãy đã sort. Con trỏ <b>l</b> từ đầu, <b>r</b> từ cuối. Nếu a[l]+a[r] ≤ S → tất cả j ∈ (l, r] đều thỏa (vì a[j] ≤ a[r]) → đếm <b>r−l</b> cặp, tăng l. Ngược lại giảm r.</p>
+  </div>
+
+  <!-- 3b) Concrete trace with auto-play -->
+  <div class="p">
+    <div class="pt"><span class="icon">👆</span>Trace cụ thể: count(S=2), dãy [−2, 1, 1, 4], k=4</div>
+    <div id="tpTraceVis"></div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="playTPTrace()">▶ Chạy từng bước</button>
+      <button class="btn" onclick="resetTPTrace()">🔄 Reset</button>
+    </div>
+    <div id="tpTraceSteps"></div>
+    <div id="tpTraceResult"></div>
+  </div>
+
+  <!-- 3c) WHY two pointers correct -->
+  <div class="why">
+    <b>Tại sao Two Pointers đếm đúng và nhanh?</b><br>
+    Dãy đã sort: a[l] ≤ a[l+1] ≤ ... ≤ a[r].<br>
+    • Khi a[l]+a[r] ≤ S → mọi j từ l+1 đến r có a[j] ≤ a[r] → a[l]+a[j] ≤ S → đếm <b>r−l cặp trong O(1)</b>.<br>
+    • Khi a[l]+a[r] > S → a[r] quá lớn, ghép với bất kỳ ai ≥ a[l] cũng > S → giảm r.<br>
+    • l chỉ tăng, r chỉ giảm → tổng <b>O(n)</b> bước — không lặp lại!
+  </div>
+
+  <!-- 3d) Summary -->
+  <div class="p" style="background:var(--green-bg);border-color:var(--green)">
+    <div class="pt"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;line-height:1.8;margin-left:16px">
+      <li><b>Sort</b> dãy a[] tăng dần</li>
+      <li><b>Binary Search</b> trên S ∈ [a[0]+a[1], a[n−2]+a[n−1]]</li>
+      <li>Mỗi mid → gọi <b>count(mid)</b>: two pointers đếm cặp có tổng ≤ mid</li>
+      <li>count ≥ k → ans = mid, hi = mid − 1</li>
+      <li>count &lt; k → lo = mid + 1</li>
+      <li>lo &gt; hi → đáp án = ans</li>
+    </ol>
+  </div>
+
+  <!-- 3e) Separator -->
+  <hr style="margin:20px 0;border:none;border-top:2px dashed var(--border)">
+  <div style="text-align:center;color:var(--text2);font-size:.9rem;font-weight:600;margin-bottom:14px">▼ Mô phỏng tương tác ▼</div>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search + Two Pointers</div>
     <div class="ctrls">
@@ -543,7 +589,7 @@ function goPhase(p) {
   document.querySelectorAll('.phase-panel').forEach((e, i) => e.classList.toggle('active', i === p));
   if (p === 0) renderPhase0();
   if (p === 2) initMono();
-  if (p === 3) resetAlgo();
+  if (p === 3) { resetTPTrace(); resetAlgo(); }
   if (p === 4) updateCX(+document.getElementById('cxN').value);
 }
 
@@ -680,6 +726,55 @@ function updateMono(x) {
     h += `<div class="pair-chip ${isLE ? 'found' : ''}" style="opacity:${isLE ? 1 : .4}"><span class="pair-idx">a[${p.i}]+a[${p.j}]</span><span class="pair-sum">${p.sum}</span></div>`;
   });
   document.getElementById('monoPairs').innerHTML = h;
+}
+
+// ===== TP TRACE (Phase 3 explanation) =====
+let tpTraceIdx=-1, tpTraceTimer=null;
+const TP_EX=[-2,1,1,4], TP_S=2, TP_K=4;
+function resetTPTrace(){
+  if(tpTraceTimer){clearTimeout(tpTraceTimer);tpTraceTimer=null;}
+  tpTraceIdx=-1;
+  renderTPTraceArr(-1,-1,0);
+  document.getElementById('tpTraceSteps').innerHTML='';
+  document.getElementById('tpTraceResult').innerHTML='';
+}
+function renderTPTraceArr(lp,rp,cnt){
+  let h='<div class="tp-row">';
+  TP_EX.forEach((v,i)=>{
+    let cls='tp-cell';
+    if(i===lp) cls+=' tp-l';
+    if(i===rp) cls+=' tp-r';
+    h+=`<div class="${cls}"><div class="tp-val">${v}</div><div class="tp-label">[${i}]</div>`;
+    if(i===lp) h+='<div class="tp-ptr ptr-l">↑ l</div>';
+    if(i===rp) h+='<div class="tp-ptr ptr-r">↑ r</div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+=`<div style="font-size:.82rem;color:var(--text2);margin-top:4px">S = ${TP_S}, cnt = ${cnt}</div>`;
+  document.getElementById('tpTraceVis').innerHTML=h;
+}
+function playTPTrace(){
+  resetTPTrace();
+  tpTraceIdx=0;
+  stepTPTrace();
+}
+function stepTPTrace(){
+  const steps=[
+    {l:0,r:3,cnt:3,desc:'a[0]+a[3] = −2+4 = <b>2 ≤ 2</b> ✅ → cnt += r−l = 3−0 = <b>3</b>, l++',cls:'ok'},
+    {l:1,r:3,cnt:3,desc:'a[1]+a[3] = 1+4 = <b>5 > 2</b> ❌ → r−−',cls:'ng'},
+    {l:1,r:2,cnt:4,desc:'a[1]+a[2] = 1+1 = <b>2 ≤ 2</b> ✅ → cnt += r−l = 2−1 = <b>1</b> (tổng cnt=4), l++',cls:'ok'},
+    {l:2,r:2,cnt:4,desc:'l=2 ≥ r=2 → <b>DỪNG</b>. count(2) = 4',cls:'info'},
+  ];
+  if(tpTraceIdx>=steps.length){
+    document.getElementById('tpTraceResult').innerHTML='<div style="margin-top:8px;padding:8px 14px;border-radius:8px;font-weight:700;font-size:.88rem;background:var(--green-bg);color:var(--green)">✅ count(2) = 4 ≥ k=4 → S=2 khả thi! Đây là đáp án.</div>';
+    return;
+  }
+  const s=steps[tpTraceIdx];
+  renderTPTraceArr(s.l,s.r,s.cnt);
+  const el=document.getElementById('tpTraceSteps');
+  el.innerHTML+=`<div class="log-e ${s.cls}" style="font-size:.82rem;border:none">${s.desc}</div>`;
+  tpTraceIdx++;
+  tpTraceTimer=setTimeout(stepTPTrace,1200);
 }
 
 // ===== PHASE 3: Algorithm (BS + Two Pointers) =====

@@ -311,6 +311,130 @@ h1.title{font-size:1.5rem;text-align:center;margin-bottom:2px;background:linear-
 
 <!-- ===== PHASE 3: Thuật toán ===== -->
 <div class="phase-panel" id="ph3">
+
+  <!-- ① Bài toán con -->
+  <div class="p" style="border-left:4px solid var(--accent)">
+    <div class="pt"><span class="icon">📐</span>Bài toán con: findFirst(target) — Tìm vị trí đầu tiên ≥ target</div>
+    <div style="font-size:.9rem;line-height:1.8">
+      <div style="padding:10px 14px;background:var(--accent-bg);border-radius:8px;border:1px solid var(--accent);margin-bottom:10px">
+        <b>Công thức:</b> Với truy vấn (x, d), đếm phần tử trong đoạn [x−d, x+d]:<br>
+        <div style="text-align:center;font-size:1rem;font-weight:700;margin:6px 0;color:var(--accent)">
+          L = findFirst(x − d) &nbsp;&nbsp;|&nbsp;&nbsp; R = findFirst(x + d + 1) &nbsp;&nbsp;|&nbsp;&nbsp; <span style="color:var(--green)">Đáp án = R − L</span>
+        </div>
+        <span style="font-size:.82rem;color:var(--text2)">findFirst(t) = vị trí đầu tiên có a[i] ≥ t (chính là <b>lower_bound</b>)</span>
+      </div>
+      <b>Trick:</b> Viết 1 hàm <code>findFirst</code>, gọi 2 lần — không cần viết thêm findLast!<br>
+      <b>Vì sao R+1?</b> Vì a[i] nguyên: a[i] &gt; x+d ⟺ a[i] ≥ x+d+1.
+    </div>
+  </div>
+
+  <!-- ② Ví dụ cụ thể với số -->
+  <div class="p">
+    <div class="pt"><span class="icon">🔢</span>Ví dụ cụ thể — a = [−3, −1, −1, 5, 8], x = 0, d = 1</div>
+    <div style="font-size:.85rem;color:var(--text2);margin-bottom:10px">
+      Đoạn tìm: [x−d, x+d] = [−1, 1]. Cần đếm phần tử a[i] ∈ [−1, 1].
+    </div>
+
+    <!-- findFirst(-1) trace -->
+    <div style="margin-bottom:14px">
+      <div style="font-weight:700;font-size:.9rem;color:var(--accent);margin-bottom:6px">🔵 Lần 1: findFirst(−1) — tìm biên trái L</div>
+      <table class="cx-table" style="font-size:.82rem">
+        <thead><tr><th>Bước</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th><th>≥ −1?</th><th>Hành động</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td><td>0</td><td>4</td><td style="color:var(--yellow);font-weight:700">2</td>
+            <td>−1</td><td style="color:var(--green);font-weight:700">✅ −1 ≥ −1</td>
+            <td>ans=2, hi=1</td>
+          </tr>
+          <tr>
+            <td>2</td><td>0</td><td>1</td><td style="color:var(--yellow);font-weight:700">0</td>
+            <td>−3</td><td style="color:var(--red);font-weight:700">❌ −3 &lt; −1</td>
+            <td>lo=1</td>
+          </tr>
+          <tr>
+            <td>3</td><td>1</td><td>1</td><td style="color:var(--yellow);font-weight:700">1</td>
+            <td>−1</td><td style="color:var(--green);font-weight:700">✅ −1 ≥ −1</td>
+            <td>ans=1, hi=0</td>
+          </tr>
+          <tr><td colspan="7" style="text-align:center;color:var(--accent);font-weight:700">lo=1 &gt; hi=0 → L = 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- findFirst(2) trace -->
+    <div style="margin-bottom:10px">
+      <div style="font-weight:700;font-size:.9rem;color:var(--purple);margin-bottom:6px">🟣 Lần 2: findFirst(2) — tìm biên phải R (target = x+d+1 = 0+1+1 = 2)</div>
+      <table class="cx-table" style="font-size:.82rem">
+        <thead><tr><th>Bước</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th><th>≥ 2?</th><th>Hành động</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td><td>0</td><td>4</td><td style="color:var(--yellow);font-weight:700">2</td>
+            <td>−1</td><td style="color:var(--red);font-weight:700">❌ −1 &lt; 2</td>
+            <td>lo=3</td>
+          </tr>
+          <tr>
+            <td>2</td><td>3</td><td>4</td><td style="color:var(--yellow);font-weight:700">3</td>
+            <td>5</td><td style="color:var(--green);font-weight:700">✅ 5 ≥ 2</td>
+            <td>ans=3, hi=2</td>
+          </tr>
+          <tr><td colspan="7" style="text-align:center;color:var(--purple);font-weight:700">lo=3 &gt; hi=2 → R = 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Kết quả -->
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--green-bg);border:1px solid var(--green);border-radius:8px;font-size:.9rem">
+      <span style="font-size:1.3rem">🎯</span>
+      <span><b>Đáp án = R − L = 3 − 1 = 2</b> (phần tử a[1]=−1, a[2]=−1 nằm trong [−1, 1])</span>
+    </div>
+  </div>
+
+  <!-- ③ Walkthrough trực quan -->
+  <div class="p">
+    <div class="pt"><span class="icon">👣</span>Walkthrough trực quan</div>
+    <div style="font-size:.88rem;line-height:1.9">
+      <div style="display:flex;gap:3px;margin:8px 0;flex-wrap:wrap">
+        <div class="arr-cell out" style="min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:600;border:2px solid var(--border);opacity:.4"><span style="font-size:.6rem;color:var(--text3);position:absolute;top:1px;left:4px">0</span>−3</div>
+        <div class="arr-cell in-range" style="min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:600;border:2px solid var(--green);background:var(--green-bg);color:var(--green)"><span style="font-size:.6rem;color:var(--text3);position:absolute;top:1px;left:4px">1</span>−1</div>
+        <div class="arr-cell in-range" style="min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:600;border:2px solid var(--green);background:var(--green-bg);color:var(--green)"><span style="font-size:.6rem;color:var(--text3);position:absolute;top:1px;left:4px">2</span>−1</div>
+        <div class="arr-cell out" style="min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:600;border:2px solid var(--border);opacity:.4"><span style="font-size:.6rem;color:var(--text3);position:absolute;top:1px;left:4px">3</span>5</div>
+        <div class="arr-cell out" style="min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:600;border:2px solid var(--border);opacity:.4"><span style="font-size:.6rem;color:var(--text3);position:absolute;top:1px;left:4px">4</span>8</div>
+      </div>
+      <div style="display:flex;gap:12px;font-size:.82rem;color:var(--text2);margin:4px 0">
+        <span>↑ <b style="color:var(--accent)">L=1</b></span>
+        <span style="margin-left:36px">↑ <b style="color:var(--purple)">R=3</b></span>
+      </div>
+      <div style="margin-top:6px;padding:6px 10px;background:var(--bg3);border-radius:6px;font-size:.85rem">
+        Phần tử từ index <b style="color:var(--accent)">L=1</b> đến <b style="color:var(--purple)">R−1=2</b> nằm trong [−1, 1] → đếm = R − L = <b style="color:var(--green)">2</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ WHY box -->
+  <div class="why">
+    <b>Tại sao dùng findFirst 2 lần là đủ?</b><br>
+    • Dãy đã sắp xếp → phần tử trong [L, R] nằm <b>liên tiếp</b> nhau<br>
+    • findFirst(x−d) = vị trí đầu tiên ≥ x−d → biên trái<br>
+    • findFirst(x+d+1) = vị trí đầu tiên &gt; x+d → biên phải (tất cả trước đó ≤ x+d)<br>
+    • Hiệu hai vị trí = số phần tử trong đoạn → <b>O(log N)</b> thay vì O(N)
+  </div>
+
+  <!-- ⑤ Tóm tắt các bước -->
+  <div class="p" style="background:var(--green-bg);border-color:var(--green)">
+    <div class="pt" style="color:var(--green)"><span class="icon">📋</span>Tóm tắt thuật toán</div>
+    <ol style="font-size:.88rem;line-height:1.9;margin-left:16px">
+      <li><b>Tiền xử lý:</b> Sắp xếp mảng a — O(N log N), chỉ 1 lần</li>
+      <li><b>Mỗi truy vấn (x, d):</b> Tính L = x−d, R = x+d</li>
+      <li><b>Gọi findFirst(L):</b> BS tìm vị trí đầu tiên có a[i] ≥ L → left_idx</li>
+      <li><b>Gọi findFirst(R+1):</b> BS tìm vị trí đầu tiên có a[i] ≥ R+1 → right_idx</li>
+      <li><b>Đáp án:</b> right_idx − left_idx</li>
+    </ol>
+  </div>
+
+  <!-- ⑥ Đường phân cách -->
+  <hr style="border:none;border-top:2px dashed var(--border);margin:20px 0">
+  <div style="text-align:center;font-size:.85rem;color:var(--text2);margin-bottom:14px">▼ Mô phỏng tương tác — tự chạy hoặc bước từng bước ▼</div>
+
   <div class="p">
     <div class="pt"><span class="icon">🔍</span>Binary Search — findFirst (lower_bound)</div>
     <div class="query-card">
