@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Buổi 5 — Chặt tam phân — Lý thuyết chi tiết</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#38bdf8;--accent2:#818cf8;--accent3:#a78bfa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--border:#475569}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding:12px;max-width:1100px;margin:0 auto;line-height:1.7}
+.hdr{text-align:center;padding:20px 0 4px;font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{text-align:center;color:var(--txt2);font-size:.88rem;margin-bottom:14px}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tab{padding:8px 12px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.8rem;color:var(--txt2);transition:.2s;white-space:nowrap}
+.tab:hover{background:var(--card2)}
+.tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:20px}
+.tc.on{display:block}
+/* Markdown render styles */
+.md h1,.md h2,.md h3,.md h4{color:var(--accent);margin:18px 0 8px;line-height:1.3}
+.md h1{font-size:1.4rem;border-bottom:2px solid var(--accent);padding-bottom:6px}
+.md h2{font-size:1.2rem;border-bottom:1px solid var(--border);padding-bottom:4px}
+.md h3{font-size:1.05rem}
+.md h4{font-size:.95rem;color:var(--accent2)}
+.md p{margin:6px 0}
+.md blockquote{border-left:4px solid var(--accent2);padding:10px 16px;margin:10px 0;border-radius:0 8px 8px 0;font-size:.9rem}
+.md blockquote:has(> p:first-child > strong:first-child){background:rgba(30,27,75,.5)}
+.md blockquote p{margin:3px 0}
+.md pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.82rem;line-height:1.6}
+.md code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.85rem}
+.md p>code,.md li>code,.md td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.82rem}
+.md table{border-collapse:collapse;margin:10px 0;width:100%}
+.md th{background:var(--card2);padding:8px 12px;border:1px solid var(--border);font-size:.85rem;color:var(--accent)}
+.md td{padding:6px 12px;border:1px solid var(--border);font-size:.85rem}
+.md hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+.md ul,.md ol{margin:6px 0 6px 20px}
+.md li{margin:3px 0}
+.md strong{color:var(--warn)}
+/* Special quote styles */
+.md blockquote:has(> p:first-child){line-height:1.65}
+/* Viz panel */
+.viz{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.viz-title{font-weight:700;font-size:.92rem;margin-bottom:8px;color:var(--accent);display:flex;align-items:center;gap:6px}
+canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{font-size:.82rem;color:var(--txt2)}
+input[type=range]{width:180px;accent-color:var(--accent)}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
+.btn.primary{background:var(--accent);color:#0f172a}
+.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+.btn.sec:hover{background:var(--border)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:220px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600;margin:2px}
+.stat.ok{background:#052e16;color:#86efac}
+.stat.fail{background:#450a0a;color:#fca5a5}
+.stat.info{background:#172554;color:#93c5fd}
+.grid-wrap{overflow-x:auto}
+table.grid{border-collapse:collapse;margin:6px auto}
+table.grid td{width:44px;height:44px;border:1px solid var(--border);text-align:center;font-size:.75rem;transition:.3s}
+table.grid td.police{background:var(--err);color:#fff;font-weight:700}
+table.grid td.cover{background:rgba(56,189,248,.15);border-color:var(--accent)}
+table.grid td.assigned{background:rgba(34,197,94,.25);border-color:var(--ok)}
+table.grid td.hd{background:var(--card);font-weight:700;color:var(--accent);border:none;font-size:.7rem}
+.heap-vis{display:flex;gap:5px;flex-wrap:wrap;min-height:38px;padding:6px;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin:6px 0}
+.heap-item{padding:5px 10px;border-radius:6px;font-weight:700;font-size:.8rem;animation:popIn .3s;color:#fff}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.flex-row{display:flex;gap:12px;flex-wrap:wrap}.flex-row>*{flex:1;min-width:260px}
+.segment{display:flex;align-items:center;gap:4px;margin:2px 0;font-size:.78rem}
+.seg-bar{height:18px;border-radius:4px;min-width:18px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div class="hdr">Buổi 5 — Chặt tam phân & Sửa bài Binary Search nâng cao</div>
+<div class="sub">Tháng 2 — Basic Technique · Giảng viên: Đinh Nguyên Khôi</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🔍 1. Hidden Number</div>
+<div class="tab" onclick="switchTab(1)">🏋️ 2. Workout</div>
+<div class="tab" onclick="switchTab(2)">🏢 3. MOVE12</div>
+<div class="tab" onclick="switchTab(3)">📐 4. Ternary Search</div>
+<div class="tab" onclick="switchTab(4)">🏃 5. Race Time</div>
+<div class="tab" onclick="switchTab(5)">🔴🔵 6. Devu</div>
+<div class="tab" onclick="switchTab(6)">📝 Đúc kết</div>
+</div>
+
+<div class="tc on" id="tc0"><div class="md" id="md0"></div></div>
+<div class="tc" id="tc1"><div class="md" id="md1"></div></div>
+<div class="tc" id="tc2">
+  <div class="md" id="md2"></div>
+  <div class="viz" id="moveViz">
+    <div class="viz-title">🎮 Mô phỏng tương tác — Greedy + Min Heap</div>
+    <div class="ctrls">
+      <label>Thời gian T = <b id="tVal">6</b></label>
+      <input type="range" id="tSlider" min="0" max="15" value="6" oninput="updateMOVE()">
+      <button class="btn primary" onclick="runGreedy()">▶ Chạy Greedy</button>
+      <button class="btn sec" onclick="resetGreedy()">↺ Reset</button>
+    </div>
+    <div class="grid-wrap"><table class="grid" id="gridTable"></table></div>
+    <h4 style="color:var(--accent);margin:10px 0 4px">Đoạn thống trị (sắp theo L)</h4>
+    <div id="segVis"></div>
+    <hr>
+    <div class="flex-row">
+      <div>
+        <h4 style="color:var(--accent)">Min Heap</h4>
+        <div class="heap-vis" id="heapVis"><span style="color:var(--txt2);font-size:.8rem">(trống)</span></div>
+        <div style="margin-top:4px"><span class="stat info" id="colStat">Cột: —</span> <span class="stat info" id="ptrStat">p: 1</span></div>
+      </div>
+      <div>
+        <h4 style="color:var(--accent)">Nhật ký Greedy</h4>
+        <div class="log" id="greedyLog"><span class="log-e info">Nhấn ▶ Chạy Greedy</span></div>
+      </div>
+    </div>
+    <div class="ctrls" style="margin-top:8px">
+      <button class="btn primary" id="stepBtn" onclick="stepGreedy()" disabled>⏭ Bước tiếp</button>
+      <button class="btn sec" id="autoBtn" onclick="autoGreedy()" disabled>⏩ Tự động</button>
+      <span class="stat" id="resultStat" style="display:none"></span>
+    </div>
+    <h4 style="color:var(--accent);margin:10px 0 4px">BS tổng quan — T nào pass / fail?</h4>
+    <canvas id="bsCanvas" width="700" height="90"></canvas>
+  </div>
+</div>
+<div class="tc" id="tc3"><div class="md" id="md3"></div></div>
+<div class="tc" id="tc4">
+  <div class="md" id="md4"></div>
+  <div class="viz">
+    <div class="viz-title">🎮 Mô phỏng tương tác — Đồ thị vị trí & Hàm f(t)</div>
+    <div class="ctrls">
+      <label>t = <b id="raceT">0.0</b></label>
+      <input type="range" id="raceTSlider" min="0" max="1000" value="0" oninput="updateRace()">
+    </div>
+    <canvas id="raceCanvas" width="700" height="280"></canvas>
+    <h4 style="color:var(--accent);margin:10px 0 4px">Hàm f(t) = max - min — Đường cong Unimodal</h4>
+    <canvas id="fCanvas" width="700" height="200"></canvas>
+    <div class="ctrls">
+      <button class="btn primary" onclick="runTernary()">▶ Ternary Search</button>
+      <button class="btn sec" onclick="resetTernary()">↺ Reset</button>
+      <span class="stat info" id="ternResult"></span>
+    </div>
+    <div class="log" id="ternLog" style="max-height:180px"><span class="log-e info">Nhấn ▶ để chạy</span></div>
+  </div>
+</div>
+<div class="tc" id="tc5">
+  <div class="md" id="md5"></div>
+  <div class="viz">
+    <div class="viz-title">🎮 Mô phỏng tương tác — Trục số & Vạch mức</div>
+    <div class="ctrls">
+      <label>Vạch mức X = <b id="threshVal">5</b></label>
+      <input type="range" id="threshSlider" min="-2" max="15" value="5" oninput="updateDevu()">
+    </div>
+    <canvas id="devuCanvas" width="700" height="180"></canvas>
+    <h4 style="color:var(--accent);margin:10px 0 4px">Hàm cost(X)</h4>
+    <canvas id="costCanvas" width="700" height="200"></canvas>
+    <div class="ctrls">
+      <button class="btn primary" onclick="runDevuTern()">▶ Ternary Search</button>
+      <button class="btn sec" onclick="resetDevuTern()">↺ Reset</button>
+      <span class="stat info" id="devuResult"></span>
+    </div>
+    <h4 style="color:var(--accent);margin:10px 0 4px">Bar chart chi phí kéo từng phần tử</h4>
+    <canvas id="devuBarCanvas" width="700" height="160"></canvas>
+  </div>
+</div>
+<div class="tc" id="tc6"><div class="md" id="md6"></div></div>
+
+<script>
+// ==================== CONTENT ====================
+const CONTENT = {};
+
+CONTENT[0] = `
+## Phần 1: Sửa bài về nhà — Binary Search
+
+### 1. Hidden Number — Lập trình tương tác cơ bản
+
+#### 1.1. Đề bài
+
+Cho một con số \`x\` đang được ẩn, biết \`1 ≤ x ≤ 10⁹\`.
+
+Ta được phép hỏi hệ thống: hỏi một số \`y\`:
+- Nếu \`x > y\` → hệ thống trả lời **YES**
+- Nếu \`x ≤ y\` → hệ thống trả lời **NO**
+
+**Hỏi:** Số \`x\` là số nào? Biết ta được phép hỏi **không quá 30 câu hỏi**.
+
+#### 1.2. Phân tích — Tại sao dùng Binary Search?
+
+> 👨‍🏫 **Giảng viên:** "Thật ra mọi người lúc mới học về lập trình tương tác thì bài để khởi động nên là bài toán này — đây thường là bài dễ nhất khi mới bắt đầu học lập trình tương tác."
+
+Nhận xét quan trọng: **30 câu hỏi** → \`log₂(10⁹) ≈ 28\` → vừa đủ dùng Binary Search!
+
+> 🎯 **Nhận xét:** Mỗi lần hỏi, ta chia đôi không gian tìm kiếm. Sau 30 lần hỏi, không gian từ \`10⁹\` thu hẹp xuống còn \`10⁹ / 2³⁰ < 1\` → chắc chắn tìm được.
+
+#### 1.3. Ý tưởng — Mã giả
+
+\`\`\`
+Đặt lo = 1, hi = 10^9
+
+while lo <= hi:
+    mid = (lo + hi) / 2
+    Hỏi số mid
+
+    Nếu câu trả lời là YES (x > mid):
+        lo = mid + 1
+    Nếu câu trả lời là NO (x <= mid):
+        ans = mid          // ghi nhận — có thể x = mid
+        hi = mid - 1
+\`\`\`
+
+> 💡 **Tại sao gán \`ans = mid\` khi nhận NO?** Vì NO nghĩa là \`x ≤ mid\` — bao gồm cả trường hợp \`x = mid\`. Cho nên khi thấy NO, ta ghi nhận \`ans = mid\` rồi tiếp tục tìm trên miền nhỏ hơn.
+
+#### 1.4. Độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Số câu hỏi | O(log₂(10⁹)) ≈ 30 |
+
+#### 1.5. Liên hệ
+
+Bài này là phiên bản đơn giản nhất của **lập trình tương tác** (Interactive Programming). So với bài Hidden Integer ở buổi trước (cùng ý tưởng), bài này là bài khởi động lý tưởng cho người mới làm quen với tương tác.
+`;
+
+CONTENT[1] = `
+### 2. Workout — BS trên kết quả + Greedy đếm
+
+#### 2.1. Đề bài
+
+Có một khóa học với \`N\` bài thể dục, các bài đã được sắp xếp **tăng dần** theo độ khó:
+
+\`\`\`
+a[1] < a[2] < ... < a[N]
+\`\`\`
+
+**Độ khó của khóa học** = \`max(a[i+1] - a[i])\` — chênh lệch lớn nhất giữa 2 bài liên tiếp.
+
+Ta được phép **thêm tối đa K bài** thể dục nữa (độ khó tùy chọn, nhưng vẫn phải giữ dãy tăng dần).
+
+**Hỏi:** Độ khó nhỏ nhất có thể của khóa học sau khi thêm?
+
+#### 2.2. Ví dụ minh họa
+
+\`\`\`
+a = [20, 40, 80, 95, 104]
+K = 2
+
+Độ khó ban đầu = max(20, 40, 15, 9) = 40 (khoảng cách 40→80).
+
+Chèn thêm 2 bài: [20, 40, 60, 80, 81, 95, 104]
+Chênh lệch: 20, 20, 20, 1, 14, 9
+Độ khó mới = max = 20
+\`\`\`
+
+#### 2.3. Nhận xét mấu chốt — Tại sao dùng BS trên kết quả?
+
+> 👨‍🏫 **Giảng viên:** "Mọi người thấy: ta càng muốn giảm độ khó → càng khó để chèn. Muốn độ khó bằng 10 thì khó hơn rất nhiều so với muốn độ khó bằng 20."
+
+> 🎯 **Nhận xét:** Hàm \`check(D)\` = "liệu có thể đạt độ khó ≤ D bằng cách chèn ≤ K bài?" có tính chất **đơn điệu**:
+> - D lớn → dễ thỏa mãn (ít bài cần chèn)
+> - D nhỏ → khó thỏa mãn (nhiều bài cần chèn)
+>
+> → **Chặt nhị phân kết quả** trên D!
+
+#### 2.4. Hàm check(D) — Đếm số bài cần chèn
+
+Giả sử muốn độ khó của khóa học là D. Ta đếm **ít nhất** bao nhiêu bài cần chèn:
+
+\`\`\`
+num = 0
+for i: 0 -> N-2:
+    gap = a[i+1] - a[i]
+    num += gap / D
+    nếu gap chia hết cho D:
+        num--      // ⚠️ BẪY: trường hợp đặc biệt
+\`\`\`
+
+So sánh: \`num ≤ K\` → thỏa mãn.
+
+#### 2.5. Minh họa — Thử D = 18
+
+> 👨‍🏫 **Giảng viên:** "Ví dụ bây giờ mọi người muốn độ khó là bằng 18..."
+
+\`\`\`
+a = [20, 40, 80, 95, 104], D = 18
+
+Khoảng 20 → 40 (gap = 20):
+  20 ÷ 18 = 1 → chèn 1 bài: [20, 38, 40]
+  Khoảng cách: 18, 2 ✓
+
+Khoảng 40 → 80 (gap = 40):
+  40 ÷ 18 = 2 → chèn 2 bài: [40, 58, 76, 80]
+  Khoảng cách: 18, 18, 4 ✓
+
+Khoảng 80 → 95 (gap = 15):
+  15 < 18 → không cần chèn ✓
+
+Khoảng 95 → 104 (gap = 9):
+  9 < 18 → không cần chèn ✓
+
+Tổng bài cần chèn: 1 + 2 + 0 + 0 = 3 bài
+Nhưng K = 2 → không đủ! → D = 18 KHÔNG thỏa mãn ✗
+\`\`\`
+
+> 💡 **Tại sao?** Ta cần ít nhất 3 bài để đạt được độ khó ≤ 18, trong khi chỉ được phép chèn tối đa 2 bài.
+
+#### 2.6. Cái bẫy — Trường hợp chia hết
+
+> 👨‍🏫 **Giảng viên:** "Ở đây có một cái bẫy cho mọi người. Ví dụ D = 20, khoảng cách 40 đến 80 là 40. Lấy 40 ÷ 20 = 2, nhưng thật ra chỉ cần chèn 1 bài là 60 vào. Tại sao? Vì 60 cách 40 đúng 20, và 60 cách 80 cũng đúng 20."
+
+Giải thích chi tiết:
+
+\`\`\`
+a[i] = 40, a[i+1] = 80, D = 20
+
+Nếu tính: (80 - 40) / 20 = 2 → tưởng cần chèn 2 bài
+Thực tế: chỉ cần chèn 60 → [40, 60, 80]
+         Khoảng cách: 20, 20 ✓
+
+Lý do: khi gap chia hết cho D, bài cuối cùng được chèn
+       sẽ cách bài a[i+1] đúng D → không cần chèn thêm.
+\`\`\`
+
+> 💡 **Công thức đúng:** Với mỗi cặp \`(a[i], a[i+1])\`:
+> \`cần_chèn = ceil(gap / D) - 1 = (gap - 1) / D\` (chia lấy phần nguyên)
+
+#### 2.7. Trace minh họa Binary Search
+
+\`\`\`
+a = [20, 40, 80, 95, 104], K = 2
+BS: lo = 1, hi = 84 (gap lớn nhất ban đầu)
+
+--- mid = 42 ---
+  gap(20,40)=20: (20-1)/42=0 | gap(40,80)=40: (40-1)/42=0
+  gap(80,95)=15: (15-1)/42=0 | gap(95,104)=9: (9-1)/42=0
+  num = 0 ≤ 2 ✓ → ans = 42, hi = 41
+
+--- mid = 21 ---
+  gap(40,80)=40: (40-1)/21=1 | còn lại = 0
+  num = 1 ≤ 2 ✓ → ans = 21, hi = 20
+
+--- mid = 10 ---
+  (20-1)/10=1 | (40-1)/10=3 | (15-1)/10=1 | (9-1)/10=0
+  num = 5 > 2 ✗ → lo = 11
+
+--- mid = 15 ---
+  (20-1)/15=1 | (40-1)/15=2 | 0 | 0
+  num = 3 > 2 ✗ → lo = 16
+
+--- mid = 18 ---
+  (20-1)/18=1 | (40-1)/18=2 | 0 | 0
+  num = 3 > 2 ✗ → lo = 19
+
+--- mid = 20 ---
+  (20-1)/20=0 | (40-1)/20=1 | 0 | 0
+  num = 1 ≤ 2 ✓ → ans = 20, hi = 19
+
+→ Kết quả: ans = 20 ✓
+\`\`\`
+
+#### 2.8. Mã giả tổng hợp
+
+\`\`\`
+sort(a)                     // dãy đã tăng (đề cho sẵn)
+lo = 1
+hi = max(a[i+1] - a[i])    // gap lớn nhất ban đầu
+
+while lo <= hi:
+    mid = (lo + hi) / 2
+    num = 0
+    for i: 0 -> N-2:
+        num += (a[i+1] - a[i] - 1) / mid
+
+    if num <= K:
+        ans = mid
+        hi = mid - 1
+    else:
+        lo = mid + 1
+
+return ans
+\`\`\`
+
+#### 2.9. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Binary Search | O(log(maxGap)) |
+| Hàm check | O(N) |
+| **Tổng** | **O(N · log(maxGap))** |
+`;
+
+CONTENT[2] = `
+### 3. MOVE12 — VOI 2012 Bài 3 (Trùm cuối)
+
+#### 3.1. Đề bài
+
+Có một bản đồ thành phố là một hình vuông **N hàng N cột**. Có \`N\` ông cảnh sát:
+- Ông thứ \`i\` ở **cột \`a[i]\`** và ở **hàng \`i\`**, vận tốc \`t[i]\` **phút/cột** (chỉ di chuyển theo hàng)
+
+Điều động sao cho **mỗi cột phải được thống trị bởi đúng 1 ông** cảnh sát.
+
+**Hỏi:** Thời gian nhỏ nhất để tất cả cảnh sát hoàn thành? (Thời gian = thời gian của ông **chậm nhất**)
+
+#### 3.2. Ví dụ minh họa
+
+\`\`\`
+N = 6
+Cảnh sát:  1    2    3    4    5    6
+Cột a[i]:  2    2    1    2    5    1
+Tốc t[i]:  3    6   10    1    2    7
+
+Phương án: Ông 1→cột 4 (6p), Ông 2→cột 3 (6p), Ông 3→cột 1 (0p),
+           Ông 4→cột 6 (4p), Ông 5→cột 5 (0p), Ông 6→cột 2 (7p)
+Thời gian = max(6,6,0,4,0,7) = 7 phút
+\`\`\`
+
+#### 3.3. Nhận xét mấu chốt — Đảo ngược bài toán
+
+> 👨‍🏫 **Giảng viên:** "Thật ra mọi người mà đi giải bài toán này theo kiểu tìm chiến thuật để thời gian lớn nhất nhỏ nhất có thể — rất khó. Nhưng mọi người hãy nhìn ở một góc độ khác."
+
+> 🎯 **Nhận xét máu chốt:** Giả sử ta có một **đồng hồ bấm giờ** với thời gian T:
+> - T càng nhỏ → càng **khó** hoàn thành
+> - T càng lớn → càng **dễ** hoàn thành
+>
+> → **Chặt nhị phân trên thời gian T!**
+
+> 👨‍🏫 **Giảng viên:** "Thay vì tìm chiến thuật để thời gian lớn nhất nhỏ nhất, hãy đặt cái thời gian T rồi hỏi: liệu trong T phút mấy ông này có hoàn thành được không?"
+
+#### 3.4. Chuyển đổi — Với thời gian T, mỗi ông thống trị đoạn nào?
+
+Với mỗi ông cảnh sát \`i\`:
+- Lượng cột tối đa: \`x = T / t[i]\` (chia lấy phần nguyên)
+- Đoạn thống trị: \`[max(1, a[i]-x), min(N, a[i]+x)]\`
+
+**Bài toán con:** Cho \`N\` đoạn \`[L[i], R[i]]\`. Mỗi đoạn chọn **1 phần tử** sao cho các phần tử **đôi một khác nhau**.
+
+> 👨‍🏫 **Giảng viên:** "Cái bài toán này nè, mọi người có thấy quen không? Thật ra trong danh sách bài làm thêm buổi tutor, mình có cho mọi người bài 'Chọn số phân biệt' — chính là bài toán con này đó!"
+
+#### 3.5. Giải bài toán con — Greedy + Min Heap
+
+**Bước 1 — Nhận xét: không cần bảo toàn thứ tự cảnh sát**
+
+> 👨‍🏫 **Giảng viên:** "Thật ra mấy ông cảnh sát đâu có cần bảo toàn thứ tự — ông số 1, ông số 2 làm gì đâu. Cái chúng ta cần xác định là mỗi cột có được một ông thống trị hay không. Cho nên mọi người có quyền đảo thứ tự lại."
+
+**Bước 2 — Ý tưởng Greedy: chọn đoạn tiết kiệm nhất**
+
+> 👨‍🏫 **Giảng viên:** "Mình đang có 5 cái ứng cử viên để bốc ra một số dành cho cột 1. Theo mọi người mình nên chọn ứng cử viên nào? — [1,1] đúng rồi! Tại sao? Hổng lẽ mọi người đi chọn đoạn [1,6] — nếu chọn đoạn [1,6] thì cực kỳ phí phạm, bởi vì đoạn [1,6] còn thống trị được tới cột 2,3,4,5,6 ở đằng sau. Cho nên mọi người nên chọn tiết kiệm càng tốt."
+
+> 🎯 **Nguyên tắc:** Luôn chọn đoạn có **đầu R nhỏ nhất** → ưu tiên tiết kiệm nhất có thể.
+
+**Bước 3 — Kỹ thuật Two Pointer + Min Heap**
+
+> 👨‍🏫 **Giảng viên:** "Mọi người sắp xếp lại các đoạn tăng dần theo đầu L. Với mỗi cột, cái pointer không phải duyệt lại từ đầu mà nó cứ tăng dần tăng dần — giống kiểu two pointer."
+
+\`\`\`
+Sắp xếp các đoạn tăng dần theo đầu L
+
+Đặt con trỏ p = 1          // two pointer: chỉ tăng, không duyệt lại
+Tạo Min Heap (kho)
+
+for c: 1 → N:                      // duyệt từng cột
+    // Đưa tất cả đoạn có L ≤ c vào kho (p chỉ tăng!)
+    while p ≤ N và L[p] ≤ c:
+        Đưa R[p] vào Min Heap      // chỉ cần lưu đầu right
+        p++
+
+    if kho rỗng hoặc kho.top() < c:
+        → Kết luận: KHÔNG làm được
+        break
+    else:
+        kho.pop()                   // lấy đoạn có R nhỏ nhất
+\`\`\`
+
+> 💡 **Tại sao kiểm tra \`kho.top() < c\`?** Nếu lấy ra thằng nhỏ nhất mà nó nhỏ hơn cột hiện tại \`c\`, nghĩa là có một đoạn không kéo được tới cột \`c\`. Mà ta có N đoạn và N cột — toàn bộ đoạn đều phải được sử dụng. Nếu chỉ cần 1 đoạn không sử dụng được → chắc chắn không thể chọn đủ N số phân biệt.
+
+> 👨‍🏫 **Giảng viên:** "Mọi người phải hiểu: ở đây chỉ có N đoạn và muốn thống trị N cột — toàn bộ các đoạn đều phải được sử dụng. Cho nên nếu chỉ cần một đoạn không sử dụng được, coi như chắc chắn không thể nào chọn được luôn."
+
+#### 3.6. Trace — check(T = 7) ✓
+
+\`\`\`
+6 đoạn (T=7): [1,4] [1,3] [1,1] [1,6] [2,6] [1,2]
+Sắp theo L:   [1,1] [1,2] [1,3] [1,4] [1,6] [2,6]
+
+c=1: +heap R={1,2,3,4,6} → top=1≥1 ✓ → pop 1 → heap={2,3,4,6}
+c=2: +heap R=6 → {2,3,4,6,6} → top=2≥2 ✓ → pop 2 → heap={3,4,6,6}
+c=3: → top=3≥3 ✓ → pop 3 → heap={4,6,6}
+c=4: → top=4≥4 ✓ → pop 4 → heap={6,6}
+c=5: → top=6≥5 ✓ → pop 6 → heap={6}
+c=6: → top=6≥6 ✓ → pop 6 → heap={}
+
+→ check(7) = true ✓
+\`\`\`
+
+#### 3.7. Trace — check(T = 6) ✗
+
+\`\`\`
+Với T=6: Ông 3: 6/10=0 → [1,1]; Ông 6: 6/7=0 → [1,1]
+→ 2 ông chỉ thống trị cột 1 — nhưng cột 1 chỉ cần 1!
+
+c=1: +heap R={4,3,1,6,1} → top=1≥1 ✓ → pop 1 → heap={1,3,4,6}
+c=2: +heap R=6 → {1,3,4,6,6} → top=1 < 2 ✗ → FAIL!
+
+→ check(6) = false
+\`\`\`
+
+#### 3.8. Cận chặt nhị phân
+
+> 👨‍🏫 **Giảng viên:** "Nhiều bạn không giải được bài toán này là bởi vì đặt cận dưới \`lo = 1\`. Thật ra \`lo = 0\`! Tại sao? Vì có thể đề cố tình cho ngay từ đầu N ông cảnh sát đã ở các cột khác nhau rồi — không cần chạy, thời gian = 0."
+
+\`\`\`
+lo = 0                    // ⚠️ Không phải lo = 1!
+hi = N × max(t[i])        // N ≤ 10⁴, t[i] ≤ 10⁴ → hi ≤ 10⁸
+
+while lo <= hi:
+    mid = (lo + hi) / 2
+    if check(mid):        // dùng thuật toán greedy + min heap
+        ans = mid
+        hi = mid - 1
+    else:
+        lo = mid + 1
+\`\`\`
+
+#### 3.9. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Binary Search | O(log(N · maxT)) |
+| Hàm check: sắp xếp + heap | O(N · log N) |
+| **Tổng** | **O(N · log N · log(N · maxT))** |
+
+Với N ≤ 10⁴, maxT ≤ 10⁴ → tổng ≈ 10⁴ × 14 × 27 ≈ 3.8 × 10⁶ → rất nhanh.
+
+#### 3.10. Lời khuyên từ giảng viên
+
+> 👨‍🏫 **Giảng viên:** "Thường thì mỗi buổi mình đều sẽ có một bài trùm cuối. Mình mong là mọi người có mở đề, có đọc, có tốn nơ-ron thần kinh để suy nghĩ. Không làm được không sao cả — nếu mọi người mà mình cho bài nào cũng làm được hết thì mọi người đã không học mình rồi."
+
+> 👨‍🏫 **Giảng viên:** "Cái nhận xét máu chốt — thay vì tìm chiến thuật để thời gian bự nhất nhỏ nhất, hãy đặt cái thời gian rồi đi quay ngược lại tìm chiến thuật — cái này cũng phải dựa vào kinh nghiệm."
+`;
+
+CONTENT[3] = `
+## Phần 2: Chặt tam phân (Ternary Search)
+
+### 4. Giới thiệu Ternary Search
+
+#### 4.1. Khi nào dùng Ternary Search?
+
+> 👨‍🏫 **Giảng viên:** "Mọi người lưu ý: chúng ta chỉ có chặt 2 phân hay chặt 3 phân là hết rồi. Không có chuyện đi chặt 4 phân hay chặt 5 phân."
+
+**Binary Search** dùng khi: hàm mục tiêu **đơn điệu** — cứ tăng hoặc cứ giảm.
+
+**Ternary Search** dùng khi: hàm mục tiêu có dạng **lồi** hoặc **lõm**:
+- **Giảm rồi tăng** (hàm lồi — tìm cực tiểu) ∪
+- **Tăng rồi giảm** (hàm lõm — tìm cực đại)
+
+> 🎯 **Nhận xét:** Ternary Search không phải tìm zero-crossing như BS, mà là tìm **điểm cực trị** trên hàm unimodal.
+
+#### 4.2. Nguyên lý hoạt động
+
+Cho đoạn \`[lo, hi]\`, chia thành **3 phần bằng nhau**:
+
+\`\`\`
+lo -------- u -------- v -------- hi
+       1/3       1/3       1/3
+\`\`\`
+
+Với:
+- \`u = lo + (hi - lo) / 3\`
+- \`v = hi - (hi - lo) / 3\`
+
+**Trường hợp tìm cực tiểu (hàm giảm rồi tăng):**
+- Nếu \`f(v) > f(u)\` → cực tiểu nằm trong \`[lo, v]\` → gán \`hi = v\`
+- Nếu \`f(u) > f(v)\` → cực tiểu nằm trong \`[u, hi]\` → gán \`lo = u\`
+- Nếu \`f(u) = f(v)\` → cực tiểu nằm trong \`[u, v]\` → gán \`lo = u\` hoặc \`hi = v\`
+
+> 💡 **Tại sao loại bỏ phía có giá trị lớn hơn?** Vì đang tìm cực tiểu. Nếu \`f(v) > f(u)\`, thì cực tiểu chắc chắn không nằm bên phải \`v\` (vì từ \`u\` đến \`v\` đã đi lên), nên ta thu hẹp thành \`[lo, v]\`.
+
+> ⚠️ **Sai lầm thường gặp:** Nhiều bạn lấy từ thằng nhỏ hơn sang thằng bên kia. Điều này SAI! Phải lấy từ thằng **lớn hơn** qua bên kia.
+
+#### 4.3. So sánh với Binary Search
+
+| Tiêu chí | Binary Search | Ternary Search |
+|----------|:------------:|:--------------:|
+| Hàm mục tiêu | Đơn điệu | Unimodal (lồi/lõm) |
+| Mỗi lần chặt | Giảm 1/2 đoạn | Giảm 1/3 đoạn |
+| Tốc độ hội tụ | log₂(N) | log₃/₂(N) ≈ 1.71 × log₂(N) |
+| Số lần chặt | Ít hơn | **Nhiều hơn** (~1.71 lần) |
+| Trên số thực | ~ 50 lần | ~ 200 lần |
+
+> 👨‍🏫 **Giảng viên:** "Thằng chặt 3 phân sau một lần chặt đoạn đường nó chỉ giảm 1/3 thôi, tức là vẫn còn 2/3. Cho nên số lần chặt nó sẽ hơi nhiều hơn so với chặt 2 phân một xíu."
+
+#### 4.4. Template — Ternary Search trên số thực
+
+\`\`\`
+lo = <cận_dưới>
+hi = <cận_trên>
+
+for step: 1 → 200:                   // đủ chính xác cho số thực
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+
+    if f(u) < f(v):                   // tìm cực tiểu
+        hi = v
+    else:
+        lo = u
+
+return f(lo)                          // hoặc f(hi) — gần bằng nhau
+\`\`\`
+
+> 💡 **Tại sao dùng vòng lặp cố định 200 lần thay vì \`while\`?** Vì trên số thực, ta không thể dùng \`while (lo < hi)\` như số nguyên. Sau 200 lần chặt, khoảng cách \`hi - lo\` giảm còn \`(2/3)²⁰⁰ ≈ 10⁻³⁵\` — đủ chính xác.
+`;
+
+CONTENT[4] = `
+### 5. Race Time — Ternary Search tìm khoảng cách nhỏ nhất
+
+#### 5.1. Đề bài
+
+Có \`N\` vận động viên. VĐV thứ \`i\`: xuất phát \`S[i]\`, vận tốc \`V[i]\`.
+Vị trí tại thời điểm \`t\`: \`S[i] + t × V[i]\`
+
+Với thời gian \`t\`, ban tổ chức đo **khoảng cách** = max_pos - min_pos.
+
+**Hỏi:** Khoảng cách **nhỏ nhất** có thể, biết VĐV chỉ chạy tới thời gian \`D\`?
+
+#### 5.2. Nhận xét mấu chốt — Hàm unimodal
+
+> 👨‍🏫 **Giảng viên:** "Có những thằng xuất phát tuy bị sâu nhưng vì vận tốc nhanh thì dẫn tới nó lại có thể chạy nhanh hơn."
+
+Gọi \`f(t)\` = khoảng cách tại thời điểm \`t\`:
+\`\`\`
+f(t) = max(S[i] + t × V[i]) - min(S[i] + t × V[i])
+\`\`\`
+
+> 👨‍🏫 **Giảng viên:** "Ban đầu, khoảng cách giữa 2 thằng xa nhất và gần nhất nó sẽ có thể lớn. Nhưng vì vận tốc chênh lệch nhau, những thằng nhanh sẽ đuổi kịp — khoảng cách càng ngày càng nhỏ lại. Nhưng tới một lúc nào đó, thằng nhanh nhất nó đã vượt qua rồi, tụi này sẽ xa nhau ra lại — khoảng cách tăng lên."
+
+> 🎯 **Nhận xét:** Hàm \`f(t)\` thay đổi theo 2 giai đoạn:
+> 1. **Giai đoạn hội tụ:** Các VĐV nhanh đuổi kịp → khoảng cách **giảm dần**
+> 2. **Giai đoạn phân tán:** Các VĐV nhanh vượt xa → khoảng cách **tăng lại**
+
+\`\`\`
+f(t)
+  |\\
+  | \\
+  |  \\
+  |   \\___/
+  |      ↑
+  |   cực tiểu
+  |___________→ t
+  0           D
+\`\`\`
+
+→ Hàm \`f(t)\` có dạng **giảm rồi tăng** (unimodal) → dùng **Ternary Search**!
+
+> 👨‍🏫 **Giảng viên:** "Mọi người thấy cái này không dùng chặt 2 phân được, tại vì dùng chặt 2 phân phải là nó đi xuống luôn hoặc đi lên luôn. Còn cái này xuống rồi lên thì chặt 3 phân."
+
+#### 5.3. Hàm f(t) — Mã giả Java
+
+\`\`\`java
+double f(double t) {
+    double maxPos = -INF, minPos = INF;
+    for (int i = 0; i < n; i++) {
+        double pos = s[i] + t * v[i];
+        maxPos = Math.max(maxPos, pos);
+        minPos = Math.min(minPos, pos);
+    }
+    return maxPos - minPos;
+}
+\`\`\`
+
+#### 5.4. Giải thuật
+
+\`\`\`
+lo = 0, hi = D
+
+for step: 1 → 200:
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+
+    if f(v) > f(u):         // f(v) lớn hơn → cực tiểu ở [lo, v]
+        hi = v
+    else:                   // f(u) lớn hơn → cực tiểu ở [u, hi]
+        lo = u
+
+print(f(lo))
+\`\`\`
+
+#### 5.5. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Ternary Search | 200 lần lặp |
+| Hàm f(t) | O(N) |
+| **Tổng** | **O(200 × N)** |
+`;
+
+CONTENT[5] = `
+### 6. Devu and his Brother — Ternary Search trên ngưỡng
+
+#### 6.1. Đề bài
+
+Cho 2 dãy số \`a\` (N số) và \`b\` (M số). Mỗi thao tác: chọn một số và **tăng 1** hoặc **giảm 1**.
+
+**Hỏi:** Số thao tác ít nhất để toàn bộ \`a\` đều **≥** toàn bộ \`b\`? (tức là \`min(a) ≥ max(b)\`)
+
+#### 6.2. Chuyển đổi — Vạch mức
+
+> 👨‍🏫 **Giảng viên:** "Mọi người tưởng tượng mấy cái số trong dãy A là những cái điểm màu đỏ, mấy cái số trong dãy B là điểm màu xanh. Giả sử mọi người vẽ một đường xanh lá cây — cái ranh giới. Những thằng xanh nào ở trên phải kéo xuống, những thằng đỏ nào ở dưới phải kéo lên."
+
+Gọi \`x\` là giá trị **ngưỡng** (vạch mức):
+- Mọi số trong \`a\` phải \`≥ x\` → kéo lên
+- Mọi số trong \`b\` phải \`≤ x\` → kéo xuống
+
+\`\`\`
+cost(x) = Σ max(0, x - a[i])    // kéo các a[i] < x lên
+         + Σ max(0, b[j] - x)   // kéo các b[j] > x xuống
+\`\`\`
+
+#### 6.3. Nhận xét — Hàm unimodal
+
+> 👨‍🏫 **Giảng viên:** "Nếu cái đường vạch mức càng cao thì khoảng cách di chuyển của mấy cái điểm đỏ sẽ càng lớn. Mà kéo vạch mức xuống thì tổng khoảng cách nó sẽ càng nhỏ lại. Nhưng mà kéo xuống, kéo xuống bên dưới nữa, thì cái tổng khoảng cách nó sẽ càng to lên lại."
+
+Giải thích trực quan:
+- **Vạch mức quá cao:** Mọi đỏ OK nhưng xanh phải kéo xuống xa → chi phí lớn
+- **Vạch mức vừa phải:** Chỉ vài đỏ kéo lên + vài xanh kéo xuống → **chi phí nhỏ nhất**
+- **Vạch mức quá thấp:** Mọi xanh OK nhưng đỏ phải kéo lên xa → chi phí lớn
+
+→ Hàm \`cost(x)\` có dạng **lồi** (giảm rồi tăng) → dùng **Ternary Search**!
+
+#### 6.4. Hàm tính chi phí — Mã giả Java
+
+\`\`\`java
+long cost(int x, int[] a, int[] b) {
+    long total = 0;
+    for (int ai : a)
+        total += Math.max(0, x - ai);     // kéo lên
+    for (int bj : b)
+        total += Math.max(0, bj - x);     // kéo xuống
+    return total;
+}
+\`\`\`
+
+#### 6.5. Giải thuật — Ternary Search trên số nguyên
+
+\`\`\`
+lo = min(min(a), min(b))
+hi = max(max(a), max(b))
+
+// Ternary search cho số nguyên
+while hi - lo > 2:
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+
+    if cost(u) < cost(v):
+        hi = v
+    else:
+        lo = u
+
+// Duyệt brute force đoạn nhỏ còn lại
+ans = INF
+for x = lo → hi:
+    ans = min(ans, cost(x))
+\`\`\`
+
+#### 6.6. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Ternary Search | O(log(maxVal)) |
+| Hàm cost | O(N + M) |
+| **Tổng** | **O((N + M) · log(maxVal))** |
+`;
+
+CONTENT[6] = `
+## Đúc kết
+
+### Tổng kết kỹ thuật
+
+| Kỹ thuật | Điều kiện | Mục đích | Độ hội tụ |
+|----------|-----------|----------|:---------:|
+| **Binary Search** | Hàm đơn điệu | Tìm biên: giá trị nhỏ/lớn nhất thỏa mãn | 1/2 mỗi bước |
+| **Ternary Search** | Hàm unimodal (lồi/lõm) | Tìm cực trị: giá trị min/max | 1/3 mỗi bước |
+
+### Bảng bài tập
+
+| # | Tên bài | Kỹ thuật chính | Hàm check / f(x) | Độ phức tạp |
+|:-:|---------|---------------|-------------------|:-----------:|
+| 01 | Hidden Number | BS Interactive | Hỏi hệ thống | O(log N) |
+| 02 | Workout | BS trên kết quả | Greedy đếm chèn | O(N · log maxGap) |
+| 03 | MOVE12 | BS trên kết quả | Sort + MinHeap greedy | O(N·logN·log(N·maxT)) |
+| 04 | Race Time | Ternary Search | f(t) = max - min vị trí | O(200N) |
+| 05 | Devu & Brother | Ternary Search | cost(x) = tổng kéo | O((N+M)·log maxVal) |
+
+### Mindmap
+
+\`\`\`
+[Buoi 5 - Chat tam phan]
+  [Sua bai BS nang cao]
+    [Hidden Number - Interactive BS co ban]
+    [Workout - BS ket qua + Greedy dem chen]
+      [Bay: gap chia het cho D thi tru 1]
+      [Cong thuc gon: ceil gap/D - 1]
+    [MOVE12 - VOI 2012 Bai 3]
+      [Nhan xet: dat thoi gian T roi kiem tra]
+      [Bai toan con: chon so phan biet tu N doan]
+      [Greedy: sort theo L + MinHeap theo R]
+      [Can duoi lo = 0 chu khong phai 1]
+  [Ternary Search - Chat tam phan]
+    [Dieu kien: ham unimodal - loi hoac lom]
+    [Chia 3 phan bang nhau: u va v]
+    [So sanh f u va f v de loai 1/3 doan]
+    [Tren so thuc: lap 200 lan]
+    [Race Time]
+      [f t = max vi tri - min vi tri]
+    [Devu and his Brother]
+      [cost x = tong keo len + keo xuong]
+\`\`\`
+
+---
+
+## Lời khuyên từ giảng viên
+
+> 👨‍🏫 **Về bài trùm cuối (MOVE12):**
+> "Qua những bài trùm cuối thì mình muốn nâng tư duy. Cái nhận xét máu chốt — thay vì đi tìm chiến thuật để thời gian bự nhất nhỏ nhất, hãy đặt cái thời gian rồi đi quay ngược lại — cái này cũng phải dựa vào kinh nghiệm. Kinh nghiệm là phải trải qua những lần bí, rồi mới đọc lời giải, mới phát hiện ra: à thì ra người ta tư duy như vậy."
+
+> 👨‍🏫 **Về Ternary Search:**
+> "Chỉ có chặt 2 phân và chặt 3 phân là hết rồi. Không có chuyện đi chặt 4 phân hay chặt 5 phân. Chặt 2 phân khi hàm đơn điệu, chặt 3 phân khi hàm đi xuống rồi đi lên hoặc đi lên rồi đi xuống."
+
+> 👨‍🏫 **Về cách nhận diện:**
+> "Sẽ có những lúc tui không phải cứ đi làm xuôi là ra, mà phải làm ngược lại. Ví dụ trong bài MOVE12: đặt cái thời gian rồi mới đi quay ngược lại tìm chiến thuật. Không phải lúc nào mọi người cũng nghĩ được điều đó — phải dựa vào kinh nghiệm."
+`;
+
+// ==================== RENDER ====================
+marked.setOptions({breaks:true,gfm:true,highlight:function(code,lang){if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;return hljs.highlightAuto(code).value;}});
+
+function renderAll(){for(let i=0;i<=6;i++){const el=document.getElementById('md'+i);if(el&&CONTENT[i]) el.innerHTML=marked.parse(CONTENT[i]);}}
+
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));
+  if(i===2)updateMOVE();
+  if(i===4){drawRace();drawF();}
+  if(i===5)updateDevu();
+}
+
+// ==================== MOVE12 VIZ ====================
+const MN=6,police=[{a:2,t:3},{a:2,t:6},{a:1,t:10},{a:2,t:1},{a:5,t:2},{a:1,t:7}];
+let segments=[],sortedSegs=[],heap=[],greedyDone=false,greedySteps=[],stepIdx=0,assigned=[];
+const segC=['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'];
+
+function calcSeg(T){return police.map((p,i)=>{const x=Math.floor(T/p.t);return{id:i+1,L:Math.max(1,p.a-x),R:Math.min(MN,p.a+x),oi:i};});}
+function updateMOVE(){const T=+document.getElementById('tSlider').value;document.getElementById('tVal').textContent=T;segments=calcSeg(T);sortedSegs=[...segments].sort((a,b)=>a.L-b.L||a.R-b.R);drawGrid(T);drawSegs();resetGreedy();drawBS(T);}
+function drawGrid(T){const tbl=document.getElementById('gridTable');let h='<tr><td class="hd"></td>';for(let c=1;c<=MN;c++)h+=`<td class="hd">c${c}</td>`;h+='</tr>';for(let r=0;r<MN;r++){const p=police[r],x=Math.floor(T/p.t),L=Math.max(1,p.a-x),R=Math.min(MN,p.a+x);h+=`<tr><td class="hd" style="color:${segC[r]}">O${r+1} t=${p.t}</td>`;for(let c=1;c<=MN;c++){let cl='',ct='';if(c===p.a){cl='police';ct=r+1;}else if(c>=L&&c<=R){cl='cover';ct='·';}if(assigned[r]>=0&&c===assigned[r]){cl='assigned';ct='✓';}h+=`<td class="${cl}" style="${c>=L&&c<=R?'border-color:'+segC[r]:''}">${ct}</td>`;}h+='</tr>';}tbl.innerHTML=h;}
+function drawSegs(){const d=document.getElementById('segVis');let h='';sortedSegs.forEach(s=>{const w=((s.R-s.L+1)/MN*100),l=((s.L-1)/MN*100);h+=`<div class="segment"><span style="width:55px;color:${segC[s.oi]};font-weight:700">O${s.id}:</span><span style="width:40px">[${s.L},${s.R}]</span><div style="flex:1;position:relative;height:18px;background:var(--bg);border-radius:4px;overflow:hidden"><div class="seg-bar" style="position:absolute;left:${l}%;width:${w}%;background:${segC[s.oi]};opacity:.7">${s.L}-${s.R}</div></div></div>`;});d.innerHTML=h;}
+function resetGreedy(){heap=[];greedyDone=false;assigned=new Array(MN).fill(-1);stepIdx=0;greedySteps=[];document.getElementById('heapVis').innerHTML='<span style="color:var(--txt2);font-size:.8rem">(trống)</span>';document.getElementById('greedyLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';document.getElementById('colStat').textContent='Cột: —';document.getElementById('ptrStat').textContent='p: 1';document.getElementById('stepBtn').disabled=true;document.getElementById('autoBtn').disabled=true;document.getElementById('resultStat').style.display='none';drawGrid(+document.getElementById('tSlider').value);}
+function runGreedy(){resetGreedy();const ss=[...sortedSegs];let p=0,h=[],st=[];for(let c=1;c<=MN;c++){let ad=[];while(p<MN&&ss[p].L<=c){ad.push({R:ss[p].R,id:ss[p].id,oi:ss[p].oi});p++;}if(ad.length)st.push({type:'add',col:c,items:ad,p});ad.forEach(a=>h.push(a));h.sort((a,b)=>a.R-b.R);if(!h.length||h[0].R<c){st.push({type:'fail',col:c,top:h.length?h[0]:null,p});break;}else{const pp=h.shift();st.push({type:'pop',col:c,pp,ha:[...h],p});}}if(st.length&&st[st.length-1].type!=='fail')st.push({type:'ok'});greedySteps=st;stepIdx=0;heap=[];document.getElementById('stepBtn').disabled=false;document.getElementById('autoBtn').disabled=false;document.getElementById('greedyLog').innerHTML='<span class="log-e info">Sort L, duyệt c=1→'+MN+'</span>';}
+function stepGreedy(){if(stepIdx>=greedySteps.length){greedyDone=true;return;}const s=greedySteps[stepIdx++];const log=document.getElementById('greedyLog');if(s.type==='add'){s.items.forEach(it=>heap.push(it));heap.sort((a,b)=>a.R-b.R);log.innerHTML+=`<span class="log-e info">c=${s.col}: +heap ${s.items.map(it=>'R='+it.R+'(O'+it.id+')').join(', ')}</span>`;document.getElementById('ptrStat').textContent='p: '+(s.p+1);updHeap();if(stepIdx<greedySteps.length)stepGreedy();return;}if(s.type==='pop'){document.getElementById('colStat').textContent='Cột: '+s.col;heap=[...s.ha];assigned[s.pp.oi]=s.col;log.innerHTML+=`<span class="log-e ok">  top=${s.pp.R}≥${s.col} ✓ → pop O${s.pp.id} → c${s.col}</span>`;updHeap();drawGrid(+document.getElementById('tSlider').value);}if(s.type==='fail'){document.getElementById('colStat').textContent='Cột: '+s.col;log.innerHTML+=`<span class="log-e fail">  top=${s.top?s.top.R:'rỗng'} < ${s.col} ✗ FAIL!</span>`;document.getElementById('resultStat').style.display='inline-block';document.getElementById('resultStat').className='stat fail';document.getElementById('resultStat').textContent='check(T='+document.getElementById('tVal').textContent+')=FALSE';document.getElementById('stepBtn').disabled=true;greedyDone=true;}if(s.type==='ok'){log.innerHTML+=`<span class="log-e ok">✅ Tất cả ${MN} cột OK!</span>`;document.getElementById('resultStat').style.display='inline-block';document.getElementById('resultStat').className='stat ok';document.getElementById('resultStat').textContent='check(T='+document.getElementById('tVal').textContent+')=TRUE';document.getElementById('stepBtn').disabled=true;greedyDone=true;}log.scrollTop=log.scrollHeight;}
+function autoGreedy(){if(greedyDone)return;const iv=setInterval(()=>{if(stepIdx>=greedySteps.length||greedyDone){clearInterval(iv);return;}stepGreedy();},500);}
+function updHeap(){const d=document.getElementById('heapVis');if(!heap.length){d.innerHTML='<span style="color:var(--txt2)">(rỗng)</span>';return;}d.innerHTML=heap.map((h,i)=>`<div class="heap-item" style="background:${segC[h.oi]};${i===0?'box-shadow:0 0 6px #f59e0b':''}">${h.R}<sub style="font-size:.6rem">O${h.id}</sub></div>`).join('');}
+function drawBS(T){const c=document.getElementById('bsCanvas');const W=700,H=90;c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.clearRect(0,0,W,H);const bw=W/16;for(let t=0;t<=15;t++){const ok=chkF(calcSeg(t));ctx.fillStyle=ok?'rgba(34,197,94,.4)':'rgba(239,68,68,.25)';ctx.fillRect(t*bw+2,8,bw-4,H-28);ctx.fillStyle=t===T?'#fff':'#94a3b8';ctx.font=t===T?'bold 11px sans-serif':'10px sans-serif';ctx.textAlign='center';ctx.fillText('T='+t,t*bw+bw/2,H-5);ctx.fillStyle=ok?'#86efac':'#fca5a5';ctx.font='10px sans-serif';ctx.fillText(ok?'✓':'✗',t*bw+bw/2,26);}ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.strokeRect(T*bw,6,bw,H-24);}
+function chkF(sg){const s=[...sg].sort((a,b)=>a.L-b.L||a.R-b.R);let p=0,h=[];for(let c=1;c<=MN;c++){while(p<MN&&s[p].L<=c){h.push(s[p].R);p++;}h.sort((a,b)=>a-b);if(!h.length||h[0]<c)return false;h.shift();}return true;}
+
+// ==================== RACE TIME VIZ ====================
+const runners=[{s:2,v:3,c:'#ef4444',n:'A'},{s:8,v:1,c:'#f97316',n:'B'},{s:0,v:5,c:'#22c55e',n:'C'},{s:10,v:-1,c:'#3b82f6',n:'D'},{s:5,v:2,c:'#a855f7',n:'E'}];
+const rD=10;let tL=[];
+function rp(r,t){return r.s+t*r.v;}
+function fr(t){let mx=-1e9,mn=1e9;runners.forEach(r=>{const p=rp(r,t);mx=Math.max(mx,p);mn=Math.min(mn,p);});return mx-mn;}
+function updateRace(){const t=+document.getElementById('raceTSlider').value/100;document.getElementById('raceT').textContent=t.toFixed(2);drawRace(t);drawF(t);}
+function drawRace(ct){if(ct===undefined)ct=+document.getElementById('raceTSlider').value/100;const cv=document.getElementById('raceCanvas');const W=700,H=280;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);const p={l:50,r:20,t:25,b:35};let mn=1e9,mx=-1e9;for(let t=0;t<=rD;t+=.1)runners.forEach(r=>{const v=rp(r,t);mn=Math.min(mn,v);mx=Math.max(mx,v);});mn-=2;mx+=2;const xs=(W-p.l-p.r)/rD,ys=(H-p.t-p.b)/(mx-mn);const tx=t=>p.l+t*xs,ty=v=>H-p.b-(v-mn)*ys;ctx.strokeStyle='rgba(71,85,105,.3)';ctx.lineWidth=1;for(let t=0;t<=rD;t++){ctx.beginPath();ctx.moveTo(tx(t),p.t);ctx.lineTo(tx(t),H-p.b);ctx.stroke();}ctx.strokeStyle='#475569';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,H-p.b);ctx.lineTo(W-p.r,H-p.b);ctx.stroke();ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';for(let t=0;t<=rD;t++)ctx.fillText(t,tx(t),H-p.b+13);runners.forEach(r=>{ctx.strokeStyle=r.c;ctx.lineWidth=2;ctx.beginPath();for(let t=0;t<=rD;t+=.05){const x=tx(t),y=ty(rp(r,t));t===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();ctx.fillStyle=r.c;ctx.font='bold 10px sans-serif';ctx.textAlign='left';ctx.fillText(`${r.n}(s=${r.s},v=${r.v})`,tx(rD)+3,ty(rp(r,rD)));});ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(tx(ct),p.t);ctx.lineTo(tx(ct),H-p.b);ctx.stroke();ctx.setLineDash([]);let cMax=-1e9,cMin=1e9;runners.forEach(r=>{const v=rp(r,ct);cMax=Math.max(cMax,v);cMin=Math.min(cMin,v);ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(tx(ct),ty(v),4,0,Math.PI*2);ctx.fill();});ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;const bx=tx(ct)+10;ctx.beginPath();ctx.moveTo(bx,ty(cMax));ctx.lineTo(bx,ty(cMin));ctx.stroke();ctx.beginPath();ctx.moveTo(bx-3,ty(cMax));ctx.lineTo(bx+3,ty(cMax));ctx.stroke();ctx.beginPath();ctx.moveTo(bx-3,ty(cMin));ctx.lineTo(bx+3,ty(cMin));ctx.stroke();ctx.fillStyle='#f59e0b';ctx.font='bold 10px sans-serif';ctx.textAlign='left';ctx.fillText('D='+(cMax-cMin).toFixed(1),bx+5,ty((cMax+cMin)/2)+3);}
+function drawF(ct){if(ct===undefined)ct=+document.getElementById('raceTSlider').value/100;const cv=document.getElementById('fCanvas');const W=700,H=200;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);const p={l:50,r:20,t:18,b:35};let mxF=0,mnF=1e9,mT=0;const pts=[];for(let t=0;t<=rD;t+=.05){const f=fr(t);pts.push({t,f});mxF=Math.max(mxF,f);if(f<mnF){mnF=f;mT=t;}}mxF+=2;const xs=(W-p.l-p.r)/rD,ys=(H-p.t-p.b)/mxF;const tx=t=>p.l+t*xs,ty=f=>H-p.b-f*ys;ctx.strokeStyle='rgba(71,85,105,.3)';ctx.lineWidth=1;for(let t=0;t<=rD;t++){ctx.beginPath();ctx.moveTo(tx(t),p.t);ctx.lineTo(tx(t),H-p.b);ctx.stroke();}ctx.strokeStyle='#475569';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,H-p.b);ctx.lineTo(W-p.r,H-p.b);ctx.stroke();ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';for(let t=0;t<=rD;t++)ctx.fillText(t,tx(t),H-p.b+13);ctx.fillStyle='rgba(56,189,248,.08)';ctx.beginPath();ctx.moveTo(tx(0),ty(0));pts.forEach(q=>ctx.lineTo(tx(q.t),ty(q.f)));ctx.lineTo(tx(rD),ty(0));ctx.closePath();ctx.fill();ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();pts.forEach((q,i)=>i===0?ctx.moveTo(tx(q.t),ty(q.f)):ctx.lineTo(tx(q.t),ty(q.f)));ctx.stroke();ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(tx(mT),ty(mnF),5,0,Math.PI*2);ctx.fill();ctx.font='bold 10px sans-serif';ctx.fillText(`min=${mnF.toFixed(2)} t=${mT.toFixed(2)}`,tx(mT),ty(mnF)-10);const cf=fr(ct);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(tx(ct),p.t);ctx.lineTo(tx(ct),H-p.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(ct),ty(cf),4,0,Math.PI*2);ctx.fill();tL.forEach(l=>{ctx.strokeStyle=l.c;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(l.t),p.t);ctx.lineTo(tx(l.t),H-p.b);ctx.stroke();ctx.setLineDash([]);});}
+function runTernary(){tL=[];const log=document.getElementById('ternLog');log.innerHTML='';let lo=0,hi=rD;for(let s=1;s<=12;s++){const u=lo+(hi-lo)/3,v=hi-(hi-lo)/3,fu=fr(u),fv=fr(v);log.innerHTML+=`<span class="log-e info">#${s}: lo=${lo.toFixed(3)} hi=${hi.toFixed(3)}</span><span class="log-e ${fu<fv?'ok':'warn'}">  u=${u.toFixed(3)} f(u)=${fu.toFixed(2)} | v=${v.toFixed(3)} f(v)=${fv.toFixed(2)} → ${fv>fu?'hi=v':'lo=u'}</span>`;if(fv>fu)hi=v;else lo=u;}log.innerHTML+=`<span class="log-e ok">✅ min≈${fr(lo).toFixed(4)} t≈${lo.toFixed(4)}</span>`;document.getElementById('ternResult').textContent=`Min=${fr(lo).toFixed(4)} t≈${lo.toFixed(4)}`;tL=[{t:lo,c:'#22c55e'},{t:hi,c:'#22c55e'}];drawF();log.scrollTop=log.scrollHeight;}
+function resetTernary(){tL=[];drawF();document.getElementById('ternLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';document.getElementById('ternResult').textContent='';}
+
+// ==================== DEVU VIZ ====================
+const aA=[1,4,7,10],bA=[3,6,9,12];let dTL=[];
+function cd(x){let t=0;aA.forEach(a=>{if(x>a)t+=(x-a);});bA.forEach(b=>{if(b>x)t+=(b-x);});return t;}
+function updateDevu(){const x=+document.getElementById('threshSlider').value;document.getElementById('threshVal').textContent=x;drawDL(x);drawCC(x);drawDB(x);}
+function drawDL(x){const cv=document.getElementById('devuCanvas');const W=700,H=180;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);const pd={l:40,r:40,t:40,b:20};const all=[...aA,...bA,x];const mn=Math.min(...all)-2,mx=Math.max(...all)+2;const sc=(W-pd.l-pd.r)/(mx-mn);const tx=v=>pd.l+(v-mn)*sc;const ly=H/2;ctx.strokeStyle='#475569';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pd.l,ly);ctx.lineTo(W-pd.r,ly);ctx.stroke();ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.textAlign='center';for(let v=Math.ceil(mn);v<=mx;v++){ctx.beginPath();ctx.moveTo(tx(v),ly-3);ctx.lineTo(tx(v),ly+3);ctx.stroke();ctx.fillText(v,tx(v),ly+14);}ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tx(x),pd.t-10);ctx.lineTo(tx(x),H-pd.b+5);ctx.stroke();ctx.fillStyle='#22c55e';ctx.font='bold 12px sans-serif';ctx.fillText('X='+x,tx(x),pd.t-15);aA.forEach(a=>{const c=Math.max(0,x-a);ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(tx(a),ly+25,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 8px sans-serif';ctx.fillText(a,tx(a),ly+28);if(c>0){ctx.strokeStyle='rgba(239,68,68,.5)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(a),ly+25);ctx.lineTo(tx(x),ly+25);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fca5a5';ctx.font='8px sans-serif';ctx.fillText('+'+c,tx((a+x)/2),ly+40);}});bA.forEach(b=>{const c=Math.max(0,b-x);ctx.fillStyle='#3b82f6';ctx.beginPath();ctx.arc(tx(b),ly-25,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 8px sans-serif';ctx.fillText(b,tx(b),ly-22);if(c>0){ctx.strokeStyle='rgba(59,130,246,.5)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(b),ly-25);ctx.lineTo(tx(x),ly-25);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#93c5fd';ctx.font='8px sans-serif';ctx.fillText('+'+c,tx((b+x)/2),ly-40);}});ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillStyle='#ef4444';ctx.fillText('🔴 a (phai >= X)',pd.l,H-2);ctx.fillStyle='#3b82f6';ctx.fillText('🔵 b (phai <= X)',pd.l+140,H-2);}
+function drawCC(cx){const cv=document.getElementById('costCanvas');const W=700,H=200;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);const pd={l:50,r:20,t:18,b:35};const lo=-2,hi=15;let mxC=0,mnC=1e9,mnX=0;const pts=[];for(let x=lo;x<=hi;x+=.1){const c=cd(x);pts.push({x,c});mxC=Math.max(mxC,c);if(c<mnC){mnC=c;mnX=x;}}mxC+=2;const xs=(W-pd.l-pd.r)/(hi-lo),ys=(H-pd.t-pd.b)/mxC;const tx=x=>pd.l+(x-lo)*xs,ty=c=>H-pd.b-c*ys;ctx.strokeStyle='rgba(71,85,105,.3)';ctx.lineWidth=1;for(let x=Math.ceil(lo);x<=hi;x++){ctx.beginPath();ctx.moveTo(tx(x),pd.t);ctx.lineTo(tx(x),H-pd.b);ctx.stroke();}ctx.strokeStyle='#475569';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pd.l,pd.t);ctx.lineTo(pd.l,H-pd.b);ctx.lineTo(W-pd.r,H-pd.b);ctx.stroke();ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';for(let x=Math.ceil(lo);x<=hi;x++)ctx.fillText(x,tx(x),H-pd.b+13);ctx.fillStyle='rgba(129,140,248,.08)';ctx.beginPath();ctx.moveTo(tx(lo),ty(0));pts.forEach(p=>ctx.lineTo(tx(p.x),ty(p.c)));ctx.lineTo(tx(hi),ty(0));ctx.closePath();ctx.fill();ctx.strokeStyle='#818cf8';ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.c)):ctx.lineTo(tx(p.x),ty(p.c)));ctx.stroke();ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(tx(mnX),ty(mnC),5,0,Math.PI*2);ctx.fill();ctx.font='bold 10px sans-serif';ctx.fillText(`min=${mnC.toFixed(0)} X=${mnX.toFixed(1)}`,tx(mnX),ty(mnC)-10);if(cx!==undefined){const cc=cd(cx);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(tx(cx),pd.t);ctx.lineTo(tx(cx),H-pd.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(cx),ty(cc),4,0,Math.PI*2);ctx.fill();ctx.font='bold 10px sans-serif';ctx.fillText(`cost(${cx})=${cc}`,tx(cx)+10,ty(cc)-5);}dTL.forEach(l=>{ctx.strokeStyle=l.c;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(l.x),pd.t);ctx.lineTo(tx(l.x),H-pd.b);ctx.stroke();ctx.setLineDash([]);});}
+function drawDB(x){const cv=document.getElementById('devuBarCanvas');const W=700,H=160;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);const pd={l:40,r:20,t:16,b:28};const all=[...aA.map((a,i)=>({v:a,t:'a',i})),...bA.map((b,i)=>({v:b,t:'b',i}))];const bw=(W-pd.l-pd.r)/all.length-4;let mc=0;all.forEach(it=>{const c=it.t==='a'?Math.max(0,x-it.v):Math.max(0,it.v-x);mc=Math.max(mc,c);});if(!mc)mc=1;const ys=(H-pd.t-pd.b)/mc;all.forEach((it,i)=>{const c=it.t==='a'?Math.max(0,x-it.v):Math.max(0,it.v-x);const bx=pd.l+i*(bw+4),bh=c*ys;ctx.fillStyle=it.t==='a'?'rgba(239,68,68,.6)':'rgba(59,130,246,.6)';ctx.fillRect(bx,H-pd.b-bh,bw,bh);ctx.strokeStyle=it.t==='a'?'#ef4444':'#3b82f6';ctx.lineWidth=1;ctx.strokeRect(bx,H-pd.b-bh,bw,bh);ctx.fillStyle='#e2e8f0';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(`${it.t}[${it.i}]=${it.v}`,bx+bw/2,H-pd.b+12);if(c>0){ctx.fillStyle=it.t==='a'?'#fca5a5':'#93c5fd';ctx.font='bold 10px sans-serif';ctx.fillText(c,bx+bw/2,H-pd.b-bh-5);}});ctx.fillStyle='#e2e8f0';ctx.font='bold 11px sans-serif';ctx.textAlign='right';ctx.fillText('Tong = '+cd(x),W-pd.r,12);}
+function runDevuTern(){dTL=[];let lo=-2,hi=15;for(let i=0;i<30;i++){const u=lo+(hi-lo)/3,v=hi-(hi-lo)/3;if(cd(u)<cd(v))hi=v;else lo=u;}let best=1e9,bx=lo;for(let x=Math.floor(lo);x<=Math.ceil(hi);x++){const c=cd(x);if(c<best){best=c;bx=x;}}dTL=[{x:bx,c:'#22c55e'}];document.getElementById('devuResult').textContent=`Min = ${best} tai X = ${bx}`;document.getElementById('threshSlider').value=bx;document.getElementById('threshVal').textContent=bx;drawDL(bx);drawCC(bx);drawDB(bx);}
+function resetDevuTern(){dTL=[];updateDevu();document.getElementById('devuResult').textContent='';}
+
+// ==================== INIT ====================
+renderAll();updateMOVE();
+</script>
+</body>
+</html>
