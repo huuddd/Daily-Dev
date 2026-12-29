@@ -21,7 +21,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
 .tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:18px}
 .tc.on{display:block}
-/* Phases */
 .phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .phase-btn{padding:6px 12px;background:var(--card2);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.78rem;color:var(--txt2);transition:.2s;display:flex;align-items:center;gap:4px}
 .phase-btn:hover{border-color:var(--accent)}
@@ -30,13 +29,13 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .phase-btn.on .num{background:rgba(0,0,0,.2);color:#fff}
 .phase-panel{display:none}
 .phase-panel.on{display:block}
-/* Controls */
 .p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .pt{font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--accent);display:flex;align-items:center;gap:6px}
-.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;position:relative;line-height:1.6}
-.why.yellow{background:rgba(234,179,8,.1);border-left:4px solid var(--warn)}
-.why.blue{background:rgba(56,189,248,.08);border-left:4px solid var(--accent)}
-.why.purple{background:rgba(168,139,250,.1);border-left:4px solid var(--accent3)}
+.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;position:relative;line-height:1.6;padding-left:36px}
+.why::before{position:absolute;left:10px;top:10px;font-size:1rem}
+.why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
+.why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
+.why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
 canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
 .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 label{font-size:.82rem;color:var(--txt2)}
@@ -47,7 +46,7 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
 .btn.sec:hover{background:var(--border)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:260px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
 .log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
 .log-e.ok{background:#052e16;color:#86efac}
 .log-e.fail{background:#450a0a;color:#fca5a5}
@@ -59,11 +58,16 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 .stat.fail{background:#450a0a;color:#fca5a5}
 .stat.info{background:#172554;color:#93c5fd}
 .stat.warn{background:#422006;color:#fcd34d}
-/* Complexity */
 .cx-table{width:100%;border-collapse:collapse;margin:8px 0}
 .cx-table th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
 .cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
-/* Sol tab */
+.pseudo{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:2;counter-reset:line}
+.pseudo .line{padding:2px 8px;border-radius:4px;transition:.2s;display:flex;gap:10px}
+.pseudo .line:hover{background:rgba(56,189,248,.05)}
+.pseudo .line.hl{background:rgba(56,189,248,.15);border-left:3px solid var(--accent)}
+.pseudo .ln{color:var(--txt2);min-width:24px;text-align:right;user-select:none}
+.pseudo .code{flex:1}
+.pseudo .cmt{color:var(--ok);font-style:italic}
 .sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px;line-height:1.3}
 .sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
 .sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:3px}
@@ -105,54 +109,156 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 <div class="phase-btn" onclick="switchPhase(4)"><div class="num">5</div>Độ phức tạp</div>
 </div>
 
-<!-- Phase 1 -->
+<!-- Phase 0: Đề bài -->
 <div class="phase-panel on" id="ph0">
 <div class="p">
-<div class="pt">📋 Đề bài</div>
-<p style="font-size:.88rem">Có <b>n</b> viên pin, viên thứ i có năng lượng <code>a[i]</code>. Đưa tất cả về cùng mức <b>p</b> (nguyên tố ≤ m).</p>
-<ul style="font-size:.85rem;margin:6px 0 6px 18px">
-<li>Nếu <code>p &lt; a[i]</code>: chi phí = <b style="color:var(--err)">2 × (a[i] - p)²</b> (giảm → phạt gấp đôi!)</li>
-<li>Nếu <code>p ≥ a[i]</code>: chi phí = <b style="color:var(--ok)">(p - a[i])²</b></li>
+<div class="pt">📋 Đề bài — Mức nguyên tố</div>
+<p>Có <b>n</b> viên pin, viên thứ <code>i</code> có mức năng lượng <code>a[i]</code>. Tất cả pin cần đưa về <b>cùng mức năng lượng</b> <code>p</code>, trong đó <code>p</code> phải là một <b>số nguyên tố</b> không vượt quá <code>m</code>.</p>
+<p style="margin-top:8px"><b>Chi phí của mỗi viên pin:</b></p>
+<ul style="margin:6px 0 6px 18px;font-size:.88rem">
+<li>Nếu <code>p &lt; a[i]</code> (giảm năng lượng — <b style="color:var(--err)">lãng phí</b>): chi phí = <b style="color:var(--err)">2 × (a[i] - p)²</b></li>
+<li>Nếu <code>p ≥ a[i]</code> (tăng năng lượng — <b style="color:var(--ok)">nạp thêm</b>): chi phí = <b style="color:var(--ok)">(p - a[i])²</b></li>
 </ul>
-<p style="font-size:.88rem">Tìm tổng chi phí <b>nhỏ nhất</b>.</p>
+<p><b>Yêu cầu:</b> Tìm tổng chi phí <b>nhỏ nhất</b> để tất cả pin đạt cùng một mức nguyên tố.</p>
+<p style="font-size:.82rem;color:var(--txt2);margin-top:6px"><b>Giới hạn:</b> 1 ≤ n ≤ 2×10⁵, 2 ≤ m ≤ 10⁶, 1 ≤ a[i] ≤ 10⁶. Có T test cases.</p>
 </div>
+
+<div class="why key"><b>Điểm đặc biệt:</b> Giảm năng lượng tốn <b>gấp đôi</b> so với tăng! Đây là chi phí <b>bất đối xứng</b> — không phải chỉ đơn giản là tìm số nguyên tố gần nhất trung bình. Nghiệm tối ưu sẽ <b>lệch về phía nhỏ hơn</b> trung bình vì ta muốn tránh giảm (phí gấp đôi).</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Bài này kết hợp hai kỹ thuật: sàng nguyên tố mà ta đã học ở Buổi 3, và chặt tam phân mà ta đang học. Điều thú vị là ta chặt tam phân trên <b>chỉ số</b> của dãy nguyên tố, không phải trên giá trị."</div>
+
 <div class="p">
-<div class="pt">🔋 Ví dụ: n=3, m=20, a=[4, 10, 15]</div>
-<canvas id="c_problem" width="700" height="200"></canvas>
+<div class="pt">🔋 Ví dụ minh họa: n=3, m=20, a=[4, 10, 15]</div>
+<p style="font-size:.85rem;margin-bottom:6px">Kéo thanh trượt để thử các mức nguyên tố khác nhau. Quan sát chi phí thay đổi:</p>
+<canvas id="c_problem" width="700" height="220"></canvas>
 <div class="ctrls">
 <label>Mức p = <b id="pVal">7</b> <span style="font-size:.7rem">(nguyên tố)</span></label>
 <input type="range" id="pSlider" min="0" max="7" value="3" oninput="updateProblem()">
 <span class="stat info" id="costStat">Chi phí: —</span>
 </div>
 </div>
+
+<div class="why insight"><b>Thử nghiệm:</b> Kéo thanh trượt qua lại để thấy chi phí thay đổi thế nào. Chú ý rằng khi p quá nhỏ (nhiều pin phải <span style="color:var(--ok)">tăng</span>), chi phí lớn vì khoảng cách xa. Khi p quá lớn (nhiều pin phải <span style="color:var(--err)">giảm</span>), chi phí càng lớn hơn vì phạt gấp đôi!</div>
 </div>
 
-<!-- Phase 2 -->
+<!-- Phase 1: Brute Force -->
 <div class="phase-panel" id="ph1">
 <div class="p">
 <div class="pt">🐢 Brute Force — Thử mọi nguyên tố ≤ m</div>
-<div class="why yellow">💡 Thử từng nguyên tố p ≤ 20, tính chi phí → chọn min. Có 8 nguyên tố ≤ 20.</div>
+<p>Cách đơn giản nhất: duyệt tất cả số nguyên tố <code>p ≤ m</code>, tính tổng chi phí tại mỗi nguyên tố, chọn min.</p>
+<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;font-size:.82rem;line-height:1.6;font-family:'Cascadia Code',monospace;overflow-x:auto"><code>sàng nguyên tố → danh sách primes[]
+ans = INF
+for each p in primes (p ≤ m):
+    cost = 0
+    for i: 0 → n-1:
+        d = a[i] - p
+        if d > 0:                // p < a[i] → phải giảm
+            cost += 2 * d * d    // giảm → phạt gấp đôi!
+        else:                    // p ≥ a[i] → phải tăng
+            cost += d * d        // tăng → chi phí bình thường
+    ans = min(ans, cost)</code></pre>
+</div>
+
+<div class="why insight"><b>Tại sao chậm?</b> Với <code>m = 10⁶</code>, có khoảng <code>π(10⁶) ≈ 78,498</code> số nguyên tố. Mỗi nguyên tố ta phải duyệt qua <code>n = 2×10⁵</code> viên pin để tính chi phí. Tổng: <b>78,498 × 200,000 ≈ 1.6 × 10¹⁰</b> — quá chậm!</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Brute force ở đây là cách tiếp cận tự nhiên nhất — sàng xong rồi thử hết. Nhưng khi M lớn, số nguyên tố rất nhiều, mà mỗi lần tính chi phí lại phải duyệt hết n viên pin. Cần giảm số lần gọi hàm tính chi phí."</div>
+
+<div class="p">
+<div class="pt">📊 Ví dụ: Brute Force với a=[4, 10, 15], m=20</div>
+<p style="font-size:.85rem;margin-bottom:4px">Thử 8 nguyên tố ≤ 20, tính chi phí mỗi cái:</p>
 <canvas id="c_brute" width="700" height="260"></canvas>
 <div class="stats" id="bruteStats"></div>
 </div>
+
+<div class="p">
+<div class="pt">📝 Bảng chi phí chi tiết</div>
+<table class="cx-table">
+<tr><th>p</th><th>a[0]=4</th><th>a[1]=10</th><th>a[2]=15</th><th>Tổng</th></tr>
+<tr><td>2</td><td style="color:var(--ok)">(4-2)²=4</td><td style="color:var(--err)">2·(10-2)²=128</td><td style="color:var(--err)">2·(15-2)²=338</td><td><b>470</b></td></tr>
+<tr><td>3</td><td style="color:var(--ok)">(4-3)²=1</td><td style="color:var(--err)">2·(10-3)²=98</td><td style="color:var(--err)">2·(15-3)²=288</td><td><b>387</b></td></tr>
+<tr><td>5</td><td style="color:var(--ok)">(5-4)²=1</td><td style="color:var(--err)">2·(10-5)²=50</td><td style="color:var(--err)">2·(15-5)²=200</td><td><b>251</b></td></tr>
+<tr><td>7</td><td style="color:var(--ok)">(7-4)²=9</td><td style="color:var(--err)">2·(10-7)²=18</td><td style="color:var(--err)">2·(15-7)²=128</td><td><b>155</b></td></tr>
+<tr style="background:rgba(34,197,94,.12)"><td><b>11</b></td><td style="color:var(--ok)">(11-4)²=49</td><td style="color:var(--ok)">(11-10)²=1</td><td style="color:var(--err)">2·(15-11)²=32</td><td style="color:var(--ok)"><b>82 ✓</b></td></tr>
+<tr><td>13</td><td style="color:var(--ok)">(13-4)²=81</td><td style="color:var(--ok)">(13-10)²=9</td><td style="color:var(--err)">2·(15-13)²=8</td><td><b>98</b></td></tr>
+<tr><td>17</td><td style="color:var(--ok)">(17-4)²=169</td><td style="color:var(--ok)">(17-10)²=49</td><td style="color:var(--ok)">(17-15)²=4</td><td><b>222</b></td></tr>
+<tr><td>19</td><td style="color:var(--ok)">(19-4)²=225</td><td style="color:var(--ok)">(19-10)²=81</td><td style="color:var(--ok)">(19-15)²=16</td><td><b>322</b></td></tr>
+</table>
 </div>
 
-<!-- Phase 3 -->
+<div class="why key"><b>Quan sát:</b> Nhìn cột "Tổng": 470, 387, 251, 155, <span style="color:var(--ok)">82</span>, 98, 222, 322. Dãy chi phí <b>giảm rồi tăng</b> — đây chính là dạng <b>unimodal</b>! Vậy ta có thể dùng Ternary Search thay vì duyệt hết.</div>
+</div>
+
+<!-- Phase 2: Nhận xét -->
 <div class="phase-panel" id="ph2">
 <div class="p">
-<div class="pt">🎯 Nhận xét — Hàm unimodal trên dãy nguyên tố</div>
-<div class="why blue">👨‍🏫 <b>Giảng viên:</b> "Nếu cho phép p là số thực, chi phí của mỗi pin là hai nửa parabol ghép tại a[i], giảm trước a[i], tăng sau a[i], với độ dốc tăng dần. Tổng chi phí do đó giảm rồi tăng."</div>
-<div class="why purple">🎯 <b>Nhận xét:</b> Lấy mẫu hàm trên danh sách nguyên tố tăng dần vẫn cho dãy giảm rồi tăng → <b>Ternary Search trên CHỈ SỐ nguyên tố!</b></div>
-<canvas id="c_insight" width="700" height="260"></canvas>
-<div class="why yellow">💡 <b>Tại sao chi phí bất đối xứng?</b> Giảm năng lượng pin → phí gấp đôi (2×) so với tăng. Vì vậy nghiệm tối ưu sẽ lệch về phía nhỏ hơn trung bình các a[i].</div>
-</div>
+<div class="pt">🔍 Nhận xét — Hàm chi phí là hàm lồi (unimodal)</div>
+<p>Ta cần hiểu <b>tại sao</b> dãy chi phí trên các nguyên tố có dạng unimodal. Phân tích từng bước:</p>
 </div>
 
-<!-- Phase 4 -->
+<div class="why teacher"><b>Giảng viên:</b> "Nếu cho phép p là số thực bất kỳ (không cần nguyên tố), chi phí của mỗi viên pin là <b>hai nửa parabol ghép tại a[i]</b>. Phần bên trái a[i] dốc gấp đôi vì hệ số 2. Mỗi hàm thành phần lồi, tổng các hàm lồi vẫn lồi."</div>
+
+<div class="p">
+<div class="pt">📈 Hàm chi phí liên tục vs. Lấy mẫu trên nguyên tố</div>
+<p style="font-size:.85rem">Đường cong liên tục (tím) là tổng chi phí khi p là số thực. Các chấm màu là chi phí tại các nguyên tố. Quan sát: các chấm nằm trên đường cong và cũng có dạng <b>giảm rồi tăng</b>.</p>
+<canvas id="c_insight" width="700" height="280"></canvas>
+</div>
+
+<div class="why key"><b>Nhận xét quan trọng:</b> Vì dãy nguyên tố <b>tăng dần</b>, nếu hàm liên tục <code>g(x)</code> lồi trên số thực, thì dãy <code>g(prime[0]), g(prime[1]), g(prime[2]), ...</code> cũng có dạng giảm rồi tăng (unimodal). Do đó ta có thể <b>chặt tam phân trên CHỈ SỐ</b> của dãy nguyên tố!</div>
+
+<div class="why insight"><b>Tại sao chi phí bất đối xứng ảnh hưởng?</b> Giảm năng lượng pin phí gấp đôi (2×) so với tăng. Điều này làm cho nửa trái của parabol dốc hơn nửa phải. Hệ quả: <b>nghiệm tối ưu sẽ lệch về phía nhỏ hơn</b> so với trung bình các a[i], vì ta muốn tránh giảm (phí gấp đôi) → cố gắng để nhiều pin phải tăng (phí thấp hơn).</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Chú ý ở đây ta chặt tam phân trên <b>chỉ số</b>, không phải trên giá trị. Tức là nếu danh sách nguyên tố là primes[] = [2, 3, 5, 7, 11, 13, ...], ta chặt trên index 0, 1, 2, 3, 4, 5, ... Mỗi lần tính hàm phải lấy giá trị nguyên tố tương ứng ra: <code>calc(primes[index])</code>."</div>
+
+<div class="why insight"><b>Sai lầm thường gặp:</b> Nhiều bạn sẽ chặt tam phân trên <b>giá trị</b> của p (ví dụ lo=2, hi=19). Điều này <b>sai</b> vì các số nguyên tố không phân bố đều — khi chia 3 đoạn [2, 19], ta có thể rơi vào số không phải nguyên tố. Phải chặt trên <b>index trong mảng primes[]</b>!</div>
+</div>
+
+<!-- Phase 3: Thuật toán -->
 <div class="phase-panel" id="ph3">
 <div class="p">
-<div class="pt">⚡ Thuật toán — Sàng + Ternary Search trên chỉ số</div>
-<div class="why blue">👨‍🏫 Dùng <code>upper_bound</code> xác định nguyên tố cuối ≤ m, rồi chặt tam phân trên <b>chỉ số</b> của danh sách nguyên tố.</div>
+<div class="pt">⚡ Thuật toán — Sàng Eratosthenes + Ternary Search trên chỉ số</div>
+<p><b>Bước 1 — Sàng Eratosthenes:</b> Tiền xử lý một lần duy nhất, tạo danh sách tất cả số nguyên tố đến MAX = 10⁶.</p>
+<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;font-size:.82rem;line-height:1.6;font-family:'Cascadia Code',monospace;overflow-x:auto"><code>isPrime[0..M] = true
+isPrime[0] = isPrime[1] = false
+for i: 2 → sqrt(M):
+    if isPrime[i]:
+        for j: i*i → M step i:
+            isPrime[j] = false
+
+primes = [i for i: 2→M if isPrime[i]]</code></pre>
+<p style="font-size:.85rem"><b>Bước 2 — Xác định phạm vi:</b> Dùng <code>upper_bound</code> tìm vị trí nguyên tố cuối cùng ≤ m trong mảng primes[].</p>
+<p style="font-size:.85rem"><b>Bước 3 — Ternary Search trên chỉ số:</b></p>
+<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;font-size:.82rem;line-height:1.6;font-family:'Cascadia Code',monospace;overflow-x:auto"><code>function calc(id):
+    p = primes[id]
+    cost = 0
+    for i: 0 → n-1:
+        d = a[i] - p
+        if d > 0: cost += 2 * d * d   // giảm → x2
+        else:     cost += d * d        // tăng
+    return cost
+
+lo = 0, hi = numPrime - 1
+
+while hi - lo > 3:                     // còn > 3 phần tử
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+
+    if calc(u) <= calc(v):
+        hi = v - 1                     // loại phần phải
+    else:
+        lo = u + 1                     // loại phần trái
+
+// Brute force đoạn nhỏ còn lại (≤ 4 phần tử)
+ans = calc(lo)
+for id = lo+1 → hi:
+    ans = min(ans, calc(id))</code></pre>
+</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Vì chặt trên số nguyên (chỉ số), khi khoảng cách hi - lo nhỏ (≤ 3), ta không chia 3 được nữa — lúc này brute force 3-4 phần tử còn lại. Template này giống hệt bài Devu và bài Chia tải."</div>
+
+<div class="why key"><b>Điểm mấu chốt:</b> Hàm <code>calc(id)</code> nhận <b>chỉ số</b> id, rồi lấy <code>p = primes[id]</code> để tính chi phí. Ta chặt trên id (index), KHÔNG phải trên p (giá trị).</div>
+
+<div class="p">
+<div class="pt">🎬 Mô phỏng Ternary Search: a=[4,10,15], m=20</div>
 <canvas id="c_algo" width="700" height="220"></canvas>
 <div class="ctrls">
 <button class="btn primary" id="algoRunBtn" onclick="runAlgo()">▶ Chạy Ternary Search</button>
@@ -161,96 +267,115 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 <button class="btn sec" id="algoAutoBtn" onclick="autoAlgo()" disabled>⏩ Tự động</button>
 <span class="stat ok" id="algoResult" style="display:none"></span>
 </div>
-<div class="log" id="algoLog"><span class="log-e info">Nhấn ▶ để bắt đầu</span></div>
-</div>
+<div class="log" id="algoLog"><span class="log-e info">Nhấn ▶ để bắt đầu — quan sát cách ternary search thu hẹp dần</span></div>
 </div>
 
-<!-- Phase 5 -->
+<div class="why insight"><b>Trace chi tiết:</b>
+<br>• <b>Bước 1:</b> lo=0 hi=7 → u=2 (p=5, cost=251), v=5 (p=13, cost=98). Vì 251 > 98 → lo=3
+<br>• <b>Bước 2:</b> lo=3 hi=7 → u=4 (p=11, cost=82), v=6 (p=17, cost=222). Vì 82 ≤ 222 → hi=5
+<br>• hi-lo=2 ≤ 3 → brute [3,4,5]: p=7→155, p=11→<b>82 ✓</b>, p=13→98
+<br>• Chỉ cần <b>2 bước chặt + 3 lần brute = 7 lần calc</b> thay vì 8 lần!</div>
+</div>
+
+<!-- Phase 4: Độ phức tạp -->
 <div class="phase-panel" id="ph4">
 <div class="p">
-<div class="pt">📊 Phân tích độ phức tạp</div>
+<div class="pt">📊 Phân tích độ phức tạp chi tiết</div>
+
+<p style="margin:8px 0"><b>Tiền xử lý (chạy 1 lần cho tất cả test):</b></p>
 <table class="cx-table">
-<tr><th>Thành phần</th><th>Brute Force</th><th>Ternary Search</th></tr>
-<tr><td>Sàng nguyên tố</td><td>—</td><td>O(M log log M) <i>một lần</i></td></tr>
-<tr><td>Tính cost(p)</td><td>O(n)</td><td>O(n)</td></tr>
-<tr><td>Số lần gọi</td><td>O(π(m)) ≈ O(m/ln m)</td><td>O(log(π(m)))</td></tr>
-<tr><td style="font-weight:700;color:var(--accent)">Tổng mỗi test</td><td style="color:var(--err)">O(n × m/ln m)</td><td style="color:var(--ok)">O(n × log(π(m)))</td></tr>
+<tr><th>Bước</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>Sàng Eratosthenes</td><td>O(M log log M)</td><td>Sàng đến M = 10⁶, chạy 1 lần</td></tr>
+<tr><td>Thu thập primes[]</td><td>O(M)</td><td>Duyệt mảng isPrime, lấy nguyên tố</td></tr>
 </table>
-<canvas id="c_cx" width="700" height="180"></canvas>
-<div class="why yellow">💡 Với n=2×10⁵, m=10⁶: Brute Force ≈ 2×10⁵ × 78498 ≈ 1.6×10¹⁰ (TLE). Ternary ≈ 2×10⁵ × 17 ≈ 3.4×10⁶ (AC).</div>
+
+<p style="margin:8px 0"><b>Mỗi test case:</b></p>
+<table class="cx-table">
+<tr><th>Bước</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>upper_bound</td><td>O(log π(M))</td><td>Tìm nhị phân nguyên tố cuối ≤ m</td></tr>
+<tr><td>Ternary Search</td><td>O(log₃/₂ π(M))</td><td>Mỗi bước loại 1/3 → ~28 bước</td></tr>
+<tr><td>Mỗi lần calc()</td><td>O(N)</td><td>Duyệt n viên pin</td></tr>
+<tr style="background:rgba(34,197,94,.12)"><td><b>Tổng mỗi test</b></td><td><b>O(N × log π(M))</b></td><td><b>≈ 2×10⁵ × 28 ≈ 5.6×10⁶</b></td></tr>
+</table>
+
+<p style="margin:8px 0"><b>Tổng chung:</b> O(M log log M + T × N × log π(M))</p>
 </div>
+
+<div class="why teacher"><b>Giảng viên:</b> "So với brute force phải gọi calc() tới 78,498 lần, ternary search chỉ gọi khoảng 28 lần. Mỗi lần gọi vẫn là O(N), nhưng tổng số lần gọi giảm từ 78,498 xuống 28 — nhanh hơn gần 3000 lần!"</div>
+
+<div class="p">
+<div class="pt">📊 So sánh trực quan: Số lần gọi calc()</div>
+<canvas id="c_cx" width="700" height="180"></canvas>
+</div>
+
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Số lần gọi calc</th><th>Với n=2×10⁵, m=10⁶</th><th>Kết quả</th></tr>
+<tr><td>Brute Force</td><td>π(m) ≈ 78,498</td><td>~ 1.6 × 10¹⁰</td><td style="color:var(--err)"><b>TLE ❌</b></td></tr>
+<tr style="background:rgba(34,197,94,.12)"><td><b>Ternary Search</b></td><td><b>log₃/₂(78498) ≈ 28</b></td><td><b>~ 5.6 × 10⁶</b></td><td style="color:var(--ok)"><b>AC ✅</b></td></tr>
+</table>
+
+<div class="why key"><b>Kết luận:</b> Ternary Search giảm số lần gọi hàm calc() từ ~78,498 xuống chỉ ~28. Với mỗi lần gọi O(N), tổng từ <b>1.6 × 10¹⁰ → 5.6 × 10⁶</b> — nhanh hơn gần <b>3000 lần</b>!</div>
+
+<div class="why teacher"><b>Lời khuyên từ giảng viên:</b> "Bài này là sự kết hợp hoàn hảo giữa hai kỹ thuật: sàng nguyên tố (Buổi 3) và chặt tam phân (Buổi 5). Khi gặp bài có hàm mục tiêu lồi nhưng bị ràng buộc trên dãy con tăng dần (như dãy nguyên tố), hãy nghĩ đến chặt tam phân trên chỉ số."</div>
 </div>
 </div>
 
 <!-- TAB 1: Mã giả -->
 <div class="tc" id="tc1">
 <div class="p">
-<div class="pt">📝 Bước 1 — Sàng Eratosthenes</div>
-<pre><code class="language-java">// Sàng nguyên tố đến MAX = 10^6
-boolean[] isPrime = new boolean[MAX + 1];
-Arrays.fill(isPrime, true);
-isPrime[0] = isPrime[1] = false;
-
-for (int i = 2; i * i <= MAX; i++) {
-    if (isPrime[i]) {
-        for (int j = i * i; j <= MAX; j += i) {
-            isPrime[j] = false;    // loại bội của i
-        }
-    }
-}
-
-// Thu thập danh sách nguyên tố tăng dần
-List&lt;Integer&gt; primes = new ArrayList&lt;&gt;();
-for (int i = 2; i <= MAX; i++) {
-    if (isPrime[i]) primes.add(i);
-}
-</code></pre>
+<div class="pt">📝 Bước 1 — Sàng Eratosthenes (tiền xử lý)</div>
+<div class="why teacher"><b>Giảng viên:</b> "Sàng Eratosthenes là nền tảng. Ta sàng một lần đến MAX = 10⁶, rồi dùng cho tất cả test cases. Nhớ rằng sàng chỉ cần duyệt đến sqrt(M)."</div>
+<div class="pseudo" id="pseudo1"></div>
 </div>
 <div class="p">
-<div class="pt">📝 Bước 2 — Hàm tính chi phí</div>
-<pre><code class="language-java">// Chi phí khi đưa tất cả pin về mức p
-long calc(long[] a, int p) {
-    long cost = 0;
-    for (long ai : a) {
-        long d = ai - p;
-        if (d > 0) {
-            cost += 2 * d * d;    // giảm → phạt gấp đôi!
-        } else {
-            cost += d * d;        // tăng → chi phí bình thường
-        }
-    }
-    return cost;
-}
-</code></pre>
-<div class="why yellow">💡 <b>Lưu ý:</b> <code>d = a[i] - p</code>. Nếu d > 0 nghĩa là p < a[i] → phải giảm → phạt ×2.</div>
+<div class="pt">📝 Bước 2 — Hàm tính chi phí calc(id)</div>
+<div class="why key"><b>Lưu ý:</b> Hàm nhận <b>chỉ số</b> id, lấy <code>p = primes[id]</code>. Tính <code>d = a[i] - p</code>: nếu d > 0 nghĩa là p &lt; a[i] → phải giảm → phạt ×2.</div>
+<div class="pseudo" id="pseudo2"></div>
 </div>
 <div class="p">
 <div class="pt">📝 Bước 3 — Ternary Search trên chỉ số nguyên tố</div>
-<pre><code class="language-java">// Tìm số nguyên tố cuối cùng ≤ m
+<div class="why teacher"><b>Giảng viên:</b> "Vì chặt trên số nguyên (chỉ số), dùng template <code>while hi - lo > 3</code>. Khi đoạn nhỏ ≤ 3 phần tử, duyệt hết. Giống bài Devu, Chia tải."</div>
+<div class="pseudo" id="pseudo3"></div>
+<div class="why insight"><b>Sai lầm thường gặp:</b> Chặt tam phân trên <b>giá trị</b> của p thay vì <b>chỉ số</b>. Các số nguyên tố không phân bố đều — phải chặt trên index trong mảng primes[]!</div>
+</div>
+<div class="p">
+<div class="pt">📝 Mã Java đầy đủ</div>
+<pre><code class="language-java">// Sàng Eratosthenes
+boolean[] isPrime = new boolean[MAX + 1];
+Arrays.fill(isPrime, true);
+isPrime[0] = isPrime[1] = false;
+for (int i = 2; i * i <= MAX; i++)
+    if (isPrime[i])
+        for (int j = i * i; j <= MAX; j += i)
+            isPrime[j] = false;
+
+List&lt;Integer&gt; primes = new ArrayList&lt;&gt;();
+for (int i = 2; i &lt;= MAX; i++)
+    if (isPrime[i]) primes.add(i);
+
+// Mỗi test case
 int numPrime = upperBound(primes, m);
 
-// Ternary Search trên chỉ số [0, numPrime-1]
-long lo = 0, hi = numPrime - 1;
-
-while (hi - lo > 3) {
-    long mid1 = lo + (hi - lo) / 3;
-    long mid2 = hi - (hi - lo) / 3;
-
-    // So sánh chi phí tại primes[mid1] và primes[mid2]
-    if (calc(a, primes[mid1]) <= calc(a, primes[mid2])) {
-        hi = mid2 - 1;    // loại phần phải
-    } else {
-        lo = mid1 + 1;    // loại phần trái
+long calc(int id) {
+    long p = primes.get(id), cost = 0;
+    for (int i = 0; i &lt; n; i++) {
+        long d = a[i] - p;
+        cost += d > 0 ? 2 * d * d : d * d;
     }
+    return cost;
 }
 
-// Brute force đoạn nhỏ còn lại
-long ans = INF;
-for (long x = lo; x <= hi; x++) {
-    ans = min(ans, calc(a, primes[x]));
+// Ternary search trên chỉ số
+int lo = 0, hi = numPrime - 1;
+while (hi - lo > 3) {
+    int u = lo + (hi - lo) / 3;
+    int v = hi - (hi - lo) / 3;
+    if (calc(u) &lt;= calc(v)) hi = v - 1;
+    else lo = u + 1;
 }
-</code></pre>
-<div class="why purple">🎯 <b>Mấu chốt:</b> Ternary search trên <b>chỉ số</b> (index) của mảng nguyên tố, KHÔNG phải trên giá trị. Hàm calc nhận <code>primes[index]</code>.</div>
+long ans = calc(lo);
+for (int x = lo + 1; x &lt;= hi; x++)
+    ans = Math.min(ans, calc(x));</code></pre>
 </div>
 </div>
 
@@ -270,8 +395,7 @@ function cost(p) {
     let total = 0;
     for (const ai of A) {
         const d = ai - p;
-        if (d > 0) total += 2 * d * d;
-        else total += d * d;
+        total += d > 0 ? 2 * d * d : d * d;
     }
     return total;
 }
@@ -286,6 +410,7 @@ function switchTab(i) {
     document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('on', j===i));
     document.querySelectorAll('.tc').forEach((t,j) => t.classList.toggle('on', j===i));
     if (i===0) { drawProblem(); drawBrute(); drawInsight(); drawAlgoCanvas(); drawCx(); }
+    if (i===1) { buildPseudo(); hljs.highlightAll(); }
     if (i===2 && !solRendered) renderSol();
 }
 
@@ -299,7 +424,7 @@ function switchPhase(i) {
     if (i===4) drawCx();
 }
 
-// ==================== PHASE 1: Problem ====================
+// ==================== PHASE 0: Problem ====================
 function updateProblem() {
     const idx = +document.getElementById('pSlider').value;
     document.getElementById('pVal').textContent = PRIMES_20[idx];
@@ -308,19 +433,17 @@ function updateProblem() {
 
 function drawProblem() {
     const cv = document.getElementById('c_problem');
-    const W = 700, H = 200;
+    const W = 700, H = 220;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     const pd = {l:50, r:30, t:30, b:40};
     const pIdx = +document.getElementById('pSlider').value;
     const p = PRIMES_20[pIdx];
-
-    // Axes
     const maxVal = 22;
     const xs = (W - pd.l - pd.r) / maxVal;
     const tx = v => pd.l + v * xs;
-    const barH = 110;
+    const barH = 130;
 
     // Number line
     ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
@@ -331,7 +454,7 @@ function drawProblem() {
         ctx.fillText(v, tx(v), H - pd.b + 14);
     }
 
-    // Highlight primes on axis
+    // Prime highlights
     for (let i = 0; i < PRIMES_20.length; i++) {
         const pp = PRIMES_20[i];
         ctx.fillStyle = pp === p ? 'rgba(56,189,248,.3)' : 'rgba(129,140,248,.12)';
@@ -348,7 +471,7 @@ function drawProblem() {
     ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('p=' + p, tx(p), pd.t - 10);
 
-    // Battery bars
+    // Battery bars and cost arrows
     let totalCost = 0;
     for (let i = 0; i < A.length; i++) {
         const ai = A[i];
@@ -362,28 +485,26 @@ function drawProblem() {
         ctx.fillStyle = BAT_COLORS[i]; ctx.font = 'bold 10px sans-serif';
         ctx.fillText('a['+i+']='+ai, tx(ai), H - pd.b - bh - 5);
 
-        // Arrow to target
         const c = costPer(ai, p);
         totalCost += c;
         if (ai !== p) {
-            const dir = p > ai ? 1 : -1;
-            const color = p > ai ? '#22c55e' : '#ef4444';
+            const color = p >= ai ? '#22c55e' : '#ef4444';
             ctx.strokeStyle = color + '90'; ctx.lineWidth = 2;
             ctx.setLineDash([3,3]);
             const y = H - pd.b - bh/2;
             ctx.beginPath(); ctx.moveTo(tx(ai), y); ctx.lineTo(tx(p), y); ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = color; ctx.font = '9px sans-serif';
-            const mult = p < ai ? '2×' : '';
-            ctx.fillText(mult + '|' + Math.abs(ai-p) + '|²=' + c, (tx(ai)+tx(p))/2, y - 6);
+            const mult = p < ai ? '2x' : '';
+            ctx.fillText(mult + '|' + Math.abs(ai-p) + '|^2=' + c, (tx(ai)+tx(p))/2, y - 6);
         }
     }
 
-    document.getElementById('costStat').textContent = 'Chi phí: ' + totalCost;
+    document.getElementById('costStat').textContent = 'Chi phi: ' + totalCost;
     document.getElementById('costStat').className = 'stat ' + (totalCost <= 82 ? 'ok' : 'info');
 }
 
-// ==================== PHASE 2: Brute Force ====================
+// ==================== PHASE 1: Brute Force ====================
 function drawBrute() {
     const cv = document.getElementById('c_brute');
     const W = 700, H = 260;
@@ -399,12 +520,10 @@ function drawBrute() {
     let minC = Infinity, minIdx = 0;
     costs.forEach((c, i) => { if (c < minC) { minC = c; minIdx = i; } });
 
-    // Axes
     ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(pd.l, pd.t); ctx.lineTo(pd.l, H - pd.b);
     ctx.lineTo(W - pd.r, H - pd.b); ctx.stroke();
 
-    // Bars
     PRIMES_20.forEach((p, i) => {
         const bx = pd.l + i * ((W - pd.l - pd.r) / PRIMES_20.length) + 4;
         const bh = costs[i] * ys;
@@ -420,8 +539,7 @@ function drawBrute() {
         ctx.font = (i === minIdx ? 'bold ' : '') + '10px sans-serif';
         ctx.fillText(costs[i], bx + bw/2, H - pd.b - bh - 6);
 
-        // Per-battery breakdown
-        const seg = H - pd.b - bh;
+        // Per-battery stacked
         let cy = H - pd.b;
         for (let j = 0; j < A.length; j++) {
             const pc = costPer(A[j], p);
@@ -434,25 +552,23 @@ function drawBrute() {
         }
     });
 
-    // Label
     ctx.fillStyle = '#e2e8f0'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('nguyên tố p', W/2, H - 5);
+    ctx.fillText('nguyen to p', W/2, H - 5);
 
     const bs = document.getElementById('bruteStats');
-    bs.innerHTML = `<span class="stat ok">Min = ${minC} tại p = ${PRIMES_20[minIdx]}</span>
-    <span class="stat warn">Duyệt ${PRIMES_20.length} nguyên tố × ${A.length} pin</span>`;
+    bs.innerHTML = `<span class="stat ok">Min = ${minC} tai p = ${PRIMES_20[minIdx]}</span>
+    <span class="stat warn">Duyet ${PRIMES_20.length} nguyen to x ${A.length} pin</span>`;
 }
 
-// ==================== PHASE 3: Insight ====================
+// ==================== PHASE 2: Insight ====================
 function drawInsight() {
     const cv = document.getElementById('c_insight');
-    const W = 700, H = 260;
+    const W = 700, H = 280;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     const pd = {l:50, r:30, t:25, b:40};
 
-    // Continuous cost curve
     const maxP = 22, step = 0.2;
     let maxC = 0, minC = Infinity, minP = 0;
     const pts = [];
@@ -488,12 +604,13 @@ function drawInsight() {
         ctx.stroke(); ctx.setLineDash([]);
     }
 
-    // Total cost curve (solid)
+    // Total cost area
     ctx.fillStyle = 'rgba(129,140,248,.06)';
     ctx.beginPath(); ctx.moveTo(tx(1), ty(0));
     pts.forEach(q => ctx.lineTo(tx(q.p), ty(q.c)));
     ctx.lineTo(tx(maxP), ty(0)); ctx.closePath(); ctx.fill();
 
+    // Total cost curve
     ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3;
     ctx.beginPath();
     pts.forEach((q, i) => i === 0 ? ctx.moveTo(tx(q.p), ty(q.c)) : ctx.lineTo(tx(q.p), ty(q.c)));
@@ -504,7 +621,7 @@ function drawInsight() {
         const c = cost(p);
         ctx.fillStyle = PRIME_COLORS[i];
         ctx.beginPath(); ctx.arc(tx(p), ty(c), 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(c, tx(p), ty(c) - 8);
     });
 
@@ -512,24 +629,31 @@ function drawInsight() {
     ctx.fillStyle = '#22c55e';
     ctx.beginPath(); ctx.arc(tx(minP), ty(minC), 6, 0, Math.PI * 2); ctx.fill();
     ctx.font = 'bold 10px sans-serif';
-    ctx.fillText('min≈' + minC.toFixed(0) + ' p≈' + minP.toFixed(1), tx(minP) + 10, ty(minC) - 5);
+    ctx.fillText('min ~ ' + minC.toFixed(0) + ' p ~ ' + minP.toFixed(1), tx(minP) + 10, ty(minC) - 5);
 
     // Legend
     ctx.font = '9px sans-serif';
     for (let j = 0; j < A.length; j++) {
         ctx.fillStyle = BAT_COLORS[j];
         ctx.fillRect(W - pd.r - 120, pd.t + j * 14, 10, 10);
-        ctx.fillStyle = '#94a3b8';
-        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left';
         ctx.fillText('a[' + j + ']=' + A[j], W - pd.r - 106, pd.t + j * 14 + 9);
     }
     ctx.fillStyle = '#818cf8';
     ctx.fillRect(W - pd.r - 120, pd.t + 3 * 14, 10, 10);
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText('Tổng cost(p)', W - pd.r - 106, pd.t + 3 * 14 + 9);
+    ctx.fillText('Tong cost(p)', W - pd.r - 106, pd.t + 3 * 14 + 9);
+
+    // Annotations
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('cost(p)', pd.l - 5, pd.t - 5);
+    ctx.fillText('p', W - pd.r + 10, H - pd.b + 5);
+    // Arrows
+    ctx.fillText('<-- giam dan', tx(5), ty(maxC * 0.65));
+    ctx.fillText('tang dan -->', tx(16), ty(maxC * 0.65));
 }
 
-// ==================== PHASE 4: Algorithm ====================
+// ==================== PHASE 3: Algorithm ====================
 let algoSteps = [], algoIdx = 0, algoRunning = false;
 
 function drawAlgoCanvas() {
@@ -545,7 +669,6 @@ function drawAlgoCanvas() {
     const bw = (W - pd.l - pd.r) / PRIMES_20.length;
     const ys = (H - pd.t - pd.b) / maxC;
 
-    // Axes
     ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(pd.l, pd.t); ctx.lineTo(pd.l, H - pd.b);
     ctx.lineTo(W - pd.r, H - pd.b); ctx.stroke();
@@ -571,10 +694,9 @@ function drawAlgoCanvas() {
         ctx.fillText(costs[i], x, y - 8);
     });
 
-    // Show current search range if running
+    // Show current search range
     if (algoSteps.length > 0 && algoIdx > 0) {
         const s = algoSteps[Math.min(algoIdx - 1, algoSteps.length - 1)];
-        // Highlight range [lo, hi]
         const lox = pd.l + (s.lo + 0.2) * bw;
         const hix = pd.l + (s.hi + 0.8) * bw;
         ctx.fillStyle = 'rgba(56,189,248,.1)';
@@ -582,7 +704,6 @@ function drawAlgoCanvas() {
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
         ctx.strokeRect(lox, pd.t, hix - lox, H - pd.t - pd.b);
 
-        // u, v markers
         if (s.u !== undefined) {
             const ux = pd.l + (s.u + 0.5) * bw;
             const vx = pd.l + (s.v + 0.5) * bw;
@@ -598,13 +719,11 @@ function drawAlgoCanvas() {
     }
 
     ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Chỉ số nguyên tố', W / 2, H - 3);
+    ctx.fillText('Chi so nguyen to', W / 2, H - 3);
 }
 
 function runAlgo() {
-    algoSteps = [];
-    algoIdx = 0;
-    algoRunning = false;
+    algoSteps = []; algoIdx = 0; algoRunning = false;
     const log = document.getElementById('algoLog');
     log.innerHTML = '';
 
@@ -623,7 +742,6 @@ function runAlgo() {
         else lo = u + 1;
     }
 
-    // Brute force remaining
     let best = Infinity, bestIdx = lo;
     for (let i = lo; i <= hi; i++) {
         const c = cost(PRIMES_20[i]);
@@ -635,7 +753,7 @@ function runAlgo() {
     document.getElementById('algoRunBtn').disabled = true;
     document.getElementById('algoStepBtn').disabled = false;
     document.getElementById('algoAutoBtn').disabled = false;
-    log.innerHTML = '<span class="log-e info">Ternary Search trên chỉ số [0, ' + (PRIMES_20.length - 1) + ']</span>';
+    log.innerHTML = '<span class="log-e info">Ternary Search tren chi so [0, ' + (PRIMES_20.length - 1) + '] — ' + PRIMES_20.length + ' nguyen to</span>';
 }
 
 function stepAlgo() {
@@ -644,12 +762,12 @@ function stepAlgo() {
     const log = document.getElementById('algoLog');
 
     if (s.brute) {
-        log.innerHTML += `<span class="log-e warn">#${s.step}: hi-lo≤3 → brute [${s.lo}..${s.hi}]</span>`;
+        log.innerHTML += `<span class="log-e warn">#${s.step}: hi-lo <= 3 → brute force [${s.lo}..${s.hi}]</span>`;
         for (let i = s.lo; i <= s.hi; i++) {
             const c = cost(PRIMES_20[i]);
-            log.innerHTML += `<span class="log-e ${i===s.bestIdx?'ok':'info'}">  [${i}] p=${PRIMES_20[i]}: cost=${c} ${i===s.bestIdx?'✓ MIN':''}</span>`;
+            log.innerHTML += `<span class="log-e ${i===s.bestIdx?'ok':'info'}">  [${i}] p=${PRIMES_20[i]}: cost=${c} ${i===s.bestIdx?'<-- MIN':''}</span>`;
         }
-        log.innerHTML += `<span class="log-e ok">✅ Đáp án: p=${s.bestPrime}, cost=${s.best}</span>`;
+        log.innerHTML += `<span class="log-e ok">Done! p=${s.bestPrime}, cost=${s.best}</span>`;
         document.getElementById('algoResult').style.display = 'inline-block';
         document.getElementById('algoResult').textContent = 'Min=' + s.best + ' p=' + s.bestPrime;
         document.getElementById('algoStepBtn').disabled = true;
@@ -657,7 +775,7 @@ function stepAlgo() {
     } else {
         const arrow = s.keep === 'left' ? 'hi=v-1=' + (s.v - 1) : 'lo=u+1=' + (s.u + 1);
         log.innerHTML += `<span class="log-e info">#${s.step}: [${s.lo}..${s.hi}] u=${s.u}(p=${s.pu}) v=${s.v}(p=${s.pv})</span>`;
-        log.innerHTML += `<span class="log-e ${s.keep==='left'?'ok':'warn'}">  f(u)=${s.fu} ${s.fu<=s.fv?'≤':'>'} f(v)=${s.fv} → ${arrow}</span>`;
+        log.innerHTML += `<span class="log-e ${s.keep==='left'?'ok':'warn'}">  calc(u)=${s.fu} ${s.fu<=s.fv?'<=':'>'} calc(v)=${s.fv} → ${arrow}</span>`;
     }
 
     drawAlgoCanvas();
@@ -672,7 +790,7 @@ function autoAlgo() {
             clearInterval(iv); algoRunning = false; return;
         }
         stepAlgo();
-    }, 700);
+    }, 800);
 }
 
 function resetAlgo() {
@@ -681,22 +799,22 @@ function resetAlgo() {
     document.getElementById('algoStepBtn').disabled = true;
     document.getElementById('algoAutoBtn').disabled = true;
     document.getElementById('algoResult').style.display = 'none';
-    document.getElementById('algoLog').innerHTML = '<span class="log-e info">Nhấn ▶ để bắt đầu</span>';
+    document.getElementById('algoLog').innerHTML = '<span class="log-e info">Nhan ▶ de bat dau</span>';
     drawAlgoCanvas();
 }
 
-// ==================== PHASE 5: Complexity ====================
+// ==================== PHASE 4: Complexity ====================
 function drawCx() {
     const cv = document.getElementById('c_cx');
     const W = 700, H = 180;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, W, H);
-    const pd = {l:120, r:30, t:30, b:30};
+    const pd = {l:140, r:30, t:30, b:30};
 
     const data = [
-        {label: 'Brute Force', val: 78498, color: '#ef4444', desc: 'O(n × π(m))'},
-        {label: 'Ternary Search', val: 17, color: '#22c55e', desc: 'O(n × log π(m))'}
+        {label: 'Brute Force', val: 78498, color: '#ef4444', desc: 'O(n x pi(m)) ~ 78,498 lan'},
+        {label: 'Ternary Search', val: 28, color: '#22c55e', desc: 'O(n x log pi(m)) ~ 28 lan'}
     ];
 
     const maxV = data[0].val;
@@ -704,7 +822,7 @@ function drawCx() {
 
     data.forEach((d, i) => {
         const y = pd.t + i * (bh + 12);
-        const bw = (d.val / maxV) * (W - pd.l - pd.r);
+        const bw = Math.max((Math.log10(d.val + 1) / Math.log10(maxV + 1)) * (W - pd.l - pd.r), 20);
 
         ctx.fillStyle = d.color + '40';
         ctx.fillRect(pd.l, y, bw, bh);
@@ -715,172 +833,350 @@ function drawCx() {
         ctx.fillText(d.label, pd.l - 8, y + bh / 2 + 4);
 
         ctx.fillStyle = d.color; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-        const lx = Math.max(pd.l + bw + 5, pd.l + 5);
-        ctx.fillText(d.desc + ' ≈ ' + d.val.toLocaleString() + ' lần gọi cost', lx, y + bh / 2 + 4);
+        ctx.fillText(d.desc, pd.l + bw + 8, y + bh / 2 + 4);
     });
 
-    ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Số lần tính cost() (m = 10⁶)', W / 2, H - 5);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Giam ~ 2800 lan so lan goi calc()!', W / 2, H - 5);
+}
+
+// ==================== TAB 1: PSEUDOCODE ====================
+const PSEUDO_SIEVE = [
+    {code:'isPrime[0..M] = true',cmt:'// khoi tao'},
+    {code:'isPrime[0] = isPrime[1] = false',cmt:'// 0 va 1 khong la nguyen to'},
+    {code:'for i: 2 → sqrt(M):',cmt:'// sang den sqrt(M) la du'},
+    {code:'    if isPrime[i]:',cmt:'// i la so nguyen to'},
+    {code:'        for j: i*i → M step i:',cmt:'// loai cac boi cua i'},
+    {code:'            isPrime[j] = false',cmt:''},
+    {code:'',cmt:''},
+    {code:'primes = []',cmt:'// thu thap danh sach tang dan'},
+    {code:'for i: 2 → M:',cmt:''},
+    {code:'    if isPrime[i]: primes.add(i)',cmt:''},
+];
+
+const PSEUDO_CALC = [
+    {code:'function calc(id):',cmt:'// nhan CHI SO, khong phai gia tri'},
+    {code:'    p = primes[id]',cmt:'// lay gia tri nguyen to tu chi so'},
+    {code:'    cost = 0',cmt:''},
+    {code:'    for i: 0 → n-1:',cmt:'// duyet het n vien pin'},
+    {code:'        d = a[i] - p',cmt:'// khoang cach'},
+    {code:'        if d > 0:',cmt:'// p < a[i] → phai giam'},
+    {code:'            cost += 2 * d * d',cmt:'// giam → phat gap doi!'},
+    {code:'        else:',cmt:'// p >= a[i] → phai tang'},
+    {code:'            cost += d * d',cmt:'// tang → chi phi binh thuong'},
+    {code:'    return cost',cmt:''},
+];
+
+const PSEUDO_TS = [
+    {code:'numPrime = upper_bound(primes, m)',cmt:'// nguyen to cuoi <= m'},
+    {code:'lo = 0, hi = numPrime - 1',cmt:'// chat tren chi so'},
+    {code:'',cmt:''},
+    {code:'while hi - lo > 3:',cmt:'// con > 3 phan tu'},
+    {code:'    u = lo + (hi - lo) / 3',cmt:'// diem 1/3'},
+    {code:'    v = hi - (hi - lo) / 3',cmt:'// diem 2/3'},
+    {code:'',cmt:''},
+    {code:'    if calc(u) <= calc(v):',cmt:'// so sanh chi phi'},
+    {code:'        hi = v - 1',cmt:'// loai phan phai'},
+    {code:'    else:',cmt:''},
+    {code:'        lo = u + 1',cmt:'// loai phan trai'},
+    {code:'',cmt:''},
+    {code:'// Brute force doan nho con lai',cmt:''},
+    {code:'ans = calc(lo)',cmt:''},
+    {code:'for id = lo+1 → hi:',cmt:'// duyet <= 4 phan tu'},
+    {code:'    ans = min(ans, calc(id))',cmt:''},
+];
+
+function esc(s) { return s.replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildPseudo() {
+    const build = (arr, elId) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = arr.map((p, i) =>
+            `<div class="line" id="${elId}_l${i}"><span class="ln">${p.code ? i + 1 : ''}</span><span class="code">${esc(p.code)}</span><span class="cmt">${esc(p.cmt)}</span></div>`
+        ).join('');
+    };
+    build(PSEUDO_SIEVE, 'pseudo1');
+    build(PSEUDO_CALC, 'pseudo2');
+    build(PSEUDO_TS, 'pseudo3');
 }
 
 // ==================== SOL TAB ====================
 let solRendered = false;
 
 const SOL_MD = `
-# Mức nguyên tố — Sàng Eratosthenes + Ternary Search
+# Bai 9 — Muc nguyen to
 
-## 1. Đề bài
-
-Có \`n\` viên pin, viên thứ \`i\` có mức năng lượng \`a[i]\`. Tất cả pin cần đưa về cùng mức năng lượng \`p\`, trong đó \`p\` phải là **số nguyên tố không vượt quá \`m\`**.
-
-**Chi phí bất đối xứng:**
-- Nếu \`p < a[i]\`: chi phí = **2 × (a[i] - p)²** (giảm → phạt gấp đôi!)
-- Nếu \`p ≥ a[i]\`: chi phí = **(p - a[i])²**
-
-Tìm **tổng chi phí nhỏ nhất**.
+> Sang Eratosthenes + Ternary Search tren chi so nguyen to
 
 ---
 
-## 2. Phân tích Brute Force
+## 1. De bai
 
-> 💡 **Cách đơn giản nhất:** Thử từng nguyên tố \`p ≤ m\`, tính tổng chi phí, chọn min.
+Co \`n\` vien pin, vien thu \`i\` co muc nang luong \`a[i]\`. Tat ca pin can dua ve **cung muc nang luong** \`p\`, trong do \`p\` phai la mot **so nguyen to** khong vuot qua \`m\`.
 
-Số nguyên tố không vượt quá \`m\`: π(m) ≈ m / ln(m).
+**Chi phi cua moi vien pin:**
+- Neu \`p < a[i]\` (giam nang luong — **lang phi**): chi phi = **2 x (a[i] - p)^2**
+- Neu \`p >= a[i]\` (tang nang luong — **nap them**): chi phi = **(p - a[i])^2**
+
+> :warning: **Luu y:** Giam nang luong ton **gap doi** so voi tang! Day la diem bat doi xung quan trong.
+
+**Hoi:** Tong chi phi nho nhat?
+
+**Gioi han:** 1 <= n <= 2x10^5, 2 <= m <= 10^6, 1 <= a[i] <= 10^6. Co T test cases.
+
+### Vi du
 
 \`\`\`
-Với m = 10⁶: π(m) ≈ 78,498 nguyên tố
-Mỗi nguyên tố: tính chi phí O(n)
-Tổng: O(n × π(m)) ≈ 2×10⁵ × 78,498 ≈ 1.6×10¹⁰ → TLE!
+Test 1: n=3, m=20, a = [4, 10, 15]
+  Primes <= 20: [2, 3, 5, 7, 11, 13, 17, 19]
+
+  p=7:  cost = (7-4)^2 + 2*(10-7)^2 + 2*(15-7)^2 = 9 + 18 + 128 = 155
+  p=11: cost = (11-4)^2 + (11-10)^2 + 2*(15-11)^2 = 49 + 1 + 32 = 82  <-- min
+  p=13: cost = (13-4)^2 + (13-10)^2 + 2*(15-13)^2 = 81 + 9 + 8 = 98
+
+  -> Dap an: 82
+
+Test 2: n=1, m=2, a = [100]
+  Primes <= 2: [2]
+  p=2: cost = 2*(100-2)^2 = 2*9604 = 19208
+  -> Dap an: 19208
+
+Test 3: n=3, m=13, a = [7, 7, 7]
+  p=7: cost = 0 + 0 + 0 = 0
+  -> Dap an: 0
 \`\`\`
 
 ---
 
-## 3. Nhận xét mấu chốt
+## 2. Phan tich Brute Force
 
-> 👨‍🏫 **Giảng viên:** "Nếu cho phép p là số thực, chi phí của mỗi pin là hai nửa parabol ghép tại a[i], giảm trước a[i], tăng sau a[i], với độ dốc tăng dần. Tổng chi phí do đó giảm rồi tăng."
+Duyet tat ca so nguyen to \`p <= m\`, tinh tong chi phi:
 
-> 🎯 **Nhận xét:** Lấy mẫu hàm trên danh sách nguyên tố tăng dần vẫn cho dãy **giảm rồi tăng** (unimodal).
+\`\`\`
+sang nguyen to → danh sach primes[]
+ans = INF
+for each p in primes (p <= m):
+    cost = 0
+    for i: 0 → n-1:
+        d = a[i] - p
+        if d > 0:
+            cost += 2 * d * d    // giam → x2
+        else:
+            cost += d * d        // tang
+    ans = min(ans, cost)
+\`\`\`
 
-> 💡 **Tại sao bất đối xứng?** Giảm năng lượng pin phí gấp đôi → nghiệm tối ưu lệch về phía nhỏ hơn trung bình các a[i].
+| Thanh phan | Chi phi |
+|:----------:|:-------:|
+| Sang nguyen to | O(M log log M) |
+| Duyet moi prime x n | O(pi(M) x N) |
+| **Tong** | **O(M log log M + pi(M) x N)** |
+
+Voi M = 10^6 → pi(M) ~ 78498 so nguyen to, N = 2x10^5 → 78498 x 200000 ~ 1.6 x 10^10 → **TLE**.
+
+> :bulb: **Tai sao cham?** So nguyen to duoi 10^6 la 78,498. Moi nguyen to can duyet O(N) = 2x10^5 vien pin. Tong la 1.6 x 10^10 phep tinh — qua cham!
 
 ---
 
-## 4. Thuật toán — Sàng + Ternary Search trên chỉ số
+## 3. Nhan xet mau chot — Ham loi tren day nguyen to
 
-**Bước 1:** Sàng Eratosthenes tạo danh sách nguyên tố tăng dần đến 10⁶.
+> :teacher: **Giang vien:** "Neu cho phep p la so thuc, chi phi cua moi pin la hai nua parabol ghep tai a[i] — phan ben trai doc gap doi (vi he so 2). Moi ham thanh phan **loi**, tong cac ham loi van **loi**."
 
-**Bước 2:** Dùng \`upper_bound\` xác định số nguyên tố cuối cùng ≤ m.
+> :dart: **Nhan xet:** Vi day nguyen to **tang dan**, neu ham lien tuc \`g(x)\` loi tren so thuc, thi day \`g(prime[0]), g(prime[1]), ...\` cung giam roi tang (unimodal). Ta **chat tam phan tren CHI SO** cua day nguyen to!
 
-**Bước 3:** Ternary Search trên **chỉ số** của danh sách nguyên tố.
+> :bulb: **Tai sao lay mau tren nguyen to van giu tinh loi?** Vi day nguyen to tang dan. Neu ham lien tuc g(x) loi tren so thuc, thi khi ta lay mau tai cac diem tang dan x1 < x2 < ... < xk, day g(x1), g(x2), ..., g(xk) van co dang giam roi tang.
+
+> :teacher: **Giang vien:** "Chu y o day ta chat tam phan tren **chi so**, khong phai tren gia tri. Moi lan tinh ham phai lay gia tri nguyen to tuong ung ra."
+
+> :warning: **Sai lam thuong gap:** Chat tam phan tren **gia tri** cua p thay vi **chi so**. Dieu nay sai vi cac so nguyen to khong phan bo deu — ta can chat tren index trong mang primes[].
+
+---
+
+## 4. Thuat toan
+
+### Buoc 1 — Sang Eratosthenes
 
 \`\`\`
-Sàng nguyên tố đến MAX = 10^6 → danh sách primes[]
-numPrime = upper_bound(primes, m)
+isPrime[0..M] = true
+isPrime[0] = isPrime[1] = false
+for i: 2 → sqrt(M):
+    if isPrime[i]:
+        for j: i*i → M step i:
+            isPrime[j] = false
+
+primes = [i for i: 2→M if isPrime[i]]
+\`\`\`
+
+### Buoc 2 — Xac dinh pham vi
+
+\`\`\`
+numPrime = upper_bound(primes, m) - primes.begin()
+// Chi dung primes[0..numPrime-1]
+\`\`\`
+
+### Buoc 3 — Ternary Search tren chi so
+
+\`\`\`
+function calc(id):
+    p = primes[id]
+    cost = 0
+    for i: 0 → n-1:
+        d = a[i] - p
+        if d > 0:
+            cost += 2 * d * d
+        else:
+            cost += d * d
+    return cost
 
 lo = 0, hi = numPrime - 1
 
 while hi - lo > 3:
-    mid1 = lo + (hi - lo) / 3
-    mid2 = hi - (hi - lo) / 3
-    if calc(primes[mid1]) <= calc(primes[mid2]):
-        hi = mid2 - 1
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+
+    if calc(u) <= calc(v):
+        hi = v - 1
     else:
-        lo = mid1 + 1
+        lo = u + 1
 
-// Brute force đoạn nhỏ còn lại
-ans = INF
-for x = lo → hi:
-    ans = min(ans, calc(primes[x]))
-\`\`\`
-
-> 💡 **Mấu chốt:** Ternary search trên **chỉ số** (index), KHÔNG phải giá trị!
-
----
-
-## 5. Trace minh họa
-
-\`\`\`
-a = [4, 10, 15], m = 20
-Nguyên tố ≤ 20: [2, 3, 5, 7, 11, 13, 17, 19]
-Chi phí:         [480, 356, 202, 82, 118, 206, 346, 538]
-Chỉ số:          [0,  1,  2,  3,   4,   5,   6,   7]
-
---- Ternary Search ---
-lo=0, hi=7:
-  u = 0 + (7-0)/3 = 2 → primes[2]=5, cost=202
-  v = 7 - (7-0)/3 = 5 → primes[5]=13, cost=206
-  202 ≤ 206 → hi = 5-1 = 4
-
-lo=0, hi=4:
-  hi-lo = 4 > 3
-  u = 0 + (4-0)/3 = 1 → primes[1]=3, cost=356
-  v = 4 - (4-0)/3 = 3 → primes[3]=7, cost=82
-  356 > 82 → lo = 1+1 = 2
-
-lo=2, hi=4:
-  hi-lo = 2 ≤ 3 → brute force
-  [2] p=5:  cost=202
-  [3] p=7:  cost=82  ✓ MIN
-  [4] p=11: cost=118
-
-→ Đáp án: p = 7, cost = 82 ✓
+ans = calc(lo)
+for id = lo+1 → hi:
+    ans = min(ans, calc(id))
 \`\`\`
 
 ---
 
-## 6. Kiểm tra chi phí tại p = 7
+## 5. Ma gia Java
 
-\`\`\`
-a[0] = 4:  p=7 ≥ 4 → (7-4)² = 9
-a[1] = 10: p=7 < 10 → 2×(10-7)² = 2×9 = 18
-a[2] = 15: p=7 < 15 → 2×(15-7)² = 2×64 = 128
-                       ─────────────────
-                       Tổng = 9 + 18 + 128 - không đúng?
+\`\`\`java
+// Sang Eratosthenes
+boolean[] isPrime = new boolean[MAX + 1];
+Arrays.fill(isPrime, true);
+isPrime[0] = isPrime[1] = false;
+for (int i = 2; i * i <= MAX; i++)
+    if (isPrime[i])
+        for (int j = i * i; j <= MAX; j += i)
+            isPrime[j] = false;
 
-Kiểm tra lại: 9 + 18 + 128 = 155 ≠ 82...
+List<Integer> primes = new ArrayList<>();
+for (int i = 2; i <= MAX; i++)
+    if (isPrime[i]) primes.add(i);
 
-Thử tính lại tại p=7 cẩn thận hơn:
-a[0]=4: 7≥4 → (7-4)²=9
-a[1]=10: 7<10 → 2×(10-7)²=2×9=18
-a[2]=15: 7<15 → 2×(15-7)²=2×64=128
-Tổng = 155
+// Moi test
+int numPrime = upperBound(primes, m);
 
-Hmm, thử p=11:
-a[0]=4: 11≥4 → (11-4)²=49
-a[1]=10: 11≥10 → (11-10)²=1
-a[2]=15: 11<15 → 2×(15-11)²=2×16=32
-Tổng = 82 ✓
+long calc(int id) {
+    long p = primes.get(id), cost = 0;
+    for (int i = 0; i < n; i++) {
+        long d = a[i] - p;
+        cost += d > 0 ? 2 * d * d : d * d;
+    }
+    return cost;
+}
 
-→ Đáp án đúng: p=11, cost=82
+// Ternary search tren chi so
+int lo = 0, hi = numPrime - 1;
+while (hi - lo > 3) {
+    int u = lo + (hi - lo) / 3;
+    int v = hi - (hi - lo) / 3;
+    if (calc(u) <= calc(v)) hi = v - 1;
+    else lo = u + 1;
+}
+long ans = calc(lo);
+for (int x = lo + 1; x <= hi; x++)
+    ans = Math.min(ans, calc(x));
 \`\`\`
 
 ---
 
-## 7. Phân tích độ phức tạp
+## 6. Trace minh hoa
 
-| Thành phần | Chi phí |
+\`\`\`
+n=3, m=20, a = [4, 10, 15]
+Primes <= 20: [2, 3, 5, 7, 11, 13, 17, 19]  (numPrime = 8)
+Indices:      [0, 1, 2, 3,  4,  5,  6,  7]
+
+lo=0, hi=7
+
+--- Buoc 1 ---
+  u = 0 + (7-0)/3 = 2  → p=5
+  v = 7 - (7-0)/3 = 5  → p=13
+
+  calc(2): p=5
+    pin 4: 5>=4 → (5-4)^2 = 1
+    pin 10: 5<10 → 2*(10-5)^2 = 50
+    pin 15: 5<15 → 2*(15-5)^2 = 200
+    cost = 251
+
+  calc(5): p=13
+    pin 4: 13>=4 → (13-4)^2 = 81
+    pin 10: 13>=10 → (13-10)^2 = 9
+    pin 15: 13<15 → 2*(15-13)^2 = 8
+    cost = 98
+
+  calc(2)=251 > calc(5)=98 → lo = 3
+
+--- Buoc 2 ---
+  lo=3, hi=7
+  u = 3 + (7-3)/3 = 4  → p=11
+  v = 7 - (7-3)/3 = 6  → p=17
+
+  calc(4): p=11
+    pin 4: 11>=4 → (11-4)^2 = 49
+    pin 10: 11>=10 → (11-10)^2 = 1
+    pin 15: 11<15 → 2*(15-11)^2 = 32
+    cost = 82
+
+  calc(6): p=17
+    pin 4: 17>=4 → (17-4)^2 = 169
+    pin 10: 17>=10 → (17-10)^2 = 49
+    pin 15: 17>=15 → (17-15)^2 = 4
+    cost = 222
+
+  calc(4)=82 < calc(6)=222 → hi = 5
+
+--- hi - lo = 2 → brute force [3,4,5] ---
+  calc(3): p=7 → 9 + 18 + 128 = 155
+  calc(4): p=11 → 49 + 1 + 32 = 82  <-- min
+  calc(5): p=13 → 81 + 9 + 8 = 98
+
+→ ans = 82 (tai p = 11)
+\`\`\`
+
+---
+
+## 7. Phan tich do phuc tap
+
+| Thanh phan | Chi phi |
 |:----------:|:-------:|
-| Sàng Eratosthenes | O(M log log M) — một lần |
-| Hàm calc | O(n) |
-| Ternary Search | O(log(π(m))) |
-| **Tổng mỗi test** | **O(n × log(π(m)))** |
+| Sang Eratosthenes | O(M log log M) — chay 1 lan |
+| upper_bound | O(log pi(M)) |
+| Ternary Search | O(log pi(M)) lan lap |
+| Moi lan tinh calc | O(N) |
+| **Tong moi test** | **O(N * log pi(M))** |
+| **Tong chung** | **O(M log log M + T * N * log pi(M))** |
+
+Voi M = 10^6, pi(M) ~ 78498 → log ~ 28, N = 2x10^5 → moi test ~ 5.6 x 10^6 → rat nhanh.
 
 ---
 
-## 8. Bảng so sánh tốc độ
+## 8. Bang so sanh toc do
 
-| Phương pháp | Số lần gọi calc | Với m=10⁶ |
-|:-----------:|:---------------:|:---------:|
-| Brute Force | π(m) ≈ 78,498 | ~1.6×10¹⁰ |
-| **Ternary Search** | **log₃/₂(78498) ≈ 28** | **~5.6×10⁶** |
+| Phuong phap | Do phuc tap moi test | N=2x10^5, M=10^6 | Ket qua |
+|:-----------:|:--------------------:|:-----------------:|:-------:|
+| Brute Force | O(pi(M) x N) | ~ 1.6 x 10^10 | TLE |
+| **Ternary Search** | **O(N * log pi(M))** | **~ 5.6 x 10^6** | **AC** |
 
 ---
 
-## 9. Liên hệ
+## 9. Lien he
 
-- **Sàng Eratosthenes** → T2 Buổi 3 (Sàng Nguyên Tố)
-- **Ternary Search trên số nguyên** → cùng template với Devu and his Brother, Chia tải
-- **Chi phí bất đối xứng** → biến thể thú vị, nghiệm lệch so với trung vị/trung bình
+- **Sang Nguyen To** (T2 Buoi 3): Sang Eratosthenes — ky thuat tien quyet cho bai nay.
+- **Chia tai** (Bai 8): Cung pattern ternary search tren so nguyen voi ham bac hai loi, brute force doan nho cuoi.
+- **Devu and his Brother** (Bai 2): Cung y tuong "vach muc" — o day muc nang luong \`p\` dong vai tro tuong tu nguong \`x\` trong bai Devu, nhung bi rang buoc phai la **so nguyen to**.
+
+> :bulb: **Bai hoc:** Khi ham muc tieu loi tren so thuc, lay mau tren mot day con **tang dan** (nhu day nguyen to) van giu tinh unimodal → van dung duoc Ternary Search tren **chi so** cua day con do.
 `;
 
 function renderSol() {
@@ -897,6 +1193,7 @@ function renderSol() {
 // ==================== INIT ====================
 drawProblem();
 drawBrute();
+buildPseudo();
 hljs.highlightAll();
 </script>
 </body>

@@ -21,7 +21,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .tab.on{background:var(--accent);color:#0f172a;border-color:var(--accent)}
 .tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:20px;min-height:400px}
 .tc.on{display:block}
-/* Phases */
 .phases{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .phase-btn{padding:6px 14px;border:1px solid var(--border);border-radius:20px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;font-weight:600;transition:.2s}
 .phase-btn:hover{border-color:var(--accent)}
@@ -29,7 +28,8 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .phase-btn .num{display:inline-block;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.15);text-align:center;line-height:18px;font-size:.7rem;margin-right:4px}
 .phase-panel{display:none}
 .phase-panel.on{display:block}
-/* Controls */
+.p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:8px 0}
+.pt{font-weight:700;font-size:.92rem;margin-bottom:8px;color:var(--accent);display:flex;align-items:center;gap:6px}
 .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 label{font-size:.82rem;color:var(--txt2)}
 input[type=range]{width:200px;accent-color:var(--accent)}
@@ -39,36 +39,29 @@ input[type=range]{width:200px;accent-color:var(--accent)}
 .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
 .btn.sec:hover{background:var(--border)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-/* Log */
-.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:220px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
 .log-e{padding:2px 6px;border-radius:4px;margin:1px 0;display:block}
 .log-e.ok{background:#052e16;color:#86efac}
 .log-e.fail{background:#450a0a;color:#fca5a5}
 .log-e.info{background:#172554;color:#93c5fd}
 .log-e.warn{background:#422006;color:#fcd34d}
-/* Stats */
 .stat{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.78rem;font-weight:600;margin:3px}
 .stat.ok{background:#052e16;color:#86efac}
 .stat.fail{background:#450a0a;color:#fca5a5}
 .stat.info{background:#172554;color:#93c5fd}
-/* Canvas */
 canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
-/* Why boxes */
 .why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.85rem;line-height:1.6;position:relative;padding-left:36px}
 .why::before{position:absolute;left:10px;top:10px;font-size:1rem}
 .why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
 .why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
 .why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
-/* Complexity table */
 .cx-table{width:100%;border-collapse:collapse;margin:8px 0}
 .cx-table th{background:var(--card2);color:var(--accent);padding:6px 10px;border:1px solid var(--border);font-size:.8rem}
 .cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
-/* Pseudocode */
 .pseudo{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:1.8;overflow-x:auto}
 .pseudo .line{padding:1px 6px;border-radius:3px;display:block;transition:.2s}
 .pseudo .line.hl{background:rgba(56,189,248,.15);border-left:3px solid var(--accent)}
 .pseudo .cmt{color:#6b7280;font-style:italic}
-/* Sol markdown */
 .sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px}
 .sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
 .sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:3px}
@@ -86,6 +79,7 @@ canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
 .sol li{margin:2px 0}
 .sol strong{color:var(--warn)}
 .sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+code.inline{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.82rem;font-family:'Cascadia Code','Fira Code',monospace}
 </style>
 </head>
 <body>
@@ -111,38 +105,166 @@ canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
 
   <!-- Phase 1: Đề bài -->
   <div class="phase-panel on" id="ph0">
-    <div class="why teacher">Cho 2 dãy a (đỏ) và b (xanh). Mỗi thao tác: tăng hoặc giảm 1 phần tử bất kỳ đi 1. Hỏi: ít nhất bao nhiêu thao tác để <b>min(a) ≥ max(b)</b>?</div>
-    <div class="ctrls">
-      <label>Vạch mức X = <b id="xVal1">3</b></label>
-      <input type="range" id="xSlider1" min="-1" max="8" value="3" oninput="drawPhase1()">
+    <div class="p">
+      <div class="pt">📋 Đề bài</div>
+      <p>Cho 2 dãy số:</p>
+      <ul style="margin-left:18px">
+        <li>Dãy <code class="inline">a</code> gồm <b>N</b> phần tử (của Devu) — hiển thị bằng <span style="color:#ef4444">●</span> đỏ</li>
+        <li>Dãy <code class="inline">b</code> gồm <b>M</b> phần tử (của em trai) — hiển thị bằng <span style="color:#3b82f6">●</span> xanh</li>
+      </ul>
+      <p>Mỗi thao tác: chọn một phần tử bất kỳ trong <code class="inline">a</code> hoặc <code class="inline">b</code>, <b>tăng 1</b> hoặc <b>giảm 1</b>.</p>
+      <p><b>Hỏi:</b> Số thao tác ít nhất để <code class="inline">min(a) ≥ max(b)</code>?</p>
+      <p><b>Giới hạn:</b> <code class="inline">1 ≤ N, M ≤ 10⁵</code>, <code class="inline">1 ≤ a[i], b[j] ≤ 10⁹</code></p>
+    </div>
+
+    <div class="why teacher">"Mọi người tưởng tượng mấy cái số trong dãy A là những cái điểm màu đỏ, mấy cái số trong dãy B là điểm màu xanh. Giả sử mọi người vẽ một đường xanh lá cây — cái ranh giới. Những thằng xanh nào ở trên phải kéo xuống, những thằng đỏ nào ở dưới phải kéo lên."</div>
+
+    <div class="p">
+      <div class="pt">🔧 Thử nghiệm: Kéo vạch mức X</div>
+      <p>Kéo thanh trượt bên dưới để thay đổi vạch mức <b>X</b> và quan sát chi phí thay đổi thế nào:</p>
+      <div class="ctrls">
+        <label>Vạch mức X = <b id="xVal1">3</b></label>
+        <input type="range" id="xSlider1" min="-1" max="8" value="3" oninput="drawPhase1()">
+      </div>
     </div>
     <canvas id="c1" width="800" height="220"></canvas>
-    <div class="why insight">Tưởng tượng: vẽ một đường xanh lá (vạch mức X). Những thằng đỏ dưới X phải kéo LÊN, những thằng xanh trên X phải kéo XUỐNG. Tổng khoảng cách kéo = chi phí.</div>
+
+    <div class="why insight">Gọi <b>X</b> là vạch mức (ngưỡng). Mọi <code class="inline">a[i] &lt; X</code> phải kéo LÊN tới X, mọi <code class="inline">b[j] &gt; X</code> phải kéo XUỐNG tới X. Tổng khoảng cách kéo = tổng chi phí. Bài toán trở thành: <b>tìm X sao cho tổng chi phí nhỏ nhất</b>.</div>
+
+    <div class="why key"><b>Công thức chi phí:</b><br>
+      <code class="inline">cost(X) = Σ max(0, X - a[i]) + Σ max(0, b[j] - X)</code><br>
+      Phần 1: chi phí kéo các <code class="inline">a[i]</code> nhỏ hơn X lên<br>
+      Phần 2: chi phí kéo các <code class="inline">b[j]</code> lớn hơn X xuống
+    </div>
+
     <div class="log" id="log1"></div>
+
+    <div class="p">
+      <div class="pt">📊 Ví dụ minh họa</div>
+      <p><b>Test 1:</b> <code class="inline">a=[2,3], b=[3,5]</code> → Đáp án: <b>3</b></p>
+      <p><b>Test 2:</b> <code class="inline">a=[1,2,3], b=[3,4]</code> → Đáp án: <b>4</b></p>
+      <p><b>Test 3:</b> <code class="inline">a=[4,5,6], b=[1,2]</code> → Đáp án: <b>0</b> (đã thỏa mãn, không cần thao tác nào)</p>
+    </div>
   </div>
 
   <!-- Phase 2: Brute Force -->
   <div class="phase-panel" id="ph1">
-    <div class="why teacher">Thử tất cả X từ min đến max, tính cost(X) cho mỗi X. Lấy min.</div>
+    <div class="p">
+      <div class="pt">🐢 Brute Force — Thử mọi giá trị ngưỡng X</div>
+      <p>Cách đơn giản nhất: thử tất cả <code class="inline">X</code> từ <code class="inline">1</code> đến <code class="inline">10⁹</code>, tính <code class="inline">cost(X)</code> cho mỗi giá trị, lấy min.</p>
+    </div>
+
+    <div class="p">
+      <div class="pt">📝 Mã giả Brute Force</div>
+      <pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Cascadia Code',monospace;font-size:.82rem;line-height:1.6;overflow-x:auto">minCost = INF
+for x: 1 → 10^9:
+    cost = 0
+    for mỗi a[i]: cost += max(0, x - a[i])    // kéo lên
+    for mỗi b[j]: cost += max(0, b[j] - x)    // kéo xuống
+    minCost = min(minCost, cost)</pre>
+    </div>
+
+    <div class="why insight"><b>Tại sao chậm?</b> Duyệt <code class="inline">10⁹</code> giá trị X. Mỗi giá trị tính cost mất <code class="inline">O(N + M)</code>. Với <code class="inline">N = M = 10⁵</code>, tổng = <code class="inline">10⁹ × 2 × 10⁵ = 2 × 10¹⁴</code> phép tính — máy tính chạy khoảng <b>10⁸ phép/giây</b>, sẽ mất hơn <b>1 triệu giây</b>. Quá chậm!</div>
+
+    <table class="cx-table">
+      <tr><th>Thành phần</th><th>Chi phí</th></tr>
+      <tr><td>Duyệt X</td><td>O(10⁹)</td></tr>
+      <tr><td>Tính cost(X)</td><td>O(N + M)</td></tr>
+      <tr><td><b>Tổng</b></td><td><b>O(10⁹ × (N + M)) ≈ 10¹⁴</b></td></tr>
+    </table>
+
+    <div class="why teacher">"Nếu mình duyệt hết từ 1 tới 10⁹ thì chắc chắn TLE. Phải có cách nào nhanh hơn. Nhìn lại hàm cost — nó có tính chất gì đặc biệt không?"</div>
+
+    <p style="margin:10px 0;font-size:.88rem;color:var(--txt2)">Mô phỏng brute force trên dữ liệu nhỏ <code class="inline">a=[2,3], b=[3,5]</code>:</p>
     <canvas id="c2" width="800" height="260"></canvas>
     <div class="ctrls">
       <button class="btn primary" onclick="runBrute()">▶ Chạy Brute Force</button>
       <button class="btn sec" onclick="resetBrute()">↺ Reset</button>
       <span class="stat info" id="bruteResult"></span>
     </div>
-    <div class="log" id="log2"><span class="log-e info">Nhấn ▶ để chạy</span></div>
+    <div class="log" id="log2"><span class="log-e info">Nhấn ▶ để chạy — quan sát cost(X) thay đổi theo X</span></div>
   </div>
 
   <!-- Phase 3: Nhận xét -->
   <div class="phase-panel" id="ph2">
-    <div class="why key">Hàm cost(X) có dạng <b>lồi</b> (giảm rồi tăng) → Unimodal! Vì cost(X) = tổng các hàm lồi thành phần.</div>
+    <div class="p">
+      <div class="pt">🔍 Nhận xét mấu chốt — Hàm cost(X) có dạng lồi (unimodal)</div>
+      <p>Quan sát đồ thị <code class="inline">cost(X)</code> bên dưới. Hàm có dạng <b>giảm rồi tăng</b> — đường cong chữ V (hoặc chữ U).</p>
+    </div>
+
+    <div class="why teacher">"Mọi người tưởng tượng mấy cái số trong dãy A là những cái điểm màu đỏ, mấy cái số trong dãy B là điểm màu xanh. Giả sử mọi người vẽ một đường xanh lá cây — cái ranh giới. Nếu cái đường vạch mức càng cao thì khoảng cách di chuyển của mấy cái điểm đỏ sẽ càng lớn. Mà kéo vạch mức xuống thì tổng khoảng cách nhỏ lại. Nhưng kéo xuống nữa thì tổng khoảng cách lại to lên."</div>
+
     <canvas id="c3" width="800" height="280"></canvas>
-    <div class="why insight">X quá cao → đỏ OK nhưng xanh kéo xa → chi phí lớn.<br>X quá thấp → xanh OK nhưng đỏ kéo xa → chi phí lớn.<br>X vừa phải → <b>chi phí nhỏ nhất</b> ở đáy đường cong!</div>
+
+    <div class="why key"><b>Nhận xét:</b> Hàm <code class="inline">cost(X)</code> thay đổi theo 3 vùng:
+      <ul style="margin:4px 0 0 18px">
+        <li><b>Vạch mức quá thấp (X nhỏ):</b> Mọi xanh đã OK nhưng nhiều đỏ phải kéo lên xa → chi phí lớn</li>
+        <li><b>Vạch mức vừa phải:</b> Chỉ vài đỏ kéo lên + vài xanh kéo xuống → <b>chi phí nhỏ nhất</b></li>
+        <li><b>Vạch mức quá cao (X lớn):</b> Mọi đỏ OK nhưng nhiều xanh phải kéo xuống xa → chi phí lớn</li>
+      </ul>
+    </div>
+
+    <div class="why insight"><b>Tại sao hàm cost(X) lồi?</b><br>
+      Phân tích toán học:<br>
+      - Mỗi <code class="inline">max(0, X - a[i])</code> là hàm lồi (đoạn nằm ngang rồi tăng tuyến tính)<br>
+      - Mỗi <code class="inline">max(0, b[j] - X)</code> cũng là hàm lồi (giảm tuyến tính rồi nằm ngang)<br>
+      - <b>Tổng các hàm lồi vẫn lồi!</b> Đây là tính chất quan trọng cần nhớ.<br>
+      → Hàm <code class="inline">cost(X)</code> có dạng <b>giảm rồi tăng</b> (unimodal) → dùng <b>Ternary Search</b>!
+    </div>
+
+    <div class="why teacher">"Cái này không dùng được chặt nhị phân, tại vì hàm không đơn điệu — nó xuống rồi lên. Binary Search chỉ dùng khi hàm cứ tăng hoặc cứ giảm. Nhưng hàm giảm rồi tăng thì chặt tam phân là công cụ đúng!"</div>
   </div>
 
   <!-- Phase 4: Thuật toán -->
   <div class="phase-panel" id="ph3">
-    <div class="why teacher">Ternary Search trên số nguyên: chia [lo, hi] thành 3 phần bằng nhau. So sánh f(u) và f(v), loại 1/3 đoạn. Khi hi - lo &lt; 5 → brute force.</div>
+    <div class="p">
+      <div class="pt">⚡ Thuật toán — Ternary Search trên số nguyên</div>
+      <p>Chia đoạn <code class="inline">[lo, hi]</code> thành 3 phần bằng nhau bởi 2 điểm <code class="inline">u</code> và <code class="inline">v</code>.</p>
+      <p>So sánh <code class="inline">cost(u)</code> và <code class="inline">cost(v)</code>:</p>
+      <ul style="margin-left:18px">
+        <li><code class="inline">cost(u) > cost(v)</code> → cực tiểu nằm ở <b>bên phải u</b> → <code class="inline">lo = u + 1</code></li>
+        <li><code class="inline">cost(u) ≤ cost(v)</code> → cực tiểu nằm ở <b>bên trái v</b> → <code class="inline">hi = v - 1</code></li>
+      </ul>
+    </div>
+
+    <div class="why insight"><b>Tại sao cần brute force đoạn nhỏ cuối?</b><br>
+      Trên <b>số nguyên</b>, khi chia 3 phần, <code class="inline">u</code> và <code class="inline">v</code> có thể trùng nhau hoặc bỏ sót giá trị (vì phép chia lấy phần nguyên). Khi đoạn <code class="inline">[lo, hi]</code> còn ≤ 4 phần tử, ta thử hết cho chắc.</div>
+
+    <div class="why key"><b>Khác biệt so với Ternary Search số thực:</b>
+      <ul style="margin:4px 0 0 18px">
+        <li><b>Số thực:</b> lặp cố định 100-200 lần, <code class="inline">lo = u</code> hoặc <code class="inline">hi = v</code></li>
+        <li><b>Số nguyên:</b> <code class="inline">lo = u + 1</code> hoặc <code class="inline">hi = v - 1</code> (cộng/trừ 1 để đảm bảo thu hẹp), brute force khi đoạn còn ≤ 4</li>
+      </ul>
+    </div>
+
+    <div class="p">
+      <div class="pt">📝 Mã giả</div>
+      <pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Cascadia Code',monospace;font-size:.82rem;line-height:1.6;overflow-x:auto">lo = 1, hi = 10^9, ans = INF
+
+while lo &lt;= hi:
+    if hi - lo &lt; 5:              // đoạn nhỏ → brute force
+        for i: lo → hi:
+            ans = min(ans, cost(i))
+        break
+
+    u = lo + (hi - lo) / 3     // điểm 1/3
+    v = hi - (hi - lo) / 3     // điểm 2/3
+    fu = cost(u)
+    fv = cost(v)
+
+    if fu > fv:                 // cực tiểu ở bên phải u
+        ans = min(ans, fv)
+        lo = u + 1              // loại phần trái
+    else:                       // cực tiểu ở bên trái v
+        ans = min(ans, fu)
+        hi = v - 1              // loại phần phải
+
+print(ans)</pre>
+    </div>
+
+    <div class="why teacher">"Trên số nguyên, mỗi lần chặt ta thu hẹp đoạn còn khoảng 2/3. Với range = 10⁹, sau khoảng 60 bước là đoạn còn rất nhỏ — lúc đó brute force vài phần tử là xong."</div>
+
+    <p style="margin:10px 0;font-size:.88rem;color:var(--txt2)">Mô phỏng ternary search trên dữ liệu <code class="inline">a=[2,3], b=[3,5]</code>:</p>
     <canvas id="c4" width="800" height="260"></canvas>
     <div class="ctrls">
       <button class="btn primary" id="tsStepBtn" onclick="tsStep()">⏭ Bước tiếp</button>
@@ -150,24 +272,59 @@ canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
       <button class="btn sec" onclick="tsReset()">↺ Reset</button>
       <span class="stat info" id="tsResult"></span>
     </div>
-    <div class="log" id="log4"><span class="log-e info">Nhấn ⏭ hoặc ▶</span></div>
+    <div class="log" id="log4"><span class="log-e info">Nhấn ⏭ hoặc ▶ để xem từng bước</span></div>
   </div>
 
   <!-- Phase 5: Độ phức tạp -->
   <div class="phase-panel" id="ph4">
-    <div class="why key">Brute Force thử toàn bộ: <b>O((N+M) × range)</b>. Ternary Search: <b>O((N+M) × log(range))</b>. Với range = 10⁹, nhanh hơn ~30 lần!</div>
-    <canvas id="c5" width="800" height="220"></canvas>
+    <div class="p">
+      <div class="pt">📊 Phân tích độ phức tạp chi tiết</div>
+    </div>
+
     <table class="cx-table">
-      <tr><th>Thuật toán</th><th>Thời gian</th><th>Với N+M=10⁵, range=10⁹</th></tr>
-      <tr><td>Brute Force</td><td>O((N+M) × range)</td><td>~10¹⁴ ❌ TLE</td></tr>
-      <tr><td><b>Ternary Search</b></td><td>O((N+M) × log(range))</td><td>~3×10⁶ ✅</td></tr>
+      <tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
+      <tr><td>Ternary Search</td><td>O(log₃(10⁹)) ≈ 60 lần</td><td>Mỗi lần thu hẹp đoạn còn 2/3</td></tr>
+      <tr><td>Hàm cost(X)</td><td>O(N + M)</td><td>Duyệt qua cả 2 dãy a và b</td></tr>
+      <tr><td>Brute force cuối</td><td>O(5 × (N + M))</td><td>Thử tối đa 5 giá trị còn lại</td></tr>
+      <tr><td><b>Tổng</b></td><td colspan="2"><b>O((N + M) × log(maxVal))</b></td></tr>
     </table>
+
+    <div class="why insight"><b>Tính toán cụ thể:</b><br>
+      Với <code class="inline">N = M = 10⁵</code>, <code class="inline">maxVal = 10⁹</code>:<br>
+      - Số lần chặt: <code class="inline">log₃(10⁹) ≈ 60</code><br>
+      - Mỗi lần tính cost: <code class="inline">N + M = 2 × 10⁵</code><br>
+      - Tổng: <code class="inline">60 × 2 × 10⁵ = 1.2 × 10⁷</code> — rất nhanh, chạy trong <b>&lt; 0.1 giây</b>!
+    </div>
+
+    <canvas id="c5" width="800" height="220"></canvas>
+
+    <div class="p">
+      <div class="pt">⚖️ So sánh tốc độ</div>
+    </div>
+    <table class="cx-table">
+      <tr><th>Thuật toán</th><th>Độ phức tạp</th><th>N+M=10⁵, range=10⁹</th><th>Thời gian</th><th>Kết quả</th></tr>
+      <tr><td>Brute Force</td><td>O((N+M) × range)</td><td>~10¹⁴</td><td>&gt; 10⁶ giây</td><td style="color:var(--err)">❌ TLE</td></tr>
+      <tr><td><b>Ternary Search</b></td><td><b>O((N+M) × log(range))</b></td><td><b>~6×10⁶</b></td><td><b>&lt; 0.1 giây</b></td><td style="color:var(--ok)">✅ AC</td></tr>
+    </table>
+
+    <div class="why key">Ternary Search giảm từ <b>O(10¹⁴)</b> xuống <b>O(10⁷)</b> — nhanh hơn <b>10 triệu lần</b>! Bí quyết: thay vì thử từng giá trị X, mỗi lần chặt loại bỏ được 1/3 đoạn.</div>
+
+    <div class="why teacher">"Các em nhớ: Ternary Search trên số nguyên khác số thực ở chỗ phải brute force đoạn nhỏ cuối. Đừng quên cộng 1 / trừ 1 khi cập nhật lo/hi, không thì vòng lặp có thể không dừng!"</div>
   </div>
 </div>
 
 <!-- ==================== TAB 1: MÃ GIẢ ==================== -->
 <div class="tc" id="tc1">
-  <h3 style="color:var(--accent);margin-bottom:12px">📝 Mã giả — Ternary Search trên số nguyên</h3>
+  <div class="p">
+    <div class="pt">📝 Mã giả — Ternary Search trên số nguyên</div>
+    <p>Click từng dòng hoặc chạy tự động để theo dõi luồng thực thi. Các dòng quan trọng được tô sáng.</p>
+  </div>
+
+  <div class="why teacher">"Ternary Search trên số nguyên có 2 điểm khác so với số thực:<br>
+    1. <b>lo = u + 1</b> và <b>hi = v - 1</b> (cộng/trừ 1) thay vì lo = u, hi = v<br>
+    2. Khi <b>hi - lo &lt; 5</b>, brute force đoạn còn lại thay vì tiếp tục chặt"
+  </div>
+
   <div class="pseudo" id="pseudoCode"></div>
   <div class="ctrls" style="margin-top:10px">
     <button class="btn primary" onclick="pseudoStep()">⏭ Bước tiếp</button>
@@ -175,6 +332,25 @@ canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
     <button class="btn sec" onclick="pseudoReset()">↺ Reset</button>
   </div>
   <div class="log" id="pseudoLog"><span class="log-e info">Nhấn ⏭ để chạy từng dòng</span></div>
+
+  <div class="why key" style="margin-top:14px"><b>Hàm cost(X) — Java:</b>
+    <pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Cascadia Code',monospace;font-size:.82rem;line-height:1.5;overflow-x:auto;margin-top:6px">long cost(long x) {
+    long ret = 0;
+    for (int i = 0; i &lt; n; i++)
+        if (a[i] &lt; x) ret += x - a[i];     // kéo a[i] lên tới x
+    for (int i = 0; i &lt; m; i++)
+        if (b[i] &gt; x) ret += b[i] - x;     // kéo b[i] xuống tới x
+    return ret;
+}</pre>
+  </div>
+
+  <div class="why insight" style="margin-top:8px"><b>Lưu ý khi code Java:</b>
+    <ul style="margin:4px 0 0 18px">
+      <li>Dùng <code class="inline">long</code> cho cost — tổng có thể rất lớn (N × 10⁹ ≈ 10¹⁴, vượt int)</li>
+      <li>Dùng <code class="inline">long</code> cho lo, hi — range tới 10⁹</li>
+      <li><code class="inline">hi - lo &lt; 5</code> — ngưỡng an toàn, đảm bảo u ≠ v khi chặt</li>
+    </ul>
+  </div>
 </div>
 
 <!-- ==================== TAB 2: LỜI GIẢI ==================== -->
@@ -255,12 +431,12 @@ function drawPhase1(){
   ctx.beginPath();ctx.moveTo(xPx,P.t);ctx.lineTo(xPx,H-P.b);ctx.stroke();
   ctx.fillStyle='#22c55e';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
   ctx.fillText('X = '+x,xPx,P.t-8);
-  // Draw a[] red dots above line
+  // Draw a[] red dots
   let totalCost=0;
   aArr.forEach((a,i)=>{
     const ax=tx(cv,a,lo,hi);
     ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(ax,midY+30,8,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.fillText(a,ax,midY+33);
+    ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(a,ax,midY+33);
     const c=Math.max(0,x-a);
     if(c>0){
       ctx.strokeStyle='rgba(239,68,68,.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
@@ -270,8 +446,8 @@ function drawPhase1(){
     totalCost+=c;
   });
   ctx.fillStyle='#ef4444';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
-  ctx.fillText('🔴 a[] (phải ≥ X)',P.l+5,midY+70);
-  // Draw b[] blue dots below line
+  ctx.fillText('a[] (phai >= X)',P.l+5,midY+70);
+  // Draw b[] blue dots
   bArr.forEach((b,i)=>{
     const bx=tx(cv,b,lo,hi);
     ctx.fillStyle='#3b82f6';ctx.beginPath();ctx.arc(bx,midY-30,8,0,Math.PI*2);ctx.fill();
@@ -285,10 +461,10 @@ function drawPhase1(){
     totalCost+=c;
   });
   ctx.fillStyle='#3b82f6';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
-  ctx.fillText('🔵 b[] (phải ≤ X)',P.l+5,midY-65);
+  ctx.fillText('b[] (phai <= X)',P.l+5,midY-65);
   // Cost
   const log=document.getElementById('log1');
-  log.innerHTML=`<span class="log-e ${totalCost===3?'ok':'info'}">cost(${x}) = ${totalCost}${totalCost===3?' ← tối ưu!':''}</span>`;
+  log.innerHTML=`<span class="log-e ${totalCost===3?'ok':'info'}">cost(${x}) = ${totalCost}${totalCost===3?' <-- toi uu!':''}</span>`;
 }
 
 // ==================== PHASE 2: BRUTE FORCE ====================
@@ -331,14 +507,14 @@ function runBrute(){
   bruteTimer=setInterval(()=>{
     if(bruteIdx>HI_RANGE){
       clearInterval(bruteTimer);
-      document.getElementById('bruteResult').textContent='Min = '+bruteBest+' ✓';
-      log.innerHTML+=`<span class="log-e ok">✅ min cost = ${bruteBest}</span>`;
+      document.getElementById('bruteResult').textContent='Min = '+bruteBest;
+      log.innerHTML+=`<span class="log-e ok">min cost = ${bruteBest} tai X = 3</span>`;
       const cv=document.getElementById('c2');drawCostCurve(cv.getContext('2d'),cv,true,-1);
       return;
     }
     const c=cost(bruteIdx);
     bruteBest=Math.min(bruteBest,c);
-    log.innerHTML+=`<span class="log-e ${c<=bruteBest?'ok':'info'}">X=${bruteIdx}: cost=${c}${c<=bruteBest?' ← best so far':''}</span>`;
+    log.innerHTML+=`<span class="log-e ${c<=bruteBest?'ok':'info'}">X=${bruteIdx}: cost=${c}${c<=bruteBest?' <-- best':''}</span>`;
     const cv=document.getElementById('c2');drawCostCurve(cv.getContext('2d'),cv,false,bruteIdx);
     log.scrollTop=log.scrollHeight;
     bruteIdx++;
@@ -347,7 +523,7 @@ function runBrute(){
 function resetBrute(){
   if(bruteTimer)clearInterval(bruteTimer);bruteIdx=-1;bruteBest=1e9;
   document.getElementById('bruteResult').textContent='';
-  document.getElementById('log2').innerHTML='<span class="log-e info">Nhấn ▶ để chạy</span>';
+  document.getElementById('log2').innerHTML='<span class="log-e info">Nhan play de chay — quan sat cost(X) thay doi theo X</span>';
   drawPhase2Init();
 }
 
@@ -377,18 +553,18 @@ function drawPhase3(){
   ctx.fillStyle='#22c55e';ctx.beginPath();
   ctx.arc(tx(cv,minX,lo,hi),ty(cv,minC,0,maxC),7,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#22c55e';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
-  ctx.fillText(`min = ${minC} tại X = ${minX}`,tx(cv,minX,lo,hi),ty(cv,minC,0,maxC)-14);
+  ctx.fillText('min = '+minC+' tai X = '+minX,tx(cv,minX,lo,hi),ty(cv,minC,0,maxC)-14);
   // Annotations
-  ctx.font='10px sans-serif';
-  ctx.fillStyle='#fca5a5';ctx.textAlign='left';ctx.fillText('← X thấp: đỏ kéo xa',P.l+10,P.t+15);
-  ctx.fillStyle='#93c5fd';ctx.textAlign='right';ctx.fillText('X cao: xanh kéo xa →',W-P.r-10,P.t+15);
-  // Arrows
+  ctx.font='11px sans-serif';
+  ctx.fillStyle='#fca5a5';ctx.textAlign='left';ctx.fillText('X thap: do keo xa',P.l+10,P.t+15);
+  ctx.fillStyle='#93c5fd';ctx.textAlign='right';ctx.fillText('X cao: xanh keo xa',W-P.r-10,P.t+15);
+  // Min dashed line
   ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
   const leftX=tx(cv,minX,lo,hi);
   ctx.beginPath();ctx.moveTo(leftX,ty(cv,minC,0,maxC)+15);ctx.lineTo(leftX,H-P.b-5);ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle='#f59e0b';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-  ctx.fillText('⬇ Đáy hàm lồi',leftX,H-P.b+28);
+  ctx.fillText('Day ham loi',leftX,H-P.b+28);
 }
 
 // ==================== PHASE 4: TERNARY SEARCH ====================
@@ -398,7 +574,7 @@ function tsReset(){
   if(tsAutoTimer)clearInterval(tsAutoTimer);
   tsLo=LO_RANGE;tsHi=HI_RANGE;tsSteps=[];tsIdx=0;tsDone=false;tsAns=1e9;
   document.getElementById('tsResult').textContent='';
-  document.getElementById('log4').innerHTML='<span class="log-e info">Nhấn ⏭ hoặc ▶</span>';
+  document.getElementById('log4').innerHTML='<span class="log-e info">Nhan buoc tiep hoac tu dong de xem</span>';
   document.getElementById('tsStepBtn').disabled=false;
   drawTS();
 }
@@ -440,7 +616,6 @@ function drawTS(){
         ctx.beginPath();ctx.moveTo(px,P.t);ctx.lineTo(px,H-P.b);ctx.stroke();ctx.setLineDash([]);
         ctx.fillStyle=col;ctx.font='bold 10px sans-serif';
         ctx.fillText(label+'='+val,px,P.t-5);
-        // Point on curve
         ctx.beginPath();ctx.arc(px,ty(cv,cost(val),0,maxC),5,0,Math.PI*2);ctx.fill();
       });
     }
@@ -450,18 +625,17 @@ function tsStep(){
   if(tsDone)return;
   const log=document.getElementById('log4');
   if(tsHi-tsLo<5){
-    // Brute force remaining
     let best=1e9,bestX=tsLo;
     let msg='Brute ['+tsLo+'..'+tsHi+']: ';
     for(let x=tsLo;x<=tsHi;x++){
       const c=cost(x);
-      msg+=`f(${x})=${c} `;
+      msg+='f('+x+')='+c+' ';
       if(c<best){best=c;bestX=x;}
     }
     tsAns=best;
     log.innerHTML+=`<span class="log-e warn">${msg}</span>`;
-    log.innerHTML+=`<span class="log-e ok">✅ min = ${tsAns} tại X = ${bestX}</span>`;
-    document.getElementById('tsResult').textContent='Min = '+tsAns+' tại X = '+bestX;
+    log.innerHTML+=`<span class="log-e ok">min = ${tsAns} tai X = ${bestX}</span>`;
+    document.getElementById('tsResult').textContent='Min = '+tsAns+' tai X = '+bestX;
     document.getElementById('tsStepBtn').disabled=true;
     tsDone=true;
     drawTS();
@@ -475,11 +649,11 @@ function tsStep(){
   tsSteps.push(step);tsIdx=tsSteps.length;
   if(fu>fv){
     tsAns=Math.min(tsAns,fv);
-    log.innerHTML+=`<span class="log-e info">#${tsIdx}: lo=${tsLo} hi=${tsHi} | u=${u} f(u)=${fu} | v=${v} f(v)=${fv} → f(u)>f(v) → lo=${u+1}</span>`;
+    log.innerHTML+=`<span class="log-e info">#${tsIdx}: lo=${tsLo} hi=${tsHi} | u=${u} f(u)=${fu} | v=${v} f(v)=${fv} | f(u)>f(v) => lo=${u+1}</span>`;
     tsLo=u+1;
   }else{
     tsAns=Math.min(tsAns,fu);
-    log.innerHTML+=`<span class="log-e info">#${tsIdx}: lo=${tsLo} hi=${tsHi} | u=${u} f(u)=${fu} | v=${v} f(v)=${fv} → f(u)≤f(v) → hi=${v-1}</span>`;
+    log.innerHTML+=`<span class="log-e info">#${tsIdx}: lo=${tsLo} hi=${tsHi} | u=${u} f(u)=${fu} | v=${v} f(v)=${fv} | f(u)<=f(v) => hi=${v-1}</span>`;
     tsHi=v-1;
   }
   drawTS();
@@ -497,7 +671,7 @@ function tsRun(){
 function drawPhase5(){
   const cv=document.getElementById('c5');const W=cv.width,H=cv.height;
   const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
-  const data=[{name:'Brute Force',val:1e14,color:'#ef4444',label:'~10¹⁴'},{name:'Ternary Search',val:3e6,color:'#22c55e',label:'~3×10⁶'}];
+  const data=[{name:'Brute Force',val:1e14,color:'#ef4444',label:'~10^14'},{name:'Ternary Search',val:6e6,color:'#22c55e',label:'~6x10^6'}];
   const maxV=1e14;const bw=100;const gap=160;
   const startX=(W-data.length*bw-(data.length-1)*gap)/2;
   data.forEach((d,i)=>{
@@ -515,40 +689,40 @@ function drawPhase5(){
   ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.moveTo(P.l,H-P.b-tleH);ctx.lineTo(W-P.r,H-P.b-tleH);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#f59e0b';ctx.font='bold 10px sans-serif';ctx.textAlign='left';
-  ctx.fillText('⏱ Giới hạn ~10⁸ ops/s',P.l+5,H-P.b-tleH-6);
+  ctx.fillText('Gioi han ~10^8 ops/s',P.l+5,H-P.b-tleH-6);
 }
 
 // ==================== PSEUDOCODE ====================
 const pseudoLines=[
-  {code:'<span class="cmt">// Hàm tính chi phí tại ngưỡng x</span>',hl:false},
+  {code:'<span class="cmt">// Ham tinh chi phi tai nguong x</span>',hl:false},
   {code:'function cost(x):',hl:true},
   {code:'  ret = 0',hl:true},
-  {code:'  for mỗi a[i] trong dãy a:',hl:true},
-  {code:'    if a[i] < x: ret += x - a[i]  <span class="cmt">// kéo lên</span>',hl:true},
-  {code:'  for mỗi b[j] trong dãy b:',hl:true},
-  {code:'    if b[j] > x: ret += b[j] - x  <span class="cmt">// kéo xuống</span>',hl:true},
+  {code:'  for moi a[i] trong day a:',hl:true},
+  {code:'    if a[i] &lt; x: ret += x - a[i]  <span class="cmt">// keo len</span>',hl:true},
+  {code:'  for moi b[j] trong day b:',hl:true},
+  {code:'    if b[j] &gt; x: ret += b[j] - x  <span class="cmt">// keo xuong</span>',hl:true},
   {code:'  return ret',hl:true},
   {code:'',hl:false},
-  {code:'<span class="cmt">// Ternary Search trên số nguyên</span>',hl:false},
+  {code:'<span class="cmt">// Ternary Search tren so nguyen</span>',hl:false},
   {code:'lo = 1, hi = 10^9, ans = INF',hl:true},
   {code:'',hl:false},
-  {code:'while lo <= hi:',hl:true},
-  {code:'  if hi - lo < 5:  <span class="cmt">// đoạn nhỏ → brute force</span>',hl:true},
-  {code:'    for i = lo → hi:',hl:true},
+  {code:'while lo &lt;= hi:',hl:true},
+  {code:'  if hi - lo &lt; 5:  <span class="cmt">// doan nho -> brute force</span>',hl:true},
+  {code:'    for i = lo -> hi:',hl:true},
   {code:'      ans = min(ans, cost(i))',hl:true},
   {code:'    break',hl:true},
   {code:'',hl:false},
-  {code:'  u = lo + (hi - lo) / 3  <span class="cmt">// điểm 1/3</span>',hl:true},
-  {code:'  v = hi - (hi - lo) / 3  <span class="cmt">// điểm 2/3</span>',hl:true},
+  {code:'  u = lo + (hi - lo) / 3  <span class="cmt">// diem 1/3</span>',hl:true},
+  {code:'  v = hi - (hi - lo) / 3  <span class="cmt">// diem 2/3</span>',hl:true},
   {code:'  fu = cost(u)',hl:true},
   {code:'  fv = cost(v)',hl:true},
   {code:'',hl:false},
-  {code:'  if fu > fv:  <span class="cmt">// cực tiểu ở phải u</span>',hl:true},
+  {code:'  if fu &gt; fv:  <span class="cmt">// cuc tieu o phai u</span>',hl:true},
   {code:'    ans = min(ans, fv)',hl:true},
-  {code:'    lo = u + 1',hl:true},
-  {code:'  else:  <span class="cmt">// cực tiểu ở trái v</span>',hl:true},
+  {code:'    lo = u + 1  <span class="cmt">// +1 dam bao thu hep</span>',hl:true},
+  {code:'  else:  <span class="cmt">// cuc tieu o trai v</span>',hl:true},
   {code:'    ans = min(ans, fu)',hl:true},
-  {code:'    hi = v - 1',hl:true},
+  {code:'    hi = v - 1  <span class="cmt">// -1 dam bao thu hep</span>',hl:true},
   {code:'',hl:false},
   {code:'print(ans)',hl:true},
 ];
@@ -562,7 +736,7 @@ function pseudoStep(){
   renderPseudo();
   if(pseudoLines[pseudoIdx].hl){
     const log=document.getElementById('pseudoLog');
-    log.innerHTML+=`<span class="log-e info">→ Dòng ${pseudoIdx+1}: ${pseudoLines[pseudoIdx].code.replace(/<[^>]*>/g,'').trim()}</span>`;
+    log.innerHTML+=`<span class="log-e info">Dong ${pseudoIdx+1}: ${pseudoLines[pseudoIdx].code.replace(/<[^>]*>/g,'').trim()}</span>`;
     log.scrollTop=log.scrollHeight;
   }
 }
@@ -576,20 +750,26 @@ function pseudoAuto(){
 function pseudoReset(){
   if(pseudoAutoTimer)clearInterval(pseudoAutoTimer);
   pseudoIdx=-1;renderPseudo();
-  document.getElementById('pseudoLog').innerHTML='<span class="log-e info">Nhấn ⏭ để chạy từng dòng</span>';
+  document.getElementById('pseudoLog').innerHTML='<span class="log-e info">Nhan buoc tiep de chay tung dong</span>';
 }
 
 // ==================== SOLUTION MARKDOWN ====================
-const SOL_MD=`
-# Devu and his Brother — Ternary Search trên số nguyên
+const SOL_MD=`# Bài 2 — Devu and his Brother
 
 ## 1. Đề bài
 
-Cho hai dãy số \`a\` (N phần tử) và \`b\` (M phần tử). Mỗi thao tác: chọn một số bất kỳ và **tăng 1** hoặc **giảm 1**.
+Cho 2 dãy số:
+- Dãy \`a\` gồm \`N\` phần tử (của Devu)
+- Dãy \`b\` gồm \`M\` phần tử (của em trai)
 
-**Hỏi:** Số thao tác ít nhất để toàn bộ \`a\` đều **≥** toàn bộ \`b\`? (tức là \`min(a) ≥ max(b)\`)
+Mỗi thao tác: chọn một phần tử bất kỳ trong \`a\` hoặc \`b\`, **tăng 1** hoặc **giảm 1**.
 
-**Ví dụ:**
+**Hỏi:** Số thao tác ít nhất để \`min(a) >= max(b)\`?
+
+**Giới hạn:** \`1 <= N, M <= 10^5\`, \`1 <= a[i], b[j] <= 10^9\`
+
+### Ví dụ
+
 | Input | Output |
 |-------|--------|
 | a=[2,3], b=[3,5] | 3 |
@@ -600,95 +780,179 @@ Cho hai dãy số \`a\` (N phần tử) và \`b\` (M phần tử). Mỗi thao t�
 
 ## 2. Phân tích Brute Force
 
-Thử mọi giá trị ngưỡng \`x\` từ 1 đến 10⁹:
-- Mỗi \`a[i] < x\` → kéo lên: chi phí \`x - a[i]\`
-- Mỗi \`b[j] > x\` → kéo xuống: chi phí \`b[j] - x\`
+Thử mọi giá trị ngưỡng \`x\` từ \`1\` đến \`10^9\`, tính chi phí để đưa tất cả \`a[i] >= x\` và tất cả \`b[j] <= x\`.
 
 \`\`\`
+minCost = INF
+for x: 1 -> 10^9:
+    cost = 0
+    for mỗi a[i]: cost += max(0, x - a[i])    // kéo lên
+    for mỗi b[j]: cost += max(0, b[j] - x)    // kéo xuống
+    minCost = min(minCost, cost)
+\`\`\`
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Duyệt x | O(10^9) |
+| Tính cost | O(N + M) |
+| **Tổng** | **O(10^9 x (N + M)) ~ 10^14** |
+
+> 💡 **Tại sao chậm?** Duyệt \`10^9\` giá trị x, mỗi giá trị tính O(N+M) -> quá chậm. Với N = M = 10^5, tổng = 10^14 phép tính, máy tính chạy khoảng 10^8 phép/giây, sẽ mất hơn 1 triệu giây!
+
+---
+
+## 3. Nhận xét mấu chốt — Hàm lồi (unimodal)
+
+> 👨‍🏫 **Giảng viên:** "Mọi người tưởng tượng mấy cái số trong dãy A là những cái điểm màu đỏ, mấy cái số trong dãy B là điểm màu xanh. Giả sử mọi người vẽ một đường xanh lá cây — cái ranh giới. Những thằng xanh nào ở trên phải kéo xuống, những thằng đỏ nào ở dưới phải kéo lên."
+
+Gọi \`x\` là **vạch mức** (ngưỡng):
+
+\`\`\`
+cost(x) = Σ max(0, x - a[i])    // chi phí kéo các a[i] < x lên
+        + Σ max(0, b[j] - x)    // chi phí kéo các b[j] > x xuống
+\`\`\`
+
+Phân tích khi di chuyển vạch mức:
+
+> 🎯 **Nhận xét:**
+> - **Vạch mức quá cao (x lớn):** Mọi xanh OK nhưng nhiều đỏ phải kéo lên xa -> chi phí lớn
+> - **Vạch mức vừa phải:** Chỉ vài đỏ kéo lên + vài xanh kéo xuống -> **chi phí nhỏ nhất**
+> - **Vạch mức quá thấp (x nhỏ):** Mọi đỏ OK nhưng nhiều xanh phải kéo xuống xa -> chi phí lớn
+
+> 👨‍🏫 **Giảng viên:** "Nếu cái đường vạch mức càng cao thì khoảng cách di chuyển của mấy cái điểm đỏ sẽ càng lớn. Mà kéo vạch mức xuống thì tổng khoảng cách nhỏ lại. Nhưng kéo xuống nữa thì tổng khoảng cách lại to lên."
+
+Hàm \`cost(x)\` có dạng **lồi** (giảm rồi tăng) -> dùng **Ternary Search**!
+
+> 💡 **Tại sao hàm cost(x) lồi?**
+> - Phần \`Σ max(0, x - a[i])\` là tổng các hàm lồi (mỗi \`max(0, x-a[i])\` lồi)
+> - Phần \`Σ max(0, b[j] - x)\` cũng là tổng các hàm lồi (mỗi \`max(0, b[j]-x)\` lồi)
+> - Tổng các hàm lồi vẫn lồi -> \`cost(x)\` lồi!
+
+---
+
+## 4. Thuật toán tối ưu — Ternary Search trên số nguyên
+
+### 4.1. Hàm cost(x)
+
+\`\`\`java
+long cost(long x) {
+    long ret = 0;
+    for (int i = 0; i < n; i++)
+        if (a[i] < x) ret += x - a[i];     // kéo lên
+    for (int i = 0; i < m; i++)
+        if (b[i] > x) ret += b[i] - x;     // kéo xuống
+    return ret;
+}
+\`\`\`
+
+### 4.2. Ternary Search trên số nguyên
+
+\`\`\`
+lo = 1, hi = 10^9
 ans = INF
-for x = 1 → 10⁹:
-    c = 0
-    for mỗi a[i]: if a[i] < x → c += x - a[i]
-    for mỗi b[j]: if b[j] > x → c += b[j] - x
-    ans = min(ans, c)
-\`\`\`
-
-Độ phức tạp: **O((N+M) × 10⁹)** → quá chậm! ❌
-
----
-
-## 3. Nhận xét mấu chốt — Hàm unimodal
-
-> 👨‍🏫 **Giảng viên:** "Mọi người tưởng tượng mấy cái số trong dãy A là những cái điểm màu đỏ, mấy cái số trong dãy B là điểm màu xanh. Giả sử mọi người vẽ một đường xanh lá cây — cái ranh giới."
-
-Gọi \`cost(x)\` là tổng chi phí tại ngưỡng \`x\`:
-
-\`\`\`
-cost(x) = Σ max(0, x - a[i]) + Σ max(0, b[j] - x)
-\`\`\`
-
-> 🎯 **Nhận xét:** Hàm \`cost(x)\` là **tổng của các hàm lồi** (mỗi \`max(0, x-a[i])\` là lồi, mỗi \`max(0, b[j]-x)\` cũng lồi). Tổng các hàm lồi vẫn **lồi** → hàm **giảm rồi tăng** → **Ternary Search**!
-
-> 💡 **Tại sao lồi?**
-> - X quá cao → mọi đỏ OK nhưng xanh kéo xa → chi phí lớn
-> - X quá thấp → mọi xanh OK nhưng đỏ kéo xa → chi phí lớn
-> - X vừa phải → chi phí nhỏ nhất ở đáy!
-
----
-
-## 4. Thuật toán — Ternary Search trên số nguyên
-
-\`\`\`
-lo = 1, hi = 10^9, ans = INF
 
 while lo <= hi:
-    if hi - lo < 5:
-        for i = lo → hi: ans = min(ans, cost(i))
+    if hi - lo < 5:                     // đoạn nhỏ -> brute force
+        for i: lo -> hi:
+            ans = min(ans, cost(i))
         break
 
-    u = lo + (hi - lo) / 3
-    v = hi - (hi - lo) / 3
-    fu = cost(u), fv = cost(v)
+    u = (2 * lo + hi) / 3
+    v = (lo + 2 * hi) / 3
+    fu = cost(u)
+    fv = cost(v)
 
     if fu > fv:
         ans = min(ans, fv)
-        lo = u + 1
+        lo = u + 1                      // loại phần trái
     else:
         ans = min(ans, fu)
-        hi = v - 1
+        hi = v - 1                      // loại phần phải
+
+return ans
 \`\`\`
 
-> 💡 **Tại sao khi hi - lo < 5 thì brute force?** Vì trên số nguyên, ternary search không hội tụ chính xác như số thực. Khi đoạn còn rất ngắn (≤ 4 phần tử), duyệt hết nhanh hơn và chính xác hơn.
+> 💡 **Tại sao cần brute force đoạn nhỏ?** Trên số nguyên, khi chia 3 phần, \`u\` và \`v\` có thể trùng nhau hoặc bỏ sót giá trị. Khi đoạn \`[lo, hi]\` còn <= 4 phần tử, ta thử hết cho chắc.
+
+> ⚠️ **Khác biệt so với Ternary Search số thực:**
+> - Số thực: lặp cố định 100-200 lần, \`lo = u\` hoặc \`hi = v\`
+> - Số nguyên: \`lo = u + 1\` hoặc \`hi = v - 1\`, brute force đoạn nhỏ cuối
 
 ---
 
 ## 5. Trace minh họa
 
+### Test 1: a=[2,3], b=[3,5]
+
 \`\`\`
-a = [2, 3], b = [3, 5]
-lo = 1, hi = 10^9
+lo=1, hi=10^9, hi-lo > 4
 
-Bước 1: u = 333333334, v = 666666667
-  cost(u) = 333333332 + 333333329 = rất lớn
-  cost(v) = 666666664 + 0 = rất lớn
-  cost(u) < cost(v) → hi = 666666666
+--- Bước 1 ---
+  u = 333333334, v = 666666667
+  cost(333333334): a kéo lên 333333332+333333331 = rất lớn
+  cost(666666667): còn lớn hơn
+  fu < fv -> hi = v - 1 = 666666666
 
-... (nhiều bước thu hẹp nhanh) ...
+... (nhiều bước thu hẹp nhanh)
 
-Khi lo = 1, hi = 5:
-  hi - lo = 4 < 5 → brute force:
-  cost(1) = 0 + (3-1)+(5-1) = 6
-  cost(2) = 0 + (3-2)+(5-2) = 4
-  cost(3) = (3-2) + 0+(5-3) = 3  ← MIN
-  cost(4) = (4-2)+(4-3) + (5-4) = 4
-  cost(5) = (5-2)+(5-3) + 0 = 5
+--- Khi lo=2, hi=5 (hi-lo=3 < 5 -> brute force) ---
+  cost(2) = max(0,2-2) + max(0,2-3)
+           + max(0,3-2) + max(0,5-2)
+         = 0 + 0 + 1 + 3 = 4
 
-→ Kết quả: ans = 3 ✓
+  cost(3) = max(0,3-2) + max(0,3-3)
+           + max(0,3-3) + max(0,5-3)
+         = 1 + 0 + 0 + 2 = 3           <-- MIN
+
+  cost(4) = max(0,4-2) + max(0,4-3)
+           + max(0,3-4) + max(0,5-4)
+         = 2 + 1 + 0 + 1 = 4
+
+  cost(5) = max(0,5-2) + max(0,5-3)
+           + max(0,3-5) + max(0,5-5)
+         = 3 + 2 + 0 + 0 = 5
+
+-> ans = 3 ✓
+\`\`\`
+
+### Test 3: a=[4,5,6], b=[1,2]
+
+\`\`\`
+min(a) = 4 >= max(b) = 2 -> đã thỏa mãn!
+
+cost(bất_kỳ_x trong [2,4]):
+  x=2: a OK (đều >= 2), b OK (đều <= 2) -> cost = 0
+  x=3: a kéo 0, b OK -> cost = 0
+  x=4: a OK, b OK -> cost = 0
+
+-> ans = 0 ✓
 \`\`\`
 
 ---
 
-## 6. Mã giả Java
+## 6. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Ternary Search | O(log_3(10^9)) ~ 60 lần |
+| Hàm cost | O(N + M) |
+| Brute force cuối | O(5 x (N + M)) |
+| **Tổng** | **O((N + M) x log(maxVal))** |
+
+Với N, M = 10^5, maxVal = 10^9 -> tổng ~ 10^5 x 60 = 6 x 10^6 — rất nhanh.
+
+---
+
+## 7. Bảng so sánh tốc độ
+
+| Phương pháp | Độ phức tạp | N=M=10^5 | Kết quả |
+|:-----------:|:-----------:|:--------:|:-------:|
+| Brute Force (duyệt x) | O(10^9 x (N+M)) | ~10^14 | ❌ TLE |
+| Ternary Search | O((N+M) x log(maxVal)) | ~6x10^6 | ✅ AC |
+
+---
+
+## 8. Mã Java đầy đủ
 
 \`\`\`java
 long cost(long x) {
@@ -724,30 +988,12 @@ while (lo <= hi) {
 
 ---
 
-## 7. Phân tích độ phức tạp
-
-| Thành phần | Chi phí |
-|:----------:|:-------:|
-| Ternary Search | O(log(10⁹)) ≈ 60 |
-| Hàm cost | O(N + M) |
-| **Tổng** | **O((N+M) × log(maxVal))** |
-
----
-
-## 8. So sánh tốc độ
-
-| Thuật toán | Độ phức tạp | N+M=10⁵, range=10⁹ |
-|:----------:|:-----------:|:-------------------:|
-| Brute Force | O((N+M) × range) | ~10¹⁴ ❌ TLE |
-| **Ternary Search** | O((N+M) × log(range)) | ~3×10⁶ ✅ |
-
----
-
 ## 9. Liên hệ
 
-- Bài **Race Time** cùng buổi: Ternary Search trên **số thực** (tìm min khoảng cách VĐV)
-- Bài **Chia tải**: Cùng pattern — hàm bậc 2 lồi, ternary search trên số nguyên
-- Bài **MOVE12** (Buổi 4): BS trên kết quả — cùng ý tưởng "đảo ngược bài toán"
+- Hàm \`cost(x)\` lồi vì là **tổng các hàm lồi** \`max(0, c-x)\` và \`max(0, x-c)\` — đây là tính chất quan trọng cần nhớ.
+- So sánh với **Race Time** (bài 1): cùng ternary search nhưng Race Time trên **số thực**, Devu trên **số nguyên** -> cần xử lý đoạn nhỏ cuối bằng brute force.
+- Liên hệ với **Chia tải** (bài 8): cùng pattern hàm bậc 2 lồi trên số nguyên.
+- Bài này cũng có thể giải bằng **sắp xếp + tham lam**: sort cả 2 dãy, chọn x = median tối ưu. Nhưng ternary search đơn giản hơn và tổng quát hơn.
 `;
 
 // ==================== INIT ====================

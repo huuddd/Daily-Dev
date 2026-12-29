@@ -13,14 +13,13 @@
 body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding:12px;max-width:1000px;margin:0 auto;line-height:1.7}
 .title{text-align:center;padding:16px 0 2px;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .subtitle{text-align:center;color:var(--txt2);font-size:.85rem;margin-bottom:12px}
-.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:700;background:var(--accent);color:#0f172a;margin:0 auto 10px;text-align:center}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.75rem;font-weight:700;background:rgba(56,189,248,.15);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
 .tabs{display:flex;gap:3px}
 .tab{flex:1;padding:9px 0;text-align:center;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.82rem;color:var(--txt2);transition:.2s;font-weight:600}
 .tab:hover{background:var(--card2)}
 .tab.on{background:var(--accent);color:#0f172a;border-color:var(--accent)}
 .tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 0 8px 8px;padding:18px}
 .tc.on{display:block}
-/* Phases */
 .phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s}
 .phase-btn:hover{border-color:var(--accent)}
@@ -33,9 +32,9 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .pt{font-weight:700;font-size:.92rem;margin-bottom:8px;color:var(--accent);display:flex;align-items:center;gap:6px}
 .why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.85rem;line-height:1.6;position:relative;padding-left:36px}
 .why::before{position:absolute;left:10px;top:10px;font-size:1rem}
-.why.y{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.y::before{content:'💡'}
-.why.t{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.t::before{content:'👨‍🏫'}
-.why.g{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.g::before{content:'🎯'}
+.why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
+.why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
+.why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
 canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
 .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 label{font-size:.82rem;color:var(--txt2)}
@@ -46,7 +45,7 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 .btn.primary:hover{opacity:.85}
 .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
 .btn.sec:hover{background:var(--border)}
-.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:220px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
 .log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
 .log-e.ok{background:#052e16;color:#86efac}
 .log-e.fail{background:#450a0a;color:#fca5a5}
@@ -58,11 +57,10 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 .cx-table{width:100%;border-collapse:collapse;margin:8px 0}
 .cx-table th{background:var(--card);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
 .cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
-/* Pseudo tab */
+.code-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;white-space:pre}
 .pseudo-line{padding:3px 8px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:1.7;border-radius:4px;transition:.3s}
 .pseudo-line.hl{background:rgba(56,189,248,.12);border-left:3px solid var(--accent)}
-.pseudo-line .kw{color:#c084fc}.pseudo-line .fn{color:#38bdf8}.pseudo-line .cm{color:#6b7280;font-style:italic}.pseudo-line .num{color:#f59e0b}
-/* Solution markdown */
+.pseudo-line .kw{color:#c084fc}.pseudo-line .fn{color:#38bdf8}.pseudo-line .cm{color:#6b7280;font-style:italic}.pseudo-line .vn{color:#f59e0b}
 .sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px}
 .sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
 .sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:3px}
@@ -70,7 +68,8 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 .sol h4{font-size:.92rem;color:var(--accent2)}
 .sol p{margin:5px 0}
 .sol blockquote{border-left:4px solid var(--accent2);background:rgba(30,27,75,.4);padding:8px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:.88rem}
-.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem}
+.sol blockquote p{margin:2px 0}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem;line-height:1.6}
 .sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
 .sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
 .sol table{border-collapse:collapse;margin:8px 0;width:100%}
@@ -84,8 +83,8 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 </head>
 <body>
 <div class="title">Chia luồng mạng</div>
-<div class="subtitle">Ternary Search trên số thực — Tối ưu hàm lồi</div>
-<div style="text-align:center"><span class="badge">Ternary Search · Số thực · Convex</span></div>
+<div class="subtitle">Ternary Search trên số thực — Tối ưu hàm phân thức lồi</div>
+<div style="text-align:center;margin-bottom:8px"><span class="badge">Ternary Search · Số thực · Convex · CP17 T2 Buổi 5 Bài 6</span></div>
 
 <div class="tabs">
 <div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
@@ -93,7 +92,7 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 <div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
 </div>
 
-<!-- TAB 0: Simulation -->
+<!-- ===== TAB 0: Simulation ===== -->
 <div class="tc on" id="tc0">
 <div class="phases">
 <div class="phase-btn on" onclick="switchPhase(0)"><span class="num">1</span>Đề bài</div>
@@ -106,11 +105,35 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 <!-- Phase 0: Đề bài -->
 <div class="phase-panel on" id="ph0">
 <div class="p">
-<div class="pt">📋 Đề bài</div>
-<p style="font-size:.88rem">Hai máy chủ chia sẻ băng thông <b>c</b>. Nếu cấp cho máy 1 lượng <b>x</b> và máy 2 lượng <b>c−x</b>, tổng độ trễ là:</p>
-<p style="text-align:center;font-size:1.1rem;margin:10px 0;color:var(--warn);font-weight:700">f(x) = a/(x+1) + b/(c−x+1)</p>
-<p style="font-size:.88rem">Tìm <b>tổng độ trễ nhỏ nhất</b> và làm tròn đến số nguyên gần nhất.</p>
+<div class="pt">📋 Đề bài — Chia luồng mạng</div>
+<p>Hai máy chủ chia sẻ một lượng băng thông <code>c</code>. Nếu cấp cho máy thứ nhất lượng <b>x</b> và máy thứ hai lượng <b>c − x</b>, tổng độ trễ (latency) là:</p>
+<p style="text-align:center;font-size:1.15rem;margin:12px 0;color:var(--warn);font-weight:700">f(x) = a / (x + 1) + b / (c − x + 1)</p>
+<p>Trong đó:</p>
+<ul style="margin-left:18px;font-size:.88rem">
+<li><code>a</code> — hệ số độ trễ của máy chủ 1 (băng thông càng nhiều → trễ càng ít)</li>
+<li><code>b</code> — hệ số độ trễ của máy chủ 2</li>
+<li><code>x + 1</code> — tổng băng thông hiệu dụng máy 1 (cộng thêm 1 để tránh chia cho 0)</li>
+<li><code>c − x + 1</code> — tổng băng thông hiệu dụng máy 2</li>
+</ul>
+<p>Băng thông <code>x</code> có thể là <b>số thực</b> bất kỳ trong đoạn <code>[0, c]</code>.</p>
+<p><b>Yêu cầu:</b> Tìm tổng độ trễ nhỏ nhất, <b>làm tròn</b> đến số nguyên gần nhất: <code>floor(V + 0.5)</code>.</p>
+<p style="font-size:.85rem;color:var(--txt2)"><b>Giới hạn:</b> 1 ≤ T ≤ 24 test, 1 ≤ a, b ≤ 10⁹, 0 ≤ c ≤ 10⁶.</p>
 </div>
+
+<div class="p">
+<div class="pt">📊 Ví dụ minh họa</div>
+<table class="cx-table">
+<tr><th>Input (a, b, c)</th><th>Output</th><th>Giải thích</th></tr>
+<tr><td>3, 7, 10</td><td>2</td><td>x ≈ 3.53, f ≈ 1.59 → round = 2</td></tr>
+<tr><td>1, 1, 0</td><td>2</td><td>x = 0 (bắt buộc), f = 1 + 1 = 2</td></tr>
+<tr><td>100, 1, 3</td><td>26</td><td>Máy 1 cần nhiều băng thông hơn</td></tr>
+</table>
+</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Bài này bản chất là bài tối ưu — chia một lượng tài nguyên c cho 2 máy sao cho tổng chi phí thấp nhất. Hàm chi phí là tổng hai hàm hyperbol ngược chiều nhau. Dạng bài này rất phổ biến trong thực tế: cân bằng tải, phân bổ tài nguyên."</div>
+
+<div class="p">
+<div class="pt">🎛 Thử tương tác — Kéo thanh trượt để thay đổi x</div>
 <div class="ctrls">
 <label>a=</label><input type="number" id="inA" value="3" min="1" max="100" onchange="updateAll()">
 <label>b=</label><input type="number" id="inB" value="7" min="1" max="100" onchange="updateAll()">
@@ -124,112 +147,259 @@ input[type=number]{width:60px;padding:4px;border-radius:4px;border:1px solid var
 <span class="stat ok" id="roundStat">Làm tròn: ...</span>
 </div>
 </div>
+<div class="why insight"><b>Thử kéo thanh trượt:</b> Khi x = 0 (máy 1 không có băng thông), tổng trễ rất cao. Khi x = c (máy 2 không có), cũng rất cao. Điểm tối ưu nằm ở đâu đó giữa — ta cần tìm nó!</div>
+</div>
 
 <!-- Phase 1: Brute Force -->
 <div class="phase-panel" id="ph1">
 <div class="p">
 <div class="pt">🐢 Brute Force — Thử mọi giá trị x</div>
-<p style="font-size:.88rem">Lấy mẫu nhiều giá trị x ∈ [0, c], tính f(x) cho từng giá trị.</p>
+<p>Cách đơn giản nhất: vì <code>x</code> là số thực, ta <b>rời rạc hóa</b> — duyệt x từ 0 đến c với bước nhảy nhỏ (ví dụ 0.001), tính f(x) cho từng giá trị và lấy min:</p>
+<div class="code-block">ans = INF
+for x = 0.000 → c, bước 0.001:
+    val = a / (x + 1) + b / (c - x + 1)
+    ans = min(ans, val)
+print(round(ans))</div>
 </div>
-<div class="why t">Nếu duyệt x từ 0 đến c với bước 0.01, cần 100×c lần tính → O(c/ε). Với c = 10⁶, ε = 10⁻⁶ thì cần 10¹² phép tính!</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Vì x là số thực, không giống số nguyên — không thể duyệt hết. Nhưng ta có thể lấy mẫu: chia đoạn [0, c] thành nhiều điểm, tính f tại mỗi điểm. Vấn đề là: bước nhảy nhỏ bao nhiêu?"</div>
+
+<div class="p">
+<div class="pt">🔢 Phân tích chi phí Brute Force</div>
+<p>Với <code>c ≤ 10⁶</code> và bước nhảy <code>ε</code>:</p>
+<ul style="margin-left:18px;font-size:.88rem">
+<li>Bước <code>ε = 0.001</code> → cần <code>c / 0.001 = 10⁹</code> bước → <b>TLE</b></li>
+<li>Bước <code>ε = 10⁻⁶</code> (để chính xác 6 chữ số) → cần <code>10¹²</code> bước → <b>cực kỳ chậm!</b></li>
+<li>Hàm f(x) tính O(1) mỗi lần, nhưng số lần gọi quá lớn</li>
+</ul>
+<table class="cx-table">
+<tr><th>Bước nhảy ε</th><th>Số bước</th><th>Kết quả</th></tr>
+<tr><td>0.001</td><td>c × 10³ ≈ 10⁹</td><td style="color:var(--err)">TLE</td></tr>
+<tr><td>10⁻⁶</td><td>c × 10⁶ ≈ 10¹²</td><td style="color:var(--err)">Cực TLE</td></tr>
+</table>
+</div>
+
+<div class="why insight"><b>Tại sao chậm?</b> Brute force trên số thực có hai vấn đề: (1) Số bước quá lớn — tỷ lệ nghịch với bước nhảy. (2) Bước nhảy càng nhỏ → càng chính xác nhưng càng chậm. Ta cần cách tiếp cận thông minh hơn — không phải duyệt tuần tự mà <b>loại bỏ</b> từng vùng!</div>
+
 <canvas id="bfCanvas" width="700" height="250"></canvas>
 <div class="ctrls">
-<button class="btn primary" onclick="runBruteForce()">▶ Chạy Brute Force</button>
+<button class="btn primary" onclick="runBruteForce()">▶ Chạy Brute Force (lấy mẫu thưa)</button>
 <button class="btn sec" onclick="clearBF()">↺ Reset</button>
 <span class="stat info" id="bfResult"></span>
 </div>
+<div class="why key"><b>Kết luận:</b> Brute Force không khả thi cho bài toán trên số thực với c lớn. Ta cần tận dụng <b>tính chất đặc biệt</b> của hàm f(x) để giảm số lần đánh giá.</div>
 </div>
 
 <!-- Phase 2: Nhận xét -->
 <div class="phase-panel" id="ph2">
 <div class="p">
-<div class="pt">🔍 Nhận xét — Hàm lồi chặt</div>
+<div class="pt">🔍 Nhận xét mấu chốt — Hàm lồi chặt (Strictly Convex)</div>
+<p>Phân tích hàm <code>f(x) = a/(x+1) + b/(c−x+1)</code> bằng đạo hàm:</p>
+<div class="code-block">f(x)  = a / (x+1) + b / (c-x+1)
+
+f'(x) = -a / (x+1)²  +  b / (c-x+1)²
+
+f''(x) = 2a / (x+1)³  +  2b / (c-x+1)³</div>
 </div>
-<div class="why g"><b>Nhận xét:</b> f(x) = a/(x+1) + b/(c−x+1) là tổng của hai hàm hyperbol. Đạo hàm bậc 2: f″(x) = 2a/(x+1)³ + 2b/(c−x+1)³ > 0 ∀x → <b>hàm lồi chặt</b> → có đúng 1 cực tiểu → dùng Ternary Search!</div>
-<div class="why y"><b>Tại sao lồi?</b> Khi tăng x: phần a/(x+1) giảm nhưng mức giảm ngày càng nhỏ; phần b/(c−x+1) tăng và mức tăng ngày càng lớn. Tổng thay đổi tăng dần → hàm giảm rồi tăng.</div>
+
+<div class="why key"><b>Nhận xét:</b> <code>f''(x) = 2a/(x+1)³ + 2b/(c−x+1)³</code>. Vì <code>a ≥ 1</code>, <code>b ≥ 1</code>, và các mẫu số luôn dương trên <code>[0, c]</code> → <code>f''(x) > 0</code> với mọi x → Hàm <b>lồi chặt</b> (strictly convex) → Có <b>đúng 1 cực tiểu</b> → Dùng <b>Ternary Search</b>!</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Mọi người xem kỹ: hàm f(x) là tổng của hai hàm hyperbol. Thành phần <code>a/(x+1)</code> giảm khi x tăng — nhưng mức giảm ngày càng nhỏ (vì đạo hàm bậc 2 dương). Thành phần <code>b/(c−x+1)</code> tăng khi x tăng — và mức tăng ngày càng lớn. Vì vậy tổng sẽ giảm rồi tăng — hàm giảm rồi tăng, dùng chặt tam phân."</div>
+
+<div class="p">
+<div class="pt">📈 Phân tách thành phần — Trực quan</div>
+<p>Hàm <code>f(x)</code> = <span style="color:#ef4444">a/(x+1)</span> + <span style="color:#3b82f6">b/(c−x+1)</span>:</p>
+<ul style="margin-left:18px;font-size:.88rem">
+<li><span style="color:#ef4444"><b>a/(x+1)</b></span> — hàm giảm (hyperbol): x tăng → mẫu tăng → trị giảm. <b>Giảm nhanh lúc đầu, chậm dần</b></li>
+<li><span style="color:#3b82f6"><b>b/(c−x+1)</b></span> — hàm tăng (hyperbol): x tăng → mẫu giảm → trị tăng. <b>Tăng chậm lúc đầu, nhanh dần</b></li>
+<li><span style="color:#22c55e"><b>Tổng f(x)</b></span> — ban đầu giảm (thành phần giảm mạnh hơn), sau đó tăng (thành phần tăng mạnh hơn) → <b>unimodal!</b></li>
+</ul>
+</div>
+
 <canvas id="decompCanvas" width="700" height="280"></canvas>
-<div style="text-align:center;font-size:.82rem;color:var(--txt2)">
-<span style="color:#ef4444">— — a/(x+1)</span> &nbsp;
-<span style="color:#3b82f6">— — b/(c−x+1)</span> &nbsp;
-<span style="color:#22c55e">━━ f(x) = tổng</span>
+<div style="text-align:center;font-size:.82rem;color:var(--txt2);margin-bottom:8px">
+<span style="color:#ef4444">— — a/(x+1) [giảm]</span> &nbsp;
+<span style="color:#3b82f6">— — b/(c−x+1) [tăng]</span> &nbsp;
+<span style="color:#22c55e">━━ f(x) = tổng [unimodal]</span>
+</div>
+
+<div class="why insight"><b>Tại sao không dùng Binary Search?</b> Binary Search yêu cầu hàm đơn điệu (cứ tăng hoặc cứ giảm). Hàm f(x) ở đây <b>giảm rồi tăng</b> — không đơn điệu. Nhưng nó có dạng unimodal (1 cực tiểu) → Ternary Search là công cụ đúng!</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Nhớ nhé: tổng của hai hàm ngược chiều — một giảm một tăng — trên cùng biến sẽ tạo ra hàm unimodal. Đây là pattern rất phổ biến. Thấy dạng này là nghĩ ngay Ternary Search!"</div>
+
+<div class="p">
+<div class="pt">🧠 Giải thích trực quan theo ngữ cảnh</div>
+<ul style="margin-left:18px;font-size:.88rem">
+<li><b>x ≈ 0</b> (máy 1 gần như không có băng thông): <code>a/(0+1) = a</code> rất lớn → tổng trễ cao</li>
+<li><b>x ≈ c</b> (máy 2 gần như không có băng thông): <code>b/(0+1) = b</code> rất lớn → tổng trễ cao</li>
+<li><b>x ở giữa</b>: Cân bằng tải → cả hai máy đều có băng thông → tổng trễ thấp nhất</li>
+</ul>
 </div>
 </div>
 
 <!-- Phase 3: Thuật toán -->
 <div class="phase-panel" id="ph3">
 <div class="p">
-<div class="pt">⚡ Ternary Search trên [0, c]</div>
-<p style="font-size:.88rem">Chia đoạn [lo, hi] thành 3 phần. So sánh f(u) và f(v): loại 1/3 đoạn chứa giá trị lớn hơn. Lặp 100 lần.</p>
+<div class="pt">⚡ Thuật toán — Ternary Search trên số thực</div>
+<p>Vì hàm f(x) unimodal (giảm rồi tăng) trên <code>[0, c]</code>, ta dùng Ternary Search tìm cực tiểu:</p>
+<ol style="margin-left:18px;font-size:.88rem">
+<li>Đặt <code>lo = 0</code>, <code>hi = c</code></li>
+<li>Chia đoạn [lo, hi] thành 3 phần bằng nhau bởi 2 điểm u và v</li>
+<li>So sánh <code>f(u)</code> và <code>f(v)</code>:
+<ul>
+<li>Nếu <code>f(u) > f(v)</code> → cực tiểu <b>không nằm bên trái u</b> → gán <code>lo = u</code></li>
+<li>Nếu <code>f(v) ≥ f(u)</code> → cực tiểu <b>không nằm bên phải v</b> → gán <code>hi = v</code></li>
+</ul>
+</li>
+<li>Lặp 100 lần (đủ chính xác cho mọi bài số thực)</li>
+<li>Kết quả: <code>floor(f(lo) + 0.5)</code> — làm tròn đến số nguyên gần nhất</li>
+</ol>
 </div>
-<div class="why t">Sau 100 lần chặt, khoảng cách hi − lo giảm còn (2/3)¹⁰⁰ ≈ 10⁻¹⁸ — đủ chính xác cho mọi bài toán số thực.</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "So sánh f(u) với f(v): thằng nào lớn hơn thì loại bên đó. Vì đang tìm cực tiểu — cực tiểu chắc chắn không nằm ở phía có giá trị lớn hơn. Mỗi bước loại đi 1/3 đoạn."</div>
+
+<div class="why insight"><b>Tại sao lặp đúng 100 lần?</b> Trên số thực, không dùng <code>while (hi - lo > EPS)</code> vì khó chọn EPS phù hợp. Thay vào đó, lặp cố định 100 lần: sau 100 lần, khoảng cách <code>hi − lo</code> giảm còn <code>c × (2/3)^100 ≈ c × 2.5 × 10⁻¹⁸</code> — sai số nhỏ hơn <code>10⁻¹²</code>, dư sức chính xác.</div>
+
+<div class="p">
+<div class="pt">📝 Mã giả chi tiết</div>
+<div class="code-block">function f(x, a, b, c):
+    return a / (x + 1) + b / (c - x + 1)
+
+lo = 0.0                     // cận dưới
+hi = c                       // cận trên
+
+for step = 1 → 100:          // lặp cố định 100 lần
+    u = (2 * lo + hi) / 3    // điểm chia 1/3
+    v = (lo + 2 * hi) / 3    // điểm chia 2/3
+
+    if f(u) > f(v):           // cực tiểu ở [u, hi]
+        lo = u                // loại phần trái
+    else:                     // cực tiểu ở [lo, v]
+        hi = v                // loại phần phải
+
+ans = f(lo)
+print(floor(ans + 0.5))      // làm tròn</div>
+</div>
+
+<div class="why key"><b>Chú ý quan trọng:</b> Công thức tính u và v: <code>u = (2*lo + hi) / 3</code> tương đương <code>lo + (hi-lo)/3</code>. <code>v = (lo + 2*hi) / 3</code> tương đương <code>hi - (hi-lo)/3</code>. Hai cách viết tương đương — dùng cách nào cũng được.</div>
+
+<div class="p">
+<div class="pt">🔄 Mô phỏng Ternary Search — a=<span id="tsA">3</span>, b=<span id="tsB">7</span>, c=<span id="tsC">10</span></div>
 <canvas id="tsCanvas" width="700" height="250"></canvas>
 <div class="ctrls">
-<button class="btn primary" id="tsRunBtn" onclick="runTS()">▶ Ternary Search</button>
+<button class="btn primary" id="tsRunBtn" onclick="runTS()">▶ Bắt đầu</button>
 <button class="btn sec" id="tsStepBtn" onclick="stepTS()" disabled>⏭ Bước tiếp</button>
 <button class="btn sec" id="tsAutoBtn" onclick="autoTS()" disabled>⏩ Tự động</button>
 <button class="btn sec" onclick="resetTS()">↺ Reset</button>
 <span class="stat ok" id="tsResult"></span>
 </div>
-<div class="log" id="tsLog"><span class="log-e info">Nhấn ▶ để bắt đầu</span></div>
+<div class="log" id="tsLog"><span class="log-e info">Nhấn ▶ để bắt đầu Ternary Search</span></div>
+</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Mọi người để ý: bài này hàm f(x) liên tục trên số thực, nên dùng vòng lặp cố định 100 lần thay vì <code>while</code>. Nhớ công thức chia 3: <code>u = (2*lo + hi) / 3</code> và <code>v = (lo + 2*hi) / 3</code>."</div>
 </div>
 
 <!-- Phase 4: Độ phức tạp -->
 <div class="phase-panel" id="ph4">
 <div class="p">
-<div class="pt">📊 So sánh độ phức tạp</div>
-</div>
+<div class="pt">📊 Phân tích độ phức tạp chi tiết</div>
 <table class="cx-table">
-<tr><th>Phương pháp</th><th>Thời gian</th><th>Với c=10⁶, ε=10⁻⁶</th></tr>
-<tr><td>Brute Force (lấy mẫu)</td><td>O(c / ε)</td><td style="color:var(--err)">~10¹² phép tính</td></tr>
-<tr><td style="color:var(--ok);font-weight:700">Ternary Search</td><td style="color:var(--ok)">O(100)</td><td style="color:var(--ok);font-weight:700">100 phép tính</td></tr>
+<tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>Ternary Search</td><td>100 lần lặp</td><td>Cố định, không phụ thuộc input</td></tr>
+<tr><td>Hàm f(x)</td><td>O(1)</td><td>Chỉ 2 phép chia + 1 phép cộng</td></tr>
+<tr><td><b>Tổng mỗi test</b></td><td><b>O(100)</b></td><td><b>Cực nhanh!</b></td></tr>
+<tr><td>T test cases (T ≤ 24)</td><td>O(100 × T)</td><td>≤ 2400 phép tính</td></tr>
 </table>
-<canvas id="cxCanvas" width="700" height="140"></canvas>
-<div class="why g"><b>Kết luận:</b> Ternary Search trên số thực chỉ cần 100 lần lặp cố định, không phụ thuộc vào kích thước input. Đây là ưu điểm vượt trội so với brute force.</div>
+</div>
+
+<div class="p">
+<div class="pt">⚔ So sánh Brute Force vs Ternary Search</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Độ phức tạp</th><th>c = 10⁶, ε = 10⁻⁶</th><th>Thời gian</th></tr>
+<tr><td>Brute Force (lấy mẫu)</td><td>O(c / ε)</td><td style="color:var(--err)">~10¹² phép tính</td><td style="color:var(--err)">❌ TLE > 1 giờ</td></tr>
+<tr><td style="color:var(--ok);font-weight:700">Ternary Search</td><td style="color:var(--ok)">O(100)</td><td style="color:var(--ok);font-weight:700">100 phép tính</td><td style="color:var(--ok)">✅ < 0.001s</td></tr>
+</table>
+<canvas id="cxCanvas" width="700" height="160"></canvas>
+</div>
+
+<div class="why key"><b>Kết luận:</b> Ternary Search trên số thực chỉ cần <b>100 lần lặp cố định</b>, hoàn toàn không phụ thuộc vào kích thước input hay độ chính xác yêu cầu. Đây là ưu điểm vượt trội: 100 phép tính thay vì 10¹² phép tính!</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Bài này đặc biệt ở chỗ: hàm f(x) tính O(1) — chỉ cần 2 phép chia. Nên Ternary Search cho tổng O(100) mỗi test — cực kỳ nhanh. So sánh với Race Time (Bài 1) nơi f(t) tính O(N) thì tổng là O(100 × N)."</div>
+
+<div class="p">
+<div class="pt">⚠ Trường hợp đặc biệt — c = 0</div>
+<div class="code-block">c = 0 → x chỉ có thể = 0
+f(0) = a/(0+1) + b/(0-0+1) = a + b
+
+Ví dụ: a=1, b=1, c=0 → f(0) = 2 ✓</div>
+<p style="font-size:.88rem">Khi <code>c = 0</code>, đoạn <code>[lo, hi] = [0, 0]</code>. Ternary Search vẫn chạy đúng (u = v = 0), nhưng cần đảm bảo không chia cho 0 trong hàm f. Nhờ <code>+1</code> trong mẫu số, luôn an toàn.</p>
+</div>
+
+<div class="why insight"><b>Mẹo làm tròn:</b> Đề bài đảm bảo giá trị tối ưu cách mọi số dạng <code>z + 0.5</code> ít nhất 0.001, nên <code>floor(V + 0.5)</code> luôn cho kết quả đúng. Không cần lo lắng về trường hợp biên khi làm tròn.</div>
 </div>
 </div>
 
-<!-- TAB 1: Pseudocode -->
+<!-- ===== TAB 1: Pseudocode ===== -->
 <div class="tc" id="tc1">
 <div class="p">
-<div class="pt">📝 Mã giả — Ternary Search trên số thực</div>
+<div class="pt">📝 Mã giả chi tiết — Ternary Search trên số thực (tìm cực tiểu hàm lồi)</div>
+<p>Áp dụng cho bài Chia luồng mạng: f(x) = a/(x+1) + b/(c−x+1), x ∈ [0, c].</p>
 </div>
+
 <div id="pseudoCode" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0">
-<div class="pseudo-line"><span class="kw">function</span> <span class="fn">f</span>(x, a, b, c):</div>
-<div class="pseudo-line">    <span class="kw">return</span> a / (x + <span class="num">1</span>) + b / (c - x + <span class="num">1</span>)   <span class="cm">// tổng độ trễ</span></div>
-<div class="pseudo-line">&nbsp;</div>
-<div class="pseudo-line"><span class="cm">// Đọc a, b, c</span></div>
-<div class="pseudo-line"><span class="kw">set</span> lo = <span class="num">0.0</span>           <span class="cm">// cận dưới</span></div>
-<div class="pseudo-line"><span class="kw">set</span> hi = c             <span class="cm">// cận trên</span></div>
-<div class="pseudo-line"><span class="kw">set</span> ans = <span class="num">0</span></div>
-<div class="pseudo-line">&nbsp;</div>
-<div class="pseudo-line"><span class="kw">for</span> step = <span class="num">1</span> → <span class="num">100</span>:  <span class="cm">// lặp cố định 100 lần</span></div>
-<div class="pseudo-line">    u = (<span class="num">2</span> × lo + hi) / <span class="num">3</span>   <span class="cm">// điểm chia 1/3</span></div>
-<div class="pseudo-line">    v = (lo + <span class="num">2</span> × hi) / <span class="num">3</span>   <span class="cm">// điểm chia 2/3</span></div>
-<div class="pseudo-line">&nbsp;</div>
-<div class="pseudo-line">    fu = <span class="fn">f</span>(u, a, b, c)</div>
-<div class="pseudo-line">    fv = <span class="fn">f</span>(v, a, b, c)</div>
-<div class="pseudo-line">&nbsp;</div>
-<div class="pseudo-line">    <span class="kw">if</span> fu > fv:            <span class="cm">// cực tiểu không nằm bên trái u</span></div>
-<div class="pseudo-line">        lo = u              <span class="cm">// thu hẹp: bỏ [lo, u]</span></div>
-<div class="pseudo-line">        ans = fv</div>
-<div class="pseudo-line">    <span class="kw">else</span>:                  <span class="cm">// cực tiểu không nằm bên phải v</span></div>
-<div class="pseudo-line">        hi = v              <span class="cm">// thu hẹp: bỏ [v, hi]</span></div>
-<div class="pseudo-line">        ans = fu</div>
-<div class="pseudo-line">&nbsp;</div>
-<div class="pseudo-line"><span class="kw">print</span> <span class="fn">round</span>(ans)       <span class="cm">// floor(ans + 0.5)</span></div>
+<div class="pseudo-line" id="pl0"><span class="cm">// Hàm mục tiêu: tổng độ trễ của 2 máy chủ</span></div>
+<div class="pseudo-line" id="pl1"><span class="kw">function</span> <span class="fn">f</span>(x, a, b, c):</div>
+<div class="pseudo-line" id="pl2">    <span class="kw">return</span> a / (x + <span class="vn">1</span>) + b / (c - x + <span class="vn">1</span>)   <span class="cm">// O(1) — chỉ 2 phép chia</span></div>
+<div class="pseudo-line" id="pl3">&nbsp;</div>
+<div class="pseudo-line" id="pl4"><span class="cm">// Đọc input: a, b, c (nhiều test cases)</span></div>
+<div class="pseudo-line" id="pl5"><span class="kw">for</span> <span class="kw">each</span> test case:</div>
+<div class="pseudo-line" id="pl6">    <span class="kw">read</span> a, b, c</div>
+<div class="pseudo-line" id="pl7">&nbsp;</div>
+<div class="pseudo-line" id="pl8">    <span class="cm">// Khởi tạo đoạn tìm kiếm [0, c]</span></div>
+<div class="pseudo-line" id="pl9">    <span class="kw">set</span> lo = <span class="vn">0.0</span>           <span class="cm">// cận dưới: không cấp cho máy 1</span></div>
+<div class="pseudo-line" id="pl10">    <span class="kw">set</span> hi = c             <span class="cm">// cận trên: cấp hết cho máy 1</span></div>
+<div class="pseudo-line" id="pl11">&nbsp;</div>
+<div class="pseudo-line" id="pl12">    <span class="cm">// Chặt tam phân: lặp 100 lần — đủ chính xác</span></div>
+<div class="pseudo-line" id="pl13">    <span class="kw">for</span> step = <span class="vn">1</span> → <span class="vn">100</span>:  <span class="cm">// (2/3)^100 ≈ 10⁻¹⁸</span></div>
+<div class="pseudo-line" id="pl14">        u = (<span class="vn">2</span> × lo + hi) / <span class="vn">3</span>   <span class="cm">// điểm chia 1/3 — tương đương lo + (hi-lo)/3</span></div>
+<div class="pseudo-line" id="pl15">        v = (lo + <span class="vn">2</span> × hi) / <span class="vn">3</span>   <span class="cm">// điểm chia 2/3 — tương đương hi - (hi-lo)/3</span></div>
+<div class="pseudo-line" id="pl16">&nbsp;</div>
+<div class="pseudo-line" id="pl17">        fu = <span class="fn">f</span>(u, a, b, c)      <span class="cm">// tính f tại điểm 1/3</span></div>
+<div class="pseudo-line" id="pl18">        fv = <span class="fn">f</span>(v, a, b, c)      <span class="cm">// tính f tại điểm 2/3</span></div>
+<div class="pseudo-line" id="pl19">&nbsp;</div>
+<div class="pseudo-line" id="pl20">        <span class="kw">if</span> fu > fv:            <span class="cm">// cực tiểu không nằm bên trái u</span></div>
+<div class="pseudo-line" id="pl21">            lo = u              <span class="cm">// thu hẹp: bỏ [lo, u] → lo = u</span></div>
+<div class="pseudo-line" id="pl22">        <span class="kw">else</span>:                  <span class="cm">// cực tiểu không nằm bên phải v</span></div>
+<div class="pseudo-line" id="pl23">            hi = v              <span class="cm">// thu hẹp: bỏ [v, hi] → hi = v</span></div>
+<div class="pseudo-line" id="pl24">&nbsp;</div>
+<div class="pseudo-line" id="pl25">    <span class="cm">// Kết quả: f(lo) ≈ f(hi) ≈ giá trị cực tiểu</span></div>
+<div class="pseudo-line" id="pl26">    ans = <span class="fn">f</span>(lo, a, b, c)</div>
+<div class="pseudo-line" id="pl27">    <span class="kw">print</span> <span class="fn">floor</span>(ans + <span class="vn">0.5</span>)   <span class="cm">// làm tròn đến số nguyên gần nhất</span></div>
 </div>
 
-<div class="why y"><b>Tại sao dùng vòng lặp cố định 100?</b> Trên số thực, không thể dùng while (lo &lt; hi) như số nguyên. Sau 100 lần, khoảng cách hi − lo giảm còn (2/3)¹⁰⁰ ≈ 10⁻¹⁸ — đủ chính xác.</div>
-<div class="why t"><b>Giảng viên:</b> "So sánh f(u) với f(v): thằng nào lớn hơn thì loại bên đó. Vì đang tìm cực tiểu — cực tiểu chắc chắn không nằm ở phía có giá trị lớn."</div>
-<div class="why g"><b>Chú ý:</b> Phải lấy từ thằng LỚN hơn qua bên kia, không phải từ thằng nhỏ hơn! Nếu f(u) > f(v), gán lo = u (loại phía trái). Nếu f(v) ≥ f(u), gán hi = v (loại phía phải).</div>
+<div class="ctrls">
+<button class="btn primary" onclick="pseudoStep()">⏭ Dòng tiếp</button>
+<button class="btn primary" onclick="pseudoAuto()">⏩ Tự động</button>
+<button class="btn sec" onclick="pseudoReset()">↺ Reset</button>
+<span class="stat info" id="pseudoInfo"></span>
 </div>
 
-<!-- TAB 2: Solution -->
+<div class="why insight"><b>Tại sao dùng vòng lặp cố định 100?</b> Trên số thực, không thể dùng <code>while (lo &lt; hi)</code> như số nguyên — vì lo và hi không bao giờ bằng nhau chính xác. Lặp 100 lần: khoảng hi − lo giảm còn <code>(2/3)^100 ≈ 2.5 × 10⁻¹⁸</code> — đủ chính xác cho mọi bài.</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "So sánh f(u) với f(v): thằng nào lớn hơn thì loại bên đó. Vì đang tìm cực tiểu — cực tiểu chắc chắn không nằm ở phía có giá trị lớn. Phải lấy từ thằng LỚN hơn qua bên kia, không phải từ thằng nhỏ hơn!"</div>
+
+<div class="why key"><b>So sánh với các bài khác:</b>
+<br>• <b>Race Time</b> (Bài 1): cùng TS số thực 100 lần, nhưng f(t) = max − min tính O(N)
+<br>• <b>Devu</b> (Bài 2): TS số nguyên — khi đoạn nhỏ, duyệt brute force khoảng cuối
+<br>• <b>Chia tải</b> (Bài 8): cùng pattern — chia tải 2 máy, hàm bậc 2 convex
+<br>• Pattern chung: tổng 2 hàm ngược chiều trên cùng biến → unimodal → TS</div>
+</div>
+
+<!-- ===== TAB 2: Solution (Full Markdown) ===== -->
 <div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
 
 <script>
 // ==================== GLOBALS ====================
-let A=3,B=7,C=10;
 function getA(){return +document.getElementById('inA').value||3;}
 function getB(){return +document.getElementById('inB').value||7;}
 function getC(){return +document.getElementById('inC').value||10;}
@@ -246,11 +416,7 @@ function switchTab(i){
 function switchPhase(i){
   document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));
   document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
-  if(i===0)drawServers();
-  if(i===1)drawBFChart();
-  if(i===2)drawDecomp();
-  if(i===3)drawTSChart();
-  if(i===4)drawCXChart();
+  if(i===0)drawServers();if(i===1)drawBFChart();if(i===2)drawDecomp();if(i===3)drawTSChart();if(i===4)drawCXChart();
 }
 
 // ==================== PHASE 0: Servers ====================
@@ -269,33 +435,25 @@ function drawServers(xv){
   const c=getC(),a=getA(),b=getB();
   if(xv===undefined)xv=c/2;
   const pad={l:50,r:50,t:30,b:30};
-  const bw=W-pad.l-pad.r,bh=50;
-  const by=H/2-bh/2;
-  // Full bar
-  ctx.fillStyle='var(--card2)';ctx.fillStyle='#334155';
-  ctx.fillRect(pad.l,by,bw,bh);
+  const bw=W-pad.l-pad.r,bh=50,by=H/2-bh/2;
+  ctx.fillStyle='#334155';ctx.fillRect(pad.l,by,bw,bh);
   ctx.strokeStyle='#475569';ctx.lineWidth=1;ctx.strokeRect(pad.l,by,bw,bh);
-  // Server 1 portion
   const w1=c>0?(xv/c)*bw:0;
   ctx.fillStyle='rgba(56,189,248,.3)';ctx.fillRect(pad.l,by,w1,bh);
   ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.strokeRect(pad.l,by,w1,bh);
-  // Server 2 portion
   ctx.fillStyle='rgba(129,140,248,.3)';ctx.fillRect(pad.l+w1,by,bw-w1,bh);
   ctx.strokeStyle='#818cf8';ctx.lineWidth=2;ctx.strokeRect(pad.l+w1,by,bw-w1,bh);
-  // Labels
   ctx.font='bold 13px sans-serif';ctx.textAlign='center';
-  ctx.fillStyle='#38bdf8';ctx.fillText(`Server 1`,pad.l+w1/2,by+bh/2-6);
+  ctx.fillStyle='#38bdf8';ctx.fillText('Server 1',pad.l+w1/2,by+bh/2-6);
   ctx.fillStyle='#93c5fd';ctx.font='11px sans-serif';ctx.fillText(`x = ${xv.toFixed(2)}`,pad.l+w1/2,by+bh/2+10);
-  ctx.font='bold 13px sans-serif';ctx.fillStyle='#818cf8';ctx.fillText(`Server 2`,pad.l+w1+(bw-w1)/2,by+bh/2-6);
-  ctx.fillStyle='#a5b4fc';ctx.font='11px sans-serif';ctx.fillText(`c−x = ${(c-xv).toFixed(2)}`,pad.l+w1+(bw-w1)/2,by+bh/2+10);
-  // Latency
+  ctx.font='bold 13px sans-serif';ctx.fillStyle='#818cf8';ctx.fillText('Server 2',pad.l+w1+(bw-w1)/2,by+bh/2-6);
+  ctx.fillStyle='#a5b4fc';ctx.font='11px sans-serif';ctx.fillText(`c-x = ${(c-xv).toFixed(2)}`,pad.l+w1+(bw-w1)/2,by+bh/2+10);
   const lat1=a/(xv+1),lat2=b/(c-xv+1);
   ctx.font='10px sans-serif';ctx.textAlign='center';
   ctx.fillStyle='#38bdf8';ctx.fillText(`a/(x+1) = ${lat1.toFixed(3)}`,pad.l+w1/2,by-8);
-  ctx.fillStyle='#818cf8';ctx.fillText(`b/(c−x+1) = ${lat2.toFixed(3)}`,pad.l+w1+(bw-w1)/2,by-8);
+  ctx.fillStyle='#818cf8';ctx.fillText(`b/(c-x+1) = ${lat2.toFixed(3)}`,pad.l+w1+(bw-w1)/2,by-8);
   ctx.fillStyle='#f59e0b';ctx.font='bold 11px sans-serif';
-  ctx.fillText(`Tổng = ${(lat1+lat2).toFixed(4)}`,W/2,by+bh+22);
-  // Divider line
+  ctx.fillText(`Tong = ${(lat1+lat2).toFixed(4)}`,W/2,by+bh+22);
   ctx.strokeStyle='#22c55e';ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(pad.l+w1,by-5);ctx.lineTo(pad.l+w1,by+bh+5);ctx.stroke();
 }
@@ -306,14 +464,11 @@ function drawBFChart(){
   const cv=document.getElementById('bfCanvas'),ctx=cv.getContext('2d');
   const W=700,H=250;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
   const c=getC(),pad={l:50,r:20,t:20,b:35};
-  // Draw axes
   ctx.strokeStyle='#475569';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
-  // Labels
   ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
-  for(let x=0;x<=c;x++){ctx.fillText(x,pad.l+(x/c)*(W-pad.l-pad.r),H-pad.b+13);}
+  for(let x=0;x<=c;x++)ctx.fillText(x,pad.l+(x/c)*(W-pad.l-pad.r),H-pad.b+13);
   ctx.save();ctx.translate(14,H/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('f(x)',0,0);ctx.restore();
-  // Draw curve
   let maxF=0;const pts=[];
   for(let x=0;x<=c;x+=0.05){const fv=f(x);pts.push({x,f:fv});maxF=Math.max(maxF,fv);}
   maxF*=1.1;
@@ -321,7 +476,6 @@ function drawBFChart(){
   const ty=fv=>H-pad.b-(fv/maxF)*(H-pad.t-pad.b);
   ctx.strokeStyle='rgba(56,189,248,.3)';ctx.lineWidth=1;
   ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.f)):ctx.lineTo(tx(p.x),ty(p.f)));ctx.stroke();
-  // Draw BF sample points
   bfPts.forEach(p=>{
     ctx.fillStyle=p.best?'#22c55e':'rgba(239,68,68,.5)';
     ctx.beginPath();ctx.arc(tx(p.x),ty(p.f),p.best?5:3,0,Math.PI*2);ctx.fill();
@@ -332,7 +486,7 @@ function runBruteForce(){
   for(let x=0;x<=c;x+=0.5){const fv=f(x);bfPts.push({x,f:fv,best:false});if(fv<best){best=fv;bx=x;}}
   bfPts.forEach(p=>{if(Math.abs(p.x-bx)<0.01)p.best=true;});
   drawBFChart();
-  document.getElementById('bfResult').textContent=`Min ≈ ${best.toFixed(4)} tại x ≈ ${bx.toFixed(1)} (${bfPts.length} mẫu)`;
+  document.getElementById('bfResult').textContent=`Min ≈ ${best.toFixed(4)} tai x ≈ ${bx.toFixed(1)} (${bfPts.length} mau, buoc 0.5)`;
 }
 function clearBF(){bfPts=[];drawBFChart();document.getElementById('bfResult').textContent='';}
 
@@ -352,78 +506,62 @@ function drawDecomp(){
   maxF*=1.05;
   const tx=x=>pad.l+(x/c)*(W-pad.l-pad.r);
   const ty=fv=>H-pad.b-(fv/maxF)*(H-pad.t-pad.b);
-  // Axes
   ctx.strokeStyle='#475569';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
   ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
   for(let x=0;x<=c;x++)ctx.fillText(x,tx(x),H-pad.b+13);
-  // Component curves (dashed)
   ctx.setLineDash([6,4]);
   ctx.strokeStyle='#ef4444';ctx.lineWidth=1.5;ctx.beginPath();
   pts1.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.f)):ctx.lineTo(tx(p.x),ty(p.f)));ctx.stroke();
   ctx.strokeStyle='#3b82f6';ctx.beginPath();
   pts2.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.f)):ctx.lineTo(tx(p.x),ty(p.f)));ctx.stroke();
   ctx.setLineDash([]);
-  // Fill under total
   ctx.fillStyle='rgba(34,197,94,.06)';ctx.beginPath();ctx.moveTo(tx(0),ty(0));
   pts.forEach(p=>ctx.lineTo(tx(p.x),ty(p.f)));ctx.lineTo(tx(c),ty(0));ctx.closePath();ctx.fill();
-  // Total curve
   ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.beginPath();
   pts.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.f)):ctx.lineTo(tx(p.x),ty(p.f)));ctx.stroke();
-  // Min point
   ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(minX),ty(minF),6,0,Math.PI*2);ctx.fill();
   ctx.font='bold 11px sans-serif';ctx.textAlign='left';
-  ctx.fillText(`min = ${minF.toFixed(3)} tại x = ${minX.toFixed(2)}`,tx(minX)+10,ty(minF)-5);
+  ctx.fillText(`min = ${minF.toFixed(3)} tai x = ${minX.toFixed(2)}`,tx(minX)+10,ty(minF)-5);
 }
 
 // ==================== PHASE 3: Ternary Search ====================
-let tsLo,tsHi,tsStep,tsDone,tsMarkers=[];
+let tsLo,tsHi,tsStep,tsDone;
 function drawTSChart(loV,hiV,uV,vV){
   const cv=document.getElementById('tsCanvas'),ctx=cv.getContext('2d');
   const W=700,H=250;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
   const c=getC(),pad={l:50,r:20,t:20,b:35};
-  let maxF=0,minF=1e9,minX=0;const pts=[];
-  for(let x=0;x<=c;x+=0.05){const fv=f(x);pts.push({x,f:fv});maxF=Math.max(maxF,fv);if(fv<minF){minF=fv;minX=x;}}
+  let maxF=0;const pts=[];
+  for(let x=0;x<=c;x+=0.05){const fv=f(x);pts.push({x,f:fv});maxF=Math.max(maxF,fv);}
   maxF*=1.05;
   const tx=x=>pad.l+(x/c)*(W-pad.l-pad.r);
   const ty=fv=>H-pad.b-(fv/maxF)*(H-pad.t-pad.b);
-  // Axes
   ctx.strokeStyle='#475569';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
   ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
   for(let x=0;x<=c;x++)ctx.fillText(x,tx(x),H-pad.b+13);
-  // Curve
   ctx.fillStyle='rgba(56,189,248,.06)';ctx.beginPath();ctx.moveTo(tx(0),ty(0));
   pts.forEach(p=>ctx.lineTo(tx(p.x),ty(p.f)));ctx.lineTo(tx(c),ty(0));ctx.closePath();ctx.fill();
   ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.5;ctx.beginPath();
   pts.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.f)):ctx.lineTo(tx(p.x),ty(p.f)));ctx.stroke();
-  // Lo-Hi range
   if(loV!==undefined&&hiV!==undefined){
-    ctx.fillStyle='rgba(34,197,94,.12)';
-    ctx.fillRect(tx(loV),pad.t,tx(hiV)-tx(loV),H-pad.t-pad.b);
-    // lo line
+    ctx.fillStyle='rgba(34,197,94,.12)';ctx.fillRect(tx(loV),pad.t,tx(hiV)-tx(loV),H-pad.t-pad.b);
     ctx.strokeStyle='#22c55e';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(tx(loV),pad.t);ctx.lineTo(tx(loV),H-pad.b);ctx.stroke();
     ctx.fillStyle='#22c55e';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
     ctx.fillText(`lo=${loV.toFixed(2)}`,tx(loV),H-pad.b+25);
-    // hi line
     ctx.beginPath();ctx.moveTo(tx(hiV),pad.t);ctx.lineTo(tx(hiV),H-pad.b);ctx.stroke();
     ctx.fillText(`hi=${hiV.toFixed(2)}`,tx(hiV),H-pad.b+25);
   }
-  // u, v markers
   if(uV!==undefined&&vV!==undefined){
     const fu=f(uV),fvv=f(vV);
-    // u
     ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
-    ctx.beginPath();ctx.moveTo(tx(uV),pad.t);ctx.lineTo(tx(uV),H-pad.b);ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(tx(uV),pad.t);ctx.lineTo(tx(uV),H-pad.b);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(uV),ty(fu),5,0,Math.PI*2);ctx.fill();
     ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(`u=${uV.toFixed(2)}`,tx(uV),pad.t-5);
     ctx.fillText(`f(u)=${fu.toFixed(3)}`,tx(uV),ty(fu)-8);
-    // v
     ctx.strokeStyle='#a855f7';ctx.setLineDash([4,4]);
-    ctx.beginPath();ctx.moveTo(tx(vV),pad.t);ctx.lineTo(tx(vV),H-pad.b);ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(tx(vV),pad.t);ctx.lineTo(tx(vV),H-pad.b);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#a855f7';ctx.beginPath();ctx.arc(tx(vV),ty(fvv),5,0,Math.PI*2);ctx.fill();
     ctx.font='9px sans-serif';ctx.fillText(`v=${vV.toFixed(2)}`,tx(vV),pad.t-5);
     ctx.fillText(`f(v)=${fvv.toFixed(3)}`,tx(vV),ty(fvv)-8);
@@ -431,7 +569,7 @@ function drawTSChart(loV,hiV,uV,vV){
 }
 function runTS(){
   const c=getC();tsLo=0;tsHi=c;tsStep=0;tsDone=false;
-  document.getElementById('tsLog').innerHTML='<span class="log-e info">Bắt đầu: lo=0, hi='+c+'</span>';
+  document.getElementById('tsLog').innerHTML='<span class="log-e info">Bat dau: lo=0, hi='+c+'</span>';
   document.getElementById('tsStepBtn').disabled=false;
   document.getElementById('tsAutoBtn').disabled=false;
   document.getElementById('tsResult').textContent='';
@@ -445,16 +583,15 @@ function stepTS(){
   const log=document.getElementById('tsLog');
   drawTSChart(tsLo,tsHi,u,v);
   if(fu>fv){
-    log.innerHTML+=`<span class="log-e warn">#${tsStep}: u=${u.toFixed(4)} f(u)=${fu.toFixed(4)} | v=${v.toFixed(4)} f(v)=${fv.toFixed(4)} → f(u)>f(v) → lo=u</span>`;
+    log.innerHTML+=`<span class="log-e warn">#${tsStep}: u=${u.toFixed(4)} f(u)=${fu.toFixed(4)} | v=${v.toFixed(4)} f(v)=${fv.toFixed(4)} → f(u)>f(v) → lo=u [loai trai]</span>`;
     tsLo=u;
   } else {
-    log.innerHTML+=`<span class="log-e info">#${tsStep}: u=${u.toFixed(4)} f(u)=${fu.toFixed(4)} | v=${v.toFixed(4)} f(v)=${fv.toFixed(4)} → f(v)≥f(u) → hi=v</span>`;
+    log.innerHTML+=`<span class="log-e info">#${tsStep}: u=${u.toFixed(4)} f(u)=${fu.toFixed(4)} | v=${v.toFixed(4)} f(v)=${fv.toFixed(4)} → f(v)>=f(u) → hi=v [loai phai]</span>`;
     tsHi=v;
   }
   if(tsStep>=15||tsHi-tsLo<0.0001){
-    tsDone=true;
-    const ans=f((tsLo+tsHi)/2);
-    log.innerHTML+=`<span class="log-e ok">✅ min ≈ ${ans.toFixed(6)} tại x ≈ ${((tsLo+tsHi)/2).toFixed(6)} → làm tròn = ${Math.floor(ans+0.5)}</span>`;
+    tsDone=true;const ans=f((tsLo+tsHi)/2);
+    log.innerHTML+=`<span class="log-e ok">✅ min ≈ ${ans.toFixed(6)} tai x ≈ ${((tsLo+tsHi)/2).toFixed(6)} → lam tron = ${Math.floor(ans+0.5)}</span>`;
     document.getElementById('tsResult').textContent=`Min = ${ans.toFixed(6)} → ${Math.floor(ans+0.5)}`;
     document.getElementById('tsStepBtn').disabled=true;
     drawTSChart(tsLo,tsHi);
@@ -462,147 +599,246 @@ function stepTS(){
   log.scrollTop=log.scrollHeight;
 }
 function autoTS(){if(tsDone)return;const iv=setInterval(()=>{if(tsDone){clearInterval(iv);return;}stepTS();},400);}
-function resetTS(){tsDone=true;tsStep=0;drawTSChart();document.getElementById('tsLog').innerHTML='<span class="log-e info">Nhấn ▶ để bắt đầu</span>';document.getElementById('tsResult').textContent='';document.getElementById('tsStepBtn').disabled=true;document.getElementById('tsAutoBtn').disabled=true;}
+function resetTS(){tsDone=true;tsStep=0;drawTSChart();document.getElementById('tsLog').innerHTML='<span class="log-e info">Nhan ▶ de bat dau</span>';document.getElementById('tsResult').textContent='';document.getElementById('tsStepBtn').disabled=true;document.getElementById('tsAutoBtn').disabled=true;}
 
 // ==================== PHASE 4: Complexity ====================
 function drawCXChart(){
   const cv=document.getElementById('cxCanvas'),ctx=cv.getContext('2d');
-  const W=700,H=140;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
-  const data=[{n:'Brute Force',v:1e12,c:'#ef4444'},{n:'Ternary Search',v:100,c:'#22c55e'}];
-  const maxV=data[0].v,barH=35,gap=20;
+  const W=700,H=160;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  const data=[{n:'Brute Force O(c/e)',v:1e12,c:'#ef4444'},{n:'Ternary Search O(100)',v:100,c:'#22c55e'}];
+  const maxV=data[0].v,barH=35,gap=25;
   data.forEach((d,i)=>{
-    const y=25+i*(barH+gap);
-    const w=Math.max(20,Math.log10(d.v+1)/Math.log10(maxV+1)*(W-250));
-    ctx.fillStyle=d.c+'40';ctx.fillRect(140,y,w,barH);
-    ctx.strokeStyle=d.c;ctx.lineWidth=2;ctx.strokeRect(140,y,w,barH);
+    const y=30+i*(barH+gap);
+    const w=Math.max(30,Math.log10(d.v+1)/Math.log10(maxV+1)*(W-280));
+    ctx.fillStyle=d.c+'40';ctx.fillRect(160,y,w,barH);
+    ctx.strokeStyle=d.c;ctx.lineWidth=2;ctx.strokeRect(160,y,w,barH);
     ctx.fillStyle=d.c;ctx.font='bold 11px sans-serif';ctx.textAlign='right';
-    ctx.fillText(d.n,130,y+barH/2+4);
-    ctx.textAlign='left';ctx.fillText(d.v>=1e6?d.v.toExponential(0):d.v.toString(),145+w+8,y+barH/2+4);
+    ctx.fillText(d.n,150,y+barH/2+4);
+    ctx.textAlign='left';ctx.fillText(d.v>=1e6?d.v.toExponential(0):d.v.toString(),165+w+8,y+barH/2+4);
   });
+  ctx.fillStyle='#38bdf8';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+  ctx.fillText('Nhanh hon 10 ty lan!',W/2,H-10);
 }
+
+// ==================== PSEUDOCODE TAB ====================
+let pseudoLine=-1;
+const totalLines=28;
+function pseudoHL(n){document.querySelectorAll('.pseudo-line').forEach(l=>l.classList.remove('hl'));if(n>=0&&n<totalLines){const el=document.getElementById('pl'+n);if(el)el.classList.add('hl');}}
+function pseudoStep(){pseudoLine++;if(pseudoLine>=totalLines)pseudoLine=0;pseudoHL(pseudoLine);document.getElementById('pseudoInfo').textContent=`Dong ${pseudoLine+1}/${totalLines}`;}
+function pseudoReset(){pseudoLine=-1;document.querySelectorAll('.pseudo-line').forEach(l=>l.classList.remove('hl'));document.getElementById('pseudoInfo').textContent='';}
+let pseudoAutoIv=null;
+function pseudoAuto(){if(pseudoAutoIv)clearInterval(pseudoAutoIv);pseudoAutoIv=setInterval(()=>{pseudoStep();if(pseudoLine>=totalLines-1)clearInterval(pseudoAutoIv);},600);}
 
 // ==================== SOL TAB ====================
 let solRendered=false;
-const SOL_MD=`
-# Chia luồng mạng — Ternary Search trên số thực
+const SOL_MD=`# Chia luồng mạng — Chặt tam phân trên số thực
+
+> CP17 · T2 · Buổi 5 · Bài 6
+
+---
 
 ## 1. Đề bài
 
-Hai máy chủ chia sẻ băng thông **c**. Nếu cấp cho máy 1 lượng **x** và máy 2 lượng **c−x**, tổng độ trễ là:
+Hai máy chủ chia sẻ một lượng băng thông \`c\`. Nếu cấp cho máy thứ nhất lượng \`x\` và máy thứ hai lượng \`c - x\`, tổng độ trễ là:
 
-\\\`\\\`\\\`
-f(x) = a/(x+1) + b/(c-x+1)
-\\\`\\\`\\\`
+\`\`\`
+f(x) = a / (x + 1) + b / (c - x + 1)
+\`\`\`
 
-Băng thông x có thể là **số thực** bất kỳ trong [0, c].
+Băng thông \`x\` có thể là **số thực** bất kỳ trong đoạn \`[0, c]\`.
 
-Tìm tổng độ trễ nhỏ nhất, **làm tròn đến số nguyên gần nhất**.
+**Hỏi:** Tổng độ trễ nhỏ nhất, **làm tròn** đến số nguyên gần nhất (tức \`floor(V + 0.5)\`).
 
-**Giới hạn:** 1 ≤ T ≤ 24, 1 ≤ a,b ≤ 10⁹, 0 ≤ c ≤ 10⁶.
+**Giới hạn:** \`1 ≤ T ≤ 24\`, \`1 ≤ a, b ≤ 10⁹\`, \`0 ≤ c ≤ 10⁶\`.
+
+### Ví dụ
+
+| Input (a, b, c) | Output |
+|:----------------:|:------:|
+| 3, 7, 10 | 2 |
+| 1, 1, 0 | 2 |
+| 100, 1, 3 | 26 |
 
 ---
 
 ## 2. Phân tích Brute Force
 
-> 💡 **Cách đơn giản nhất:** Lấy mẫu x từ 0 đến c với bước nhỏ (ε = 10⁻⁶), tính f(x) cho từng giá trị, giữ lại min.
+### 2.1. Duyệt tất cả giá trị x
 
-\\\`\\\`\\\`
-min_f = INF
-for x = 0 → c, bước ε:
-    min_f = min(min_f, f(x))
-\\\`\\\`\\\`
+Vì \`x\` là số thực → không thể duyệt hết. Nhưng ta có thể rời rạc hóa:
 
-**Độ phức tạp:** O(c/ε) = O(10⁶/10⁻⁶) = O(10¹²) → **quá chậm**!
+\`\`\`
+ans = INF
+for x: 0.000 → c, bước 0.001:
+    ans = min(ans, f(x))
+print(round(ans))
+\`\`\`
+
+> 💡 **Tại sao chậm?** Với \`c ≤ 10⁶\` và bước 0.001 → \`10⁹\` bước → **TLE!** Với bước \`10⁻⁶\` để đạt chính xác 6 chữ số → \`10¹²\` bước → cực chậm!
 
 ---
 
 ## 3. Nhận xét mấu chốt — Hàm lồi chặt
 
-> 🎯 **Nhận xét:** f(x) = a/(x+1) + b/(c−x+1) có đạo hàm bậc 2:
-> f″(x) = 2a/(x+1)³ + 2b/(c−x+1)³ > 0 ∀x ∈ [0, c]
-> → **Hàm lồi chặt** (strictly convex) → có đúng **1 cực tiểu** → Ternary Search!
+### 3.1. Phân tích đạo hàm
 
-> 👨‍🏫 **Giảng viên:** "Khi tăng x: phần a/(x+1) giảm nhưng mức giảm ngày càng nhỏ; phần b/(c−x+1) tăng và mức tăng ngày càng lớn. Mức thay đổi tổng tăng dần → hàm giảm rồi tăng."
+\`\`\`
+f(x) = a / (x+1) + b / (c-x+1)
 
----
+f'(x) = -a / (x+1)² + b / (c-x+1)²
 
-## 4. Thuật toán — Ternary Search trên [0, c]
+f''(x) = 2a / (x+1)³ + 2b / (c-x+1)³
+\`\`\`
 
-\\\`\\\`\\\`
-lo = 0.0, hi = c
-ans = 0
+> 🎯 **Nhận xét:** \`f''(x) > 0\` với mọi \`x ∈ [0, c]\` (vì \`a, b ≥ 1\`) → hàm **strictly convex** (lồi chặt) → có **đúng 1 cực tiểu** → unimodal!
 
-for step = 1 → 100:
-    u = (2*lo + hi) / 3        // điểm chia 1/3
-    v = (lo + 2*hi) / 3        // điểm chia 2/3
+> 👨‍🏫 **Giảng viên:** "Khi tăng \`x\`, phần độ trễ của máy thứ nhất giảm nhưng mức giảm ngày càng nhỏ; phần độ trễ của máy thứ hai tăng và mức tăng ngày càng lớn. Vì vậy tổng độ trễ giảm rồi tăng — dùng chặt tam phân."
 
-    fu = f(u), fv = f(v)
+### 3.2. Minh họa trực quan
 
-    if fu > fv:                // cực tiểu không ở bên trái u
-        lo = u
-        ans = fv
-    else:                      // cực tiểu không ở bên phải v
-        hi = v
-        ans = fu
-
-print round(ans)               // floor(ans + 0.5)
-\\\`\\\`\\\`
+- **x ≈ 0:** Máy 1 gần như không có băng thông → \`a/(0+1)\` lớn → tổng trễ cao
+- **x ≈ c:** Máy 2 gần như không có băng thông → \`b/(0+1)\` lớn → tổng trễ cao
+- **x ở giữa:** Cân bằng tải → tổng trễ nhỏ nhất
 
 ---
 
-## 5. Trace minh họa
+## 4. Thuật toán — Ternary Search trên số thực
 
-\\\`\\\`\\\`
-a=3, b=7, c=10
+### 4.1. Mã giả
 
-#1: lo=0.000 hi=10.000
-    u=3.333 f(u)=1.571  |  v=6.667 f(v)=1.952
-    f(v) > f(u) → hi = v = 6.667
+\`\`\`
+function f(x, a, b, c):
+    return a / (x + 1) + b / (c - x + 1)
 
-#2: lo=0.000 hi=6.667
-    u=2.222 f(u)=1.822  |  v=4.444 f(v)=1.408
-    f(u) > f(v) → lo = u = 2.222
+lo = 0.0
+hi = c
 
-#3: lo=2.222 hi=6.667
-    u=3.704 f(u)=1.483  |  v=5.185 f(v)=1.562
-    f(v) > f(u) → hi = v = 5.185
+for step: 1 → 100:
+    u = (2 * lo + hi) / 3           // tương đương lo + (hi-lo)/3
+    v = (lo + 2 * hi) / 3           // tương đương hi - (hi-lo)/3
 
-#4: lo=2.222 hi=5.185
-    u=3.210 f(u)=1.593  |  v=4.198 f(v)=1.396
-    f(u) > f(v) → lo = u = 3.210
+    if f(u) > f(v):
+        lo = u                      // cực tiểu ở [u, hi]
+    else:
+        hi = v                      // cực tiểu ở [lo, v]
 
-...sau ~15 bước: lo ≈ hi ≈ 3.84
-f(3.84) ≈ 1.370
-Làm tròn: floor(1.370 + 0.5) = 2 ✓
-\\\`\\\`\\\`
+ans = f(lo)
+print(floor(ans + 0.5))             // làm tròn
+\`\`\`
+
+> 💡 **Tại sao 100 bước là đủ?** Sau mỗi bước, khoảng \`[lo, hi]\` giảm còn \`2/3\`. Sau 100 bước: \`(2/3)¹⁰⁰ ≈ 2.5 × 10⁻¹⁸\` → sai số nhỏ hơn \`10⁻¹²\` — dư sức cho 6 chữ số thập phân.
+
+> 💡 **Tại sao dùng \`(2*lo + hi) / 3\` thay vì \`lo + (hi-lo) / 3\`?** Hai cách viết tương đương về toán học. Dạng \`(2*lo + hi) / 3\` hay được dùng trong code C++ vì ngắn gọn hơn.
+
+### 4.2. Mã Java
+
+\`\`\`java
+double f(double x) {
+    return a / (x + 1) + b / (c - x + 1);
+}
+
+// Ternary Search
+double lo = 0, hi = c;
+for (int step = 0; step < 100; step++) {
+    double u = (2.0 * lo + hi) / 3.0;
+    double v = (lo + 2.0 * hi) / 3.0;
+    if (f(u) > f(v)) lo = u;
+    else hi = v;
+}
+long ans = Math.round(f(lo));
+System.out.println(ans);
+\`\`\`
 
 ---
 
-## 6. Phân tích độ phức tạp
+## 5. Trace minh họa — a=3, b=7, c=10
+
+\`\`\`
+f(x) = 3/(x+1) + 7/(10-x+1) = 3/(x+1) + 7/(11-x)
+
+lo = 0, hi = 10
+
+--- Bước 1 ---
+u = (0+10)/3 = 3.333
+v = (0+20)/3 = 6.667
+f(u) = 3/4.333 + 7/7.667 = 0.692 + 0.913 = 1.605
+f(v) = 3/7.667 + 7/4.333 = 0.391 + 1.616 = 2.007
+f(u) < f(v) → hi = 6.667
+
+--- Bước 2 ---
+lo=0, hi=6.667
+u = 2.222, v = 4.444
+f(u) = 3/3.222 + 7/8.778 = 0.931 + 0.797 = 1.729
+f(v) = 3/5.444 + 7/6.556 = 0.551 + 1.068 = 1.619
+f(u) > f(v) → lo = 2.222
+
+--- Bước 3 ---
+lo=2.222, hi=6.667
+u = 3.704, v = 5.185
+f(u) = 3/4.704 + 7/7.296 = 0.638 + 0.959 = 1.597
+f(v) = 3/6.185 + 7/5.815 = 0.485 + 1.204 = 1.689
+f(u) < f(v) → hi = 5.185
+
+...sau 100 bước...
+lo ≈ 3.529, f(lo) ≈ 1.590
+
+floor(1.590 + 0.5) = floor(2.090) = 2 ✓
+\`\`\`
+
+### Kiểm tra bằng đạo hàm
+
+\`\`\`
+f'(x) = 0 → -3/(x+1)² + 7/(11-x)² = 0
+→ 7(x+1)² = 3(11-x)²
+→ sqrt(7) × (x+1) = sqrt(3) × (11-x)
+→ x(sqrt(7) + sqrt(3)) = 11*sqrt(3) - sqrt(7)
+→ x = (11*sqrt(3) - sqrt(7)) / (sqrt(7) + sqrt(3)) ≈ 3.529 ✓
+\`\`\`
+
+---
+
+## 6. Xử lý trường hợp đặc biệt — c = 0
+
+\`\`\`
+c = 0 → x chỉ có thể = 0
+f(0) = a/(0+1) + b/(0-0+1) = a + b
+
+Ví dụ: a=1, b=1, c=0 → f(0) = 2 ✓
+\`\`\`
+
+> ⚠️ **Sai lầm thường gặp:** Quên trường hợp \`c = 0\`. Khi \`c = 0\`, đoạn \`[lo, hi] = [0, 0]\`, ternary search vẫn chạy đúng nhưng cần đảm bảo không chia cho 0 trong hàm \`f\`. Nhờ \`+1\` trong mẫu số, luôn an toàn.
+
+---
+
+## 7. Phân tích độ phức tạp
 
 | Thành phần | Chi phí |
 |:----------:|:-------:|
-| Ternary Search | 100 lần lặp cố định |
-| Hàm f(x) | O(1) — chỉ tính 2 phép chia |
+| Ternary Search | 100 lần lặp |
+| Hàm f(x) | O(1) — chỉ 2 phép chia |
 | **Tổng mỗi test** | **O(100)** |
-| T test cases | O(100 × T) |
+| Tổng T test | O(100 × T) ≈ 2400 |
 
 ---
 
-## 7. So sánh tốc độ
+## 8. Bảng so sánh tốc độ
 
-| Phương pháp | Độ phức tạp | c = 10⁶ |
-|:-----------:|:-----------:|:-------:|
-| Brute Force | O(c/ε) | ~10¹² ✗ |
-| **Ternary Search** | **O(100)** | **100 ✓** |
+| Phương pháp | Độ phức tạp | c=10⁶ |
+|:-----------:|:-----------:|:-----:|
+| Brute Force (bước 0.001) | O(c / ε) | ~10⁹ — TLE |
+| Ternary Search | O(100) | 100 ✓ |
 
 ---
 
-## 8. Liên hệ
+## 9. Liên hệ
 
-- **Race Time:** cùng Ternary Search trên số thực, nhưng f(t) = max − min thay vì tổng hyperbola.
-- **Devu and his Brother:** Ternary Search trên số nguyên — khi đoạn nhỏ, duyệt brute force.
-- Hàm lồi chặt (f″ > 0) là **điều kiện đủ** để dùng Ternary Search tìm cực tiểu.
+- **Race Time** (Bài 1): Cùng pattern ternary search trên số thực, hàm unimodal. Khác: f(t) = max − min thay vì tổng hyperbola.
+- **Chia tải** (Bài 8): Tương tự — chia tải giữa 2 máy, hàm bậc 2 convex. Khác: hàm bậc 2, ternary search trên số nguyên.
+- Nhận xét: Khi hàm mục tiêu là **tổng 2 hàm ngược chiều** (một giảm, một tăng) trên cùng biến → thường tạo ra hàm unimodal → ternary search.
+
+> 👨‍🏫 **Giảng viên:** "Mọi người để ý: bài này hàm f(x) liên tục trên số thực, nên dùng vòng lặp cố định 100 lần thay vì \`while\`. Nhớ công thức chia 3: \`u = (2*lo + hi) / 3\` và \`v = (lo + 2*hi) / 3\`."
+
+> 💡 **Mẹo làm tròn:** Đề bài đảm bảo giá trị tối ưu cách mọi số dạng \`z + 0.5\` ít nhất \`0.001\`, nên \`floor(V + 0.5)\` luôn cho kết quả đúng.
 `;
 
 function renderSol(){

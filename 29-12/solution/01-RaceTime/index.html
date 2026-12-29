@@ -20,7 +20,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
 .tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 0 8px 8px;padding:16px;min-height:400px}
 .tc.on{display:block}
-/* Phases */
 .phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s}
 .phase-btn:hover{border-color:var(--accent)}
@@ -43,7 +42,7 @@ canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 label{font-size:.82rem;color:var(--txt2)}
 input[type=range]{width:160px;accent-color:var(--accent)}
-.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:240px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
 .log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
 .log-e.ok{background:#052e16;color:#86efac}
 .log-e.fail{background:#450a0a;color:#fca5a5}
@@ -53,7 +52,6 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 .stat.ok{background:#052e16;color:#86efac}
 .stat.info{background:#172554;color:#93c5fd}
 .stat.warn{background:#422006;color:#fcd34d}
-/* Pseudocode */
 .pseudo{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:2;counter-reset:line}
 .pseudo .line{padding:2px 8px;border-radius:4px;transition:.2s;display:flex;gap:10px}
 .pseudo .line:hover{background:rgba(56,189,248,.05)}
@@ -61,7 +59,6 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 .pseudo .ln{color:var(--txt2);min-width:24px;text-align:right;user-select:none}
 .pseudo .code{flex:1}
 .pseudo .cmt{color:var(--ok);font-style:italic}
-/* Sol markdown */
 .sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px;line-height:1.3}
 .sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
 .sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:4px}
@@ -80,11 +77,12 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 .cx-table{width:100%;border-collapse:collapse;margin:8px 0}
 .cx-table th{background:var(--card2);color:var(--accent);padding:6px 10px;border:1px solid var(--border);font-size:.8rem}
 .cx-table td{padding:5px 10px;border:1px solid var(--border);font-size:.8rem;text-align:center}
+.code-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;font-family:'Cascadia Code','Fira Code',monospace;font-size:.8rem;line-height:1.6;overflow-x:auto;white-space:pre}
 </style>
 </head>
 <body>
 <div class="title">Race Time</div>
-<div class="subtitle"><span class="badge">Ternary Search</span> Tìm khoảng cách nhỏ nhất giữa các VĐV</div>
+<div class="subtitle"><span class="badge">Ternary Search</span> Tìm khoảng cách nhỏ nhất giữa các VĐV — Ternary Search trên số thực</div>
 
 <div class="tabs">
 <div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
@@ -92,7 +90,7 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 <div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
 </div>
 
-<!-- Tab 0: Simulation -->
+<!-- ==================== Tab 0: Simulation ==================== -->
 <div class="tc on" id="tc0">
 <div class="phases">
 <div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
@@ -102,55 +100,165 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 <div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Độ phức tạp</div>
 </div>
 
-<!-- Phase 0: Problem -->
+<!-- Phase 0: Đề bài -->
 <div class="phase-panel on" id="ph0">
 <div class="p">
-<div class="pt">📋 Đề bài</div>
-<p>Có <b>N</b> vận động viên chạy đua. VĐV thứ <code>i</code> xuất phát ở vị trí <code>D[i]</code>, vận tốc <code>S[i]</code>.</p>
-<p>Vị trí tại thời điểm t: <code>P_i(t) = S[i] × t + D[i]</code></p>
-<p><b>f(t) = max(P_i) - min(P_i)</b> — khoảng cách giữa VĐV xa nhất và gần nhất.</p>
-<p>Cuộc đua kết thúc lúc <code>t = K</code>. Tìm <b>min f(t)</b> trong <code>[0, K]</code>.</p>
+<div class="pt">📋 Đề bài — Race Time</div>
+<p>Có <b>N</b> lập trình viên tham gia đua xe. VĐV thứ <code>i</code> xuất phát tại vị trí <code>D[i]</code> với vận tốc <code>S[i]</code>.</p>
+<p>Vị trí tại thời điểm <code>t</code>: <code>P_i(t) = S[i] × t + D[i]</code></p>
+<p>Định nghĩa: <b>f(t) = max(P_i(t)) - min(P_i(t))</b> — khoảng cách giữa người đầu tiên và người cuối cùng tại thời điểm <code>t</code>.</p>
+<p>Cuộc đua kéo dài đến thời điểm <code>t = K</code>.</p>
+<p><b>Hỏi:</b> Giá trị nhỏ nhất của <code>f(t)</code> trong suốt cuộc đua (<code>0 ≤ t ≤ K</code>)?</p>
+</div>
+<div class="p">
+<div class="pt">📏 Giới hạn</div>
+<p><code>1 ≤ N ≤ 10⁵</code>, <code>1 ≤ K ≤ 10⁵</code>, <code>1 ≤ S[i] ≤ 10⁵</code>, <code>0 ≤ D[i] ≤ 10⁵</code></p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">Input:  N=2, K=10, S=[20,10], D=[0,10]
+Output: 0.000000
+
+Giải thích: Tại t=1, VĐV 1 ở vị trí 20, VĐV 2 ở vị trí 20 → f(1)=0</div>
 </div>
 <canvas id="c_problem" width="700" height="240"></canvas>
-<div class="why teacher">Mỗi VĐV di chuyển theo đường thẳng — vị trí là hàm bậc nhất của thời gian.</div>
+<div class="why teacher">Mỗi VĐV di chuyển theo đường thẳng — vị trí là hàm bậc nhất của thời gian. Các đường thẳng có thể cắt nhau, tạo ra một đoạn mà khoảng cách giữa người đầu và người cuối nhỏ lại.</div>
+<div class="why key">Bài toán yêu cầu tìm <b>thời điểm t</b> sao cho khoảng cách giữa VĐV xa nhất và VĐV gần nhất là nhỏ nhất. Đây là bài toán <b>tối ưu hóa</b> trên miền liên tục <code>[0, K]</code>.</div>
 </div>
 
 <!-- Phase 1: Brute Force -->
 <div class="phase-panel" id="ph1">
 <div class="p">
 <div class="pt">🐢 Brute Force — Thử mọi thời điểm</div>
-<p>Duyệt t từ 0 đến K (bước nhỏ), tính f(t) tại mỗi bước → lấy min.</p>
+<p>Cách đơn giản nhất: thử mọi thời điểm <code>t</code> từ <code>0</code> đến <code>K</code> với bước nhảy nhỏ (ví dụ <code>0.001</code>), tính <code>f(t)</code> và lấy min.</p>
 </div>
+<div class="p">
+<div class="pt">📝 Mã giả Brute Force</div>
+<div class="code-block">minF = INF
+for t = 0 → K, step 0.001:
+    maxP = -INF, minP = INF
+    for i: 1 → N:
+        pos = S[i] * t + D[i]
+        maxP = max(maxP, pos)
+        minP = min(minP, pos)
+    minF = min(minF, maxP - minP)</div>
+</div>
+<div class="p">
+<div class="pt">📊 Bảng phân tích chi phí Brute Force</div>
+<table class="cx-table">
+<tr><th>Thành phần</th><th>Chi phí</th></tr>
+<tr><td>Duyệt t</td><td>O(K / step) = O(K × 10³) = O(10⁸)</td></tr>
+<tr><td>Tính f(t) mỗi bước</td><td>O(N) = O(10⁵)</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(K × 10³ × N) ≈ 10¹³</b></td></tr>
+</table>
+</div>
+<div class="why insight"><b>Tại sao chậm?</b> Với K = 10⁵ và step = 0.001, ta có <b>10⁸ giá trị t</b> cần thử. Mỗi giá trị phải duyệt qua N = 10⁵ VĐV để tính f(t). Tổng cộng: 10⁸ × 10⁵ = <b>10¹³ phép tính</b> — quá chậm! Máy tính chạy khoảng 10⁸ phép/giây, cần hơn <b>1 giờ</b> để xong.</div>
+<div class="why teacher">Hơn nữa, bước nhảy 0.001 chưa chắc đủ chính xác. Nếu cực tiểu nằm giữa hai bước nhảy, ta sẽ bỏ lỡ nó. Muốn chính xác hơn → step nhỏ hơn → càng chậm!</div>
 <div class="ctrls">
 <button class="btn primary" onclick="runBrute()">▶ Chạy Brute Force</button>
 <button class="btn sec" onclick="resetBrute()">↺ Reset</button>
 <span class="stat info" id="bruteResult"></span>
 </div>
 <canvas id="c_brute" width="700" height="260"></canvas>
-<div class="log" id="bruteLog"><span class="log-e info">Nhấn ▶ để chạy</span></div>
-<div class="why insight">Brute Force cần duyệt O(K / step) điểm, mỗi điểm O(N) → <b>O(N × K / step)</b>. Với K lớn và step nhỏ, rất chậm!</div>
+<div class="log" id="bruteLog"><span class="log-e info">Nhấn ▶ để chạy mô phỏng Brute Force — duyệt 100 bước</span></div>
 </div>
 
-<!-- Phase 2: Observation -->
+<!-- Phase 2: Nhận xét -->
 <div class="phase-panel" id="ph2">
 <div class="p">
-<div class="pt">🔍 Nhận xét — Hàm f(t) có dạng Unimodal</div>
-<p>Quan sát đồ thị f(t): ban đầu khoảng cách <b>giảm dần</b> (VĐV nhanh đuổi kịp), sau đó <b>tăng lên</b> (VĐV nhanh vượt xa).</p>
+<div class="pt">🔍 Nhận xét mấu chốt — Hàm f(t) có dạng Unimodal</div>
+<p>Trước khi tìm cách tối ưu, ta cần quan sát đặc điểm của hàm <code>f(t)</code>.</p>
+</div>
+<div class="why teacher"><b>Giảng viên:</b> "Có những thằng xuất phát tuy bị sâu nhưng vì vận tốc nhanh thì dẫn tới nó lại có thể chạy nhanh hơn. Ban đầu khoảng cách có thể lớn, nhưng vì vận tốc chênh lệch, những thằng nhanh sẽ đuổi kịp — khoảng cách nhỏ lại. Nhưng tới lúc nào đó, thằng nhanh nhất vượt qua rồi, tụi này xa nhau ra — khoảng cách tăng lên."</div>
+<div class="p">
+<div class="pt">📈 Phân tích trực quan hàm f(t)</div>
+<p>Hàm <code>f(t) = max(P_i(t)) - min(P_i(t))</code> thay đổi theo hai giai đoạn:</p>
+<p><b>Giai đoạn 1 — Hội tụ:</b> Các VĐV nhanh đuổi kịp VĐV chậm → khoảng cách <b>giảm dần</b>.</p>
+<p><b>Giai đoạn 2 — Phân tán:</b> Các VĐV nhanh vượt xa → khoảng cách <b>tăng lại</b>.</p>
 </div>
 <canvas id="c_observe" width="700" height="260"></canvas>
-<div class="why key">Hàm f(t) = max - min có dạng <b>giảm rồi tăng</b> (unimodal) → Dùng <b>Ternary Search</b> tìm cực tiểu!</div>
-<div class="why teacher">Không dùng được Binary Search vì hàm không đơn điệu — nó xuống rồi lên. Chặt tam phân là công cụ đúng!</div>
+<div class="why key"><b>Nhận xét:</b> Hàm f(t) có dạng <b>giảm rồi tăng</b> (unimodal — có đúng 1 cực tiểu). Đây chính là dạng hàm mà <b>Ternary Search</b> (chặt tam phân) xử lý được!</div>
+<div class="why insight"><b>Tại sao không dùng Binary Search?</b> Binary Search yêu cầu hàm <b>đơn điệu</b> — cứ tăng hoặc cứ giảm. Hàm f(t) giảm rồi tăng — không đơn điệu. Nhưng nó có dạng <b>unimodal</b> (một đáy duy nhất) → đây là lúc dùng Ternary Search!</div>
+<div class="why teacher"><b>Giảng viên:</b> "Cái này không dùng được chặt nhị phân, tại vì hàm không đơn điệu — nó xuống rồi lên. Chặt tam phân là công cụ đúng! Mỗi lần chặt ta loại được 1/3 khoảng tìm kiếm."</div>
 </div>
 
-<!-- Phase 3: Algorithm -->
+<!-- Phase 3: Thuật toán -->
 <div class="phase-panel" id="ph3">
 <div class="p">
-<div class="pt">⚡ Ternary Search — Tìm cực tiểu</div>
-<p>Chia đoạn [lo, hi] thành 3 phần. So sánh f(u) và f(v):</p>
+<div class="pt">⚡ Thuật toán — Ternary Search trên số thực</div>
+<p>Ý tưởng: chia đoạn <code>[lo, hi]</code> thành 3 phần bằng nhau bằng hai điểm <code>u</code> và <code>v</code>.</p>
+</div>
+<div class="p">
+<div class="pt">📐 Hàm f(t) — Tính khoảng cách tại thời điểm t</div>
+<div class="code-block">double f(double t):
+    maxPos = -INF, minPos = INF
+    for i = 0 → N-1:
+        pos = S[i] * t + D[i]
+        maxPos = max(maxPos, pos)
+        minPos = min(minPos, pos)
+    return maxPos - minPos</div>
+</div>
+<div class="p">
+<div class="pt">🔄 Ternary Search — Tìm cực tiểu</div>
+<div class="code-block">lo = 0, hi = K
+
+for step = 1 → 100:                    // 100 lần chặt — đủ chính xác
+    u = (2 * lo + hi) / 3              // Điểm 1/3 — chia đoạn [lo, hi]
+    v = (lo + 2 * hi) / 3              // Điểm 2/3
+
+    if f(u) > f(v):                    // TÌM CỰC TIỂU
+        lo = u                         // Cực tiểu ở [u, hi] → loại trái
+    else:
+        hi = v                         // Cực tiểu ở [lo, v] → loại phải
+
+return f(lo)                           // lo ≈ hi ≈ điểm cực tiểu</div>
+<p style="margin-top:8px"><b>So sánh f(u) và f(v):</b></p>
 <ul style="margin-left:18px">
-<li>f(v) > f(u) → cực tiểu ở [lo, v] → hi = v</li>
-<li>f(u) > f(v) → cực tiểu ở [u, hi] → lo = u</li>
+<li><code>f(u) > f(v)</code>: điểm u "cao" hơn v → cực tiểu nằm bên phải u → <code>lo = u</code></li>
+<li><code>f(u) ≤ f(v)</code>: điểm v "cao" hơn u → cực tiểu nằm bên trái v → <code>hi = v</code></li>
 </ul>
+</div>
+<div class="why insight"><b>Tại sao lặp 100 lần là đủ?</b> Sau mỗi lần lặp, đoạn <code>[lo, hi]</code> giảm còn <code>2/3</code> chiều dài. Sau 100 lần: <code>(2/3)^100 ≈ 2.5 × 10⁻¹⁸</code>. Với K = 10⁵, sai số = <code>10⁵ × 2.5 × 10⁻¹⁸ = 2.5 × 10⁻¹³</code> — nhỏ hơn 10⁻⁶ rất nhiều!</div>
+<div class="why teacher"><b>Lưu ý công thức u và v:</b><br>
+• <code>u = (2*lo + hi) / 3</code> tương đương <code>lo + (hi - lo) / 3</code><br>
+• <code>v = (lo + 2*hi) / 3</code> tương đương <code>hi - (hi - lo) / 3</code><br>
+Hai cách viết đều đúng, chọn cách nào dễ nhớ hơn.</div>
+<div class="p">
+<div class="pt">🔎 Trace minh họa chi tiết</div>
+<div class="code-block">Input: N=2, K=10, S=[20,10], D=[0,10]
+
+--- Bước 1: lo=0.000, hi=10.000 ---
+  u = (0+10)/3 = 3.333
+  v = (0+20)/3 = 6.667
+  f(u): VĐV1 = 20×3.333+0 = 66.67
+        VĐV2 = 10×3.333+10 = 43.33
+        → f = 66.67 - 43.33 = 23.33
+  f(v): VĐV1 = 20×6.667+0 = 133.33
+        VĐV2 = 10×6.667+10 = 76.67
+        → f = 133.33 - 76.67 = 56.67
+  f(u)=23.33 < f(v)=56.67 → hi = v = 6.667
+
+--- Bước 2: lo=0.000, hi=6.667 ---
+  u = 2.222, v = 4.444
+  f(u): VĐV1=44.44, VĐV2=32.22 → f=12.22
+  f(v): VĐV1=88.89, VĐV2=54.44 → f=34.44
+  f(u) < f(v) → hi = v = 4.444
+
+--- Bước 3: lo=0.000, hi=4.444 ---
+  u = 1.481, v = 2.963
+  f(u): VĐV1=29.63, VĐV2=24.81 → f=4.81
+  f(v): VĐV1=59.26, VĐV2=39.63 → f=19.63
+  f(u) < f(v) → hi = v = 2.963
+
+--- Bước 4: lo=0.000, hi=2.963 ---
+  u = 0.988, v = 1.975
+  f(u): VĐV1=19.75, VĐV2=19.88 → f=0.12
+  f(v): VĐV1=39.51, VĐV2=29.75 → f=9.75
+  f(u) < f(v) → hi = v = 1.975
+
+...tiếp tục hội tụ về t ≈ 1.000
+
+→ Kết quả: f(1) = |20 - 20| = 0.000000 ✓</div>
 </div>
 <canvas id="c_ternary" width="700" height="260"></canvas>
 <div class="ctrls">
@@ -159,28 +267,43 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 <button class="btn sec" onclick="ternReset()">↺ Reset</button>
 <span class="stat info" id="ternResult"></span>
 </div>
-<div class="log" id="ternLog"><span class="log-e info">Nhấn ⏭ để bắt đầu</span></div>
+<div class="log" id="ternLog"><span class="log-e info">Nhấn ⏭ để bắt đầu — quan sát đoạn [lo, hi] thu hẹp dần</span></div>
 </div>
 
-<!-- Phase 4: Complexity -->
+<!-- Phase 4: Độ phức tạp -->
 <div class="phase-panel" id="ph4">
 <div class="p">
-<div class="pt">📊 So sánh độ phức tạp</div>
+<div class="pt">📊 Phân tích độ phức tạp chi tiết</div>
+</div>
+<div class="p">
+<div class="pt">🧮 Bảng phân tích thành phần</div>
+<table class="cx-table">
+<tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>Vòng lặp Ternary Search</td><td>100 lần (cố định)</td><td>Chặt 100 lần đảm bảo sai số &lt; 10⁻⁶</td></tr>
+<tr><td>Hàm f(t) mỗi lần gọi</td><td>O(N)</td><td>Duyệt qua N VĐV để tìm max và min</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(100 × N)</b></td><td>Với N = 10⁵ → ≈ 10⁷ phép tính</td></tr>
+</table>
 </div>
 <canvas id="c_complex" width="700" height="260"></canvas>
+<div class="p">
+<div class="pt">⚖️ So sánh tốc độ Brute Force vs Ternary Search</div>
 <table class="cx-table">
-<tr><th>Phương pháp</th><th>Thời gian</th><th>N=10⁵, K=10⁵</th></tr>
-<tr><td>Brute Force (step=0.001)</td><td>O(N × K / step)</td><td>~10¹³ ❌</td></tr>
-<tr><td><b>Ternary Search</b></td><td><b>O(100 × N)</b></td><td><b>~10⁷ ✅</b></td></tr>
+<tr><th>Phương pháp</th><th>Độ phức tạp</th><th>N=10⁵, K=10⁵</th><th>Thời gian ước lượng</th><th>Kết quả</th></tr>
+<tr><td>Brute Force (step=0.001)</td><td>O(K × 10³ × N)</td><td>~10¹³</td><td>> 1 giờ</td><td style="color:#ef4444">❌ TLE</td></tr>
+<tr><td><b>Ternary Search</b></td><td><b>O(100 × N)</b></td><td><b>~10⁷</b></td><td><b>&lt; 0.1 giây</b></td><td style="color:#22c55e">✅ AC</td></tr>
 </table>
-<div class="why key">Ternary Search giảm từ O(10¹³) xuống O(10⁷) — nhanh hơn <b>1 triệu lần</b>!</div>
+</div>
+<div class="why key">Ternary Search giảm từ O(10¹³) xuống O(10⁷) — nhanh hơn <b>1 triệu lần</b>! Chỉ cần 100 lần gọi hàm f(t) thay vì 10⁸ lần.</div>
+<div class="why teacher"><b>Giảng viên:</b> "Bài này là template chuẩn của Ternary Search trên số thực. Nhớ: lặp 100 lần cố định, không cần điều kiện dừng phức tạp. (2/3)^100 đủ nhỏ cho mọi bài toán thực tế."</div>
+<div class="why insight"><b>Liên hệ:</b> Bài này cùng pattern với <b>Devu and his Brother</b> (bài 2) — cũng tìm min hàm lồi, nhưng Devu trên số nguyên nên cần brute force đoạn nhỏ cuối. So với <b>Binary Search trên kết quả</b> (Buổi 4): khác ở chỗ hàm mục tiêu ở đây không đơn điệu mà unimodal.</div>
 </div>
 </div>
 
-<!-- Tab 1: Pseudocode -->
+<!-- ==================== Tab 1: Pseudocode ==================== -->
 <div class="tc" id="tc1">
 <div class="p">
-<div class="pt">📝 Mã giả — Ternary Search trên số thực</div>
+<div class="pt">📝 Mã giả chi tiết — Ternary Search trên số thực (tìm cực tiểu)</div>
+<p>Đây là template chuẩn cho mọi bài Ternary Search trên miền liên tục. Chỉ cần thay hàm <code>f(t)</code>.</p>
 </div>
 <div class="pseudo" id="pseudoCode"></div>
 <div class="ctrls" style="margin-top:10px">
@@ -189,9 +312,41 @@ input[type=range]{width:160px;accent-color:var(--accent)}
 <button class="btn sec" onclick="pseudoReset()">↺ Reset</button>
 <span class="stat info" id="pseudoInfo"></span>
 </div>
+<div class="why teacher" style="margin-top:12px"><b>Giảng viên:</b> "Template này áp dụng cho MỌI bài ternary search trên số thực. Chỉ thay đổi hàm f(). Nhớ: tìm cực tiểu thì <code>f(u) > f(v) → lo = u</code>, tìm cực đại thì ngược lại: <code>f(u) < f(v) → lo = u</code>."</div>
+
+<div class="p" style="margin-top:14px">
+<div class="pt">☕ Mã Java đầy đủ</div>
+<div class="code-block">double f(double t) {
+    double minVal = s[0] * t + d[0];
+    double maxVal = minVal;
+    for (int i = 1; i < n; i++) {
+        double pos = s[i] * t + d[i];
+        minVal = Math.min(minVal, pos);
+        maxVal = Math.max(maxVal, pos);
+    }
+    return maxVal - minVal;    // khoảng cách max - min
+}
+
+// Ternary Search — tìm cực tiểu trên [0, K]
+double lo = 0, hi = K;
+for (int step = 0; step < 100; step++) {
+    double u = (2.0 * lo + hi) / 3.0;   // điểm 1/3
+    double v = (lo + 2.0 * hi) / 3.0;   // điểm 2/3
+    if (f(u) > f(v))
+        lo = u;    // cực tiểu nằm bên phải u
+    else
+        hi = v;    // cực tiểu nằm bên trái v
+}
+System.out.printf("%.6f%n", f(lo));</div>
 </div>
 
-<!-- Tab 2: Solution -->
+<div class="why key" style="margin-top:8px"><b>Lưu ý quan trọng:</b><br>
+• <b>Tìm cực tiểu:</b> <code>f(u) > f(v) → lo = u</code> (loại bên có giá trị lớn hơn)<br>
+• <b>Tìm cực đại:</b> <code>f(u) < f(v) → lo = u</code> (loại bên có giá trị nhỏ hơn)<br>
+• <b>Số lần lặp:</b> 100 lần cố định cho số thực, hoặc dùng <code>while (hi - lo > EPS)</code></div>
+</div>
+
+<!-- ==================== Tab 2: Solution ==================== -->
 <div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
 
 <script>
@@ -215,13 +370,10 @@ function drawPhase(){if(curPhase===0)drawProblem();if(curPhase===2)drawObserve()
 function setupAxes(ctx,W,H,pd,tMax,yMin,yMax){
   const xs=(W-pd.l-pd.r)/tMax,ys=(H-pd.t-pd.b)/(yMax-yMin);
   const tx=t=>pd.l+t*xs,ty=v=>H-pd.b-(v-yMin)*ys;
-  // Grid
   ctx.strokeStyle='rgba(71,85,105,.3)';ctx.lineWidth=1;
   for(let t=0;t<=tMax;t++){ctx.beginPath();ctx.moveTo(tx(t),pd.t);ctx.lineTo(tx(t),H-pd.b);ctx.stroke();}
-  // Axes
   ctx.strokeStyle='#475569';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(pd.l,pd.t);ctx.lineTo(pd.l,H-pd.b);ctx.lineTo(W-pd.r,H-pd.b);ctx.stroke();
-  // Labels
   ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
   for(let t=0;t<=tMax;t++)ctx.fillText(t,tx(t),H-pd.b+13);
   return{tx,ty,xs,ys};
@@ -246,7 +398,7 @@ function drawProblem(){
   const ax=setupAxes(ctx,W,H,pd,K,mn,mx);
   drawRunnerLines(ctx,ax,K);
   ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='right';
-  ctx.fillText('vị trí',pd.l-5,pd.t+10);ctx.textAlign='center';ctx.fillText('t',W-pd.r+20,H-pd.b+5);
+  ctx.fillText('vị trí',pd.l-5,pd.t+10);ctx.textAlign='center';ctx.fillText('thời gian t',W/2,H-2);
 }
 
 // ==================== PHASE 1: BRUTE FORCE ====================
@@ -259,71 +411,73 @@ function runBrute(){
   let mn=0,mx=0;for(let t=0;t<=K;t+=.1)R.forEach(r=>{const p=pos(r,t);mn=Math.min(mn,p);mx=Math.max(mx,p);});
   mn-=5;mx+=5;
   const pd={l:50,r:60,t:20,b:30};
-  const pts=[];let minF=1e18,minT=0;
+  let minF=1e18,minT=0;
   let step=0;const totalSteps=100;
   bruteAnim=setInterval(()=>{
     if(step>totalSteps){clearInterval(bruteAnim);
-      log.innerHTML+=`<span class="log-e ok">✅ min f(t) = ${minF.toFixed(2)} tại t = ${minT.toFixed(2)}</span>`;
+      log.innerHTML+=`<span class="log-e ok">✅ Kết thúc! min f(t) = ${minF.toFixed(4)} tại t = ${minT.toFixed(4)}</span>`;
+      log.innerHTML+=`<span class="log-e warn">⚠️ Đã duyệt ${totalSteps} bước — thực tế cần 10⁸ bước mới đủ chính xác!</span>`;
       document.getElementById('bruteResult').textContent=`min=${minF.toFixed(2)} t=${minT.toFixed(2)}`;
       log.scrollTop=log.scrollHeight;return;}
-    const t=step*K/totalSteps;const fv=ft(t);pts.push({t,f:fv});
+    const t=step*K/totalSteps;const fv=ft(t);
     if(fv<minF){minF=fv;minT=t;}
-    // Redraw
     ctx.clearRect(0,0,W,H);
     const ax=setupAxes(ctx,W,H,pd,K,mn,mx);
     drawRunnerLines(ctx,ax,K);
-    // Current time line
     ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
     ctx.beginPath();ctx.moveTo(ax.tx(t),pd.t);ctx.lineTo(ax.tx(t),H-pd.b);ctx.stroke();ctx.setLineDash([]);
-    // Dots at current time
     let cMax=-1e18,cMin=1e18;
     R.forEach(r=>{const p=pos(r,t);cMax=Math.max(cMax,p);cMin=Math.min(cMin,p);
       ctx.fillStyle=r.c;ctx.beginPath();ctx.arc(ax.tx(t),ax.ty(p),5,0,Math.PI*2);ctx.fill();});
-    // Bracket
     ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;const bx=ax.tx(t)+8;
     ctx.beginPath();ctx.moveTo(bx,ax.ty(cMax));ctx.lineTo(bx,ax.ty(cMin));ctx.stroke();
     ctx.fillStyle='#f59e0b';ctx.font='bold 10px sans-serif';ctx.textAlign='left';
     ctx.fillText(`f=${fv.toFixed(1)}`,bx+4,ax.ty((cMax+cMin)/2)+3);
-    if(step%10===0)log.innerHTML+=`<span class="log-e info">t=${t.toFixed(1)} → f(t)=${fv.toFixed(2)}</span>`;
+    if(step%5===0){
+      log.innerHTML+=`<span class="log-e info">t=${t.toFixed(2)} → f(t)=${fv.toFixed(2)}${fv<=minF?' ← min hiện tại':''}</span>`;
+    }
     log.scrollTop=log.scrollHeight;
     step++;
-  },80);
+  },60);
 }
-function resetBrute(){if(bruteAnim)clearInterval(bruteAnim);document.getElementById('bruteLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';document.getElementById('bruteResult').textContent='';}
+function resetBrute(){if(bruteAnim)clearInterval(bruteAnim);document.getElementById('bruteLog').innerHTML='<span class="log-e info">Nhấn ▶ để chạy mô phỏng Brute Force</span>';document.getElementById('bruteResult').textContent='';}
 
 // ==================== PHASE 2: OBSERVATION ====================
 function drawObserve(){
   const cv=document.getElementById('c_observe'),W=700,H=260;cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
   const pd={l:50,r:20,t:20,b:35};
-  // Compute f curve
   let mxF=0,mnF=1e18,mnT=0;const pts=[];
   for(let t=0;t<=K;t+=.05){const f=ft(t);pts.push({t,f});mxF=Math.max(mxF,f);if(f<mnF){mnF=f;mnT=t;}}
   mxF+=5;
   const ax=setupAxes(ctx,W,H,pd,K,0,mxF);
-  // Fill area
   ctx.fillStyle='rgba(56,189,248,.06)';ctx.beginPath();ctx.moveTo(ax.tx(0),ax.ty(0));
   pts.forEach(p=>ctx.lineTo(ax.tx(p.t),ax.ty(p.f)));ctx.lineTo(ax.tx(K),ax.ty(0));ctx.closePath();ctx.fill();
-  // Curve
   ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();
   pts.forEach((p,i)=>i===0?ctx.moveTo(ax.tx(p.t),ax.ty(p.f)):ctx.lineTo(ax.tx(p.t),ax.ty(p.f)));ctx.stroke();
   // Min point
-  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(ax.tx(mnT),ax.ty(mnF),6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#22c55e';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
-  ctx.fillText(`min = ${mnF.toFixed(2)}`,ax.tx(mnT),ax.ty(mnF)-12);
-  ctx.fillText(`t = ${mnT.toFixed(2)}`,ax.tx(mnT),ax.ty(mnF)-24);
-  // Arrows showing decrease/increase
-  ctx.fillStyle='#94a3b8';ctx.font='11px sans-serif';
-  ctx.fillText('← giảm dần',ax.tx(mnT/2),ax.ty(mxF*.7));
-  ctx.fillText('tăng dần →',ax.tx(mnT+(K-mnT)/2),ax.ty(mxF*.7));
+  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(ax.tx(mnT),ax.ty(mnF),7,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax.tx(mnT),ax.ty(mnF),11,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#22c55e';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  ctx.fillText(`CUC TIEU`,ax.tx(mnT),ax.ty(mnF)-22);
+  ctx.fillText(`min = ${mnF.toFixed(2)} tai t = ${mnT.toFixed(2)}`,ax.tx(mnT),ax.ty(mnF)-10);
+  // Arrows
+  ctx.fillStyle='#94a3b8';ctx.font='bold 12px sans-serif';
+  ctx.fillText('GIAM DAN',ax.tx(mnT/2),ax.ty(mxF*.65));
+  ctx.fillText('TANG DAN',ax.tx(mnT+(K-mnT)/2),ax.ty(mxF*.65));
+  // Arrows drawn
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;
+  const drawArrow=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-8,y2-5);ctx.lineTo(x2-8,y2+5);ctx.closePath();ctx.fill();};
+  drawArrow(ax.tx(mnT/2)-40,ax.ty(mxF*.55),ax.tx(mnT/2)+40,ax.ty(mxF*.55));
   // Label
   ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='right';
   ctx.fillText('f(t)',pd.l-5,pd.t+10);
+  ctx.textAlign='center';ctx.fillText('thoi gian t',W/2,H-2);
 }
 
 // ==================== PHASE 3: TERNARY SEARCH ====================
 let ternState={lo:0,hi:K,step:0,log:[]};
-function ternReset(){ternState={lo:0,hi:K,step:0,log:[]};document.getElementById('ternLog').innerHTML='<span class="log-e info">Nhấn ⏭ để bắt đầu</span>';document.getElementById('ternResult').textContent='';drawTernary();}
+function ternReset(){ternState={lo:0,hi:K,step:0,log:[]};document.getElementById('ternLog').innerHTML='<span class="log-e info">Nhấn ⏭ để bắt đầu — quan sát đoạn [lo, hi] thu hẹp dần</span>';document.getElementById('ternResult').textContent='';drawTernary();}
 function drawTernary(u,v){
   const cv=document.getElementById('c_ternary'),W=700,H=260;cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
@@ -332,93 +486,110 @@ function drawTernary(u,v){
   for(let t=0;t<=K;t+=.05){const f=ft(t);pts.push({t,f});mxF=Math.max(mxF,f);}
   mxF+=5;
   const ax=setupAxes(ctx,W,H,pd,K,0,mxF);
-  // Curve
   ctx.fillStyle='rgba(56,189,248,.05)';ctx.beginPath();ctx.moveTo(ax.tx(0),ax.ty(0));
   pts.forEach(p=>ctx.lineTo(ax.tx(p.t),ax.ty(p.f)));ctx.lineTo(ax.tx(K),ax.ty(0));ctx.closePath();ctx.fill();
   ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.beginPath();
   pts.forEach((p,i)=>i===0?ctx.moveTo(ax.tx(p.t),ax.ty(p.f)):ctx.lineTo(ax.tx(p.t),ax.ty(p.f)));ctx.stroke();
-  // lo/hi region
   const {lo,hi}=ternState;
   ctx.fillStyle='rgba(34,197,94,.1)';ctx.fillRect(ax.tx(lo),pd.t,ax.tx(hi)-ax.tx(lo),H-pd.t-pd.b);
-  // lo/hi markers
   const drawMarker=(t,label,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(ax.tx(t),pd.t);ctx.lineTo(ax.tx(t),H-pd.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(label,ax.tx(t),H-pd.b+25);};
   drawMarker(lo,'lo','#22c55e');drawMarker(hi,'hi','#ef4444');
   if(u!==undefined&&v!==undefined){
     drawMarker(u,'u','#f59e0b');drawMarker(v,'v','#a855f7');
-    // Dots on curve
     ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(ax.tx(u),ax.ty(ft(u)),5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#a855f7';ctx.beginPath();ctx.arc(ax.tx(v),ax.ty(ft(v)),5,0,Math.PI*2);ctx.fill();
-    // Labels
     ctx.fillStyle='#f59e0b';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(`f(u)=${ft(u).toFixed(2)}`,ax.tx(u),ax.ty(ft(u))-8);
     ctx.fillStyle='#a855f7';ctx.fillText(`f(v)=${ft(v).toFixed(2)}`,ax.tx(v),ax.ty(ft(v))-8);
   }
+  // Show step info
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
+  ctx.fillText(`Buoc ${ternState.step} | lo=${lo.toFixed(3)} | hi=${hi.toFixed(3)} | do dai=${(hi-lo).toFixed(4)}`,pd.l+5,pd.t+14);
 }
 function ternStep(){
-  if(ternState.step>=12){return;}
+  if(ternState.step>=15){return;}
   const s=ternState;
   const u=s.lo+(s.hi-s.lo)/3,v=s.hi-(s.hi-s.lo)/3;
   const fu=ft(u),fv=ft(v);
   s.step++;
   const log=document.getElementById('ternLog');
   if(s.step===1)log.innerHTML='';
-  const action=fv>fu?'hi=v (loại phải)':'lo=u (loại trái)';
+  const action=fv>fu?'hi=v (loai phan phai)':'lo=u (loai phan trai)';
   const cls=fv>fu?'ok':'warn';
-  log.innerHTML+=`<span class="log-e info">#${s.step}: lo=${s.lo.toFixed(3)} hi=${s.hi.toFixed(3)}</span>`;
-  log.innerHTML+=`<span class="log-e ${cls}">  u=${u.toFixed(3)} f(u)=${fu.toFixed(2)} | v=${v.toFixed(3)} f(v)=${fv.toFixed(2)} → ${action}</span>`;
+  log.innerHTML+=`<span class="log-e info">#${s.step}: lo=${s.lo.toFixed(4)} hi=${s.hi.toFixed(4)} | do dai=${(s.hi-s.lo).toFixed(5)}</span>`;
+  log.innerHTML+=`<span class="log-e ${cls}">  u=${u.toFixed(4)} f(u)=${fu.toFixed(4)} | v=${v.toFixed(4)} f(v)=${fv.toFixed(4)} → ${action}</span>`;
   drawTernary(u,v);
   if(fv>fu)s.hi=v;else s.lo=u;
-  if(s.step>=12){
-    log.innerHTML+=`<span class="log-e ok">✅ min ≈ ${ft(s.lo).toFixed(4)} tại t ≈ ${s.lo.toFixed(4)}</span>`;
-    document.getElementById('ternResult').textContent=`min=${ft(s.lo).toFixed(4)} t≈${s.lo.toFixed(4)}`;
+  if(s.step>=15){
+    const finalF=ft((s.lo+s.hi)/2);
+    log.innerHTML+=`<span class="log-e ok">✅ Hoi tu! min f(t) ≈ ${finalF.toFixed(6)} tai t ≈ ${((s.lo+s.hi)/2).toFixed(6)}</span>`;
+    log.innerHTML+=`<span class="log-e ok">   Do dai doan con lai: ${(s.hi-s.lo).toExponential(2)} — cuc ky nho!</span>`;
+    document.getElementById('ternResult').textContent=`min=${finalF.toFixed(4)} t≈${((s.lo+s.hi)/2).toFixed(4)}`;
   }
   log.scrollTop=log.scrollHeight;
 }
 let ternAutoIv=null;
-function ternAuto(){if(ternAutoIv)clearInterval(ternAutoIv);ternAutoIv=setInterval(()=>{if(ternState.step>=12){clearInterval(ternAutoIv);return;}ternStep();},600);}
+function ternAuto(){if(ternAutoIv)clearInterval(ternAutoIv);ternAutoIv=setInterval(()=>{if(ternState.step>=15){clearInterval(ternAutoIv);return;}ternStep();},500);}
 
 // ==================== PHASE 4: COMPLEXITY ====================
 function drawComplex(){
   const cv=document.getElementById('c_complex'),W=700,H=260;cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
-  const data=[{label:'Brute Force\nO(N×K/step)',val:1e13,color:'#ef4444'},{label:'Ternary Search\nO(100×N)',val:1e7,color:'#22c55e'}];
+  const data=[{label:'Brute Force',sub:'O(N x K/step)',val:1e13,color:'#ef4444'},{label:'Ternary Search',sub:'O(100 x N)',val:1e7,color:'#22c55e'}];
   const maxLog=Math.log10(data[0].val);
-  const pd={l:160,r:40,t:30,b:60};
+  const pd={l:160,r:60,t:30,b:60};
   const barH=60,gap=40;
   data.forEach((d,i)=>{
     const y=pd.t+i*(barH+gap);
     const w=(Math.log10(d.val)/maxLog)*(W-pd.l-pd.r);
-    ctx.fillStyle=d.color+'40';ctx.fillRect(pd.l,y,w,barH);
+    // Bar with gradient
+    const grd=ctx.createLinearGradient(pd.l,0,pd.l+w,0);
+    grd.addColorStop(0,d.color+'60');grd.addColorStop(1,d.color+'20');
+    ctx.fillStyle=grd;ctx.fillRect(pd.l,y,w,barH);
     ctx.strokeStyle=d.color;ctx.lineWidth=2;ctx.strokeRect(pd.l,y,w,barH);
+    // Value
     ctx.fillStyle=d.color;ctx.font='bold 14px sans-serif';ctx.textAlign='left';
-    ctx.fillText(d.val.toExponential(0),pd.l+w+8,y+barH/2+5);
-    ctx.fillStyle='#e2e8f0';ctx.font='12px sans-serif';ctx.textAlign='right';
-    const lines=d.label.split('\n');
-    lines.forEach((l,j)=>ctx.fillText(l,pd.l-10,y+barH/2-6+j*16));
+    ctx.fillText(`${d.val.toExponential(0)} phep tinh`,pd.l+w+8,y+barH/2+5);
+    // Label
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 12px sans-serif';ctx.textAlign='right';
+    ctx.fillText(d.label,pd.l-10,y+barH/2-4);
+    ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';
+    ctx.fillText(d.sub,pd.l-10,y+barH/2+12);
   });
   // Speed comparison
   ctx.fillStyle='#38bdf8';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
-  ctx.fillText('Nhanh hơn ~1,000,000 lần! 🚀',W/2,H-15);
+  ctx.fillText('Nhanh hon ~1,000,000 lan!',W/2,H-15);
 }
 
 // ==================== TAB 1: PSEUDOCODE ====================
 const PSEUDO=[
-  {code:'lo = 0',cmt:'// Cận dưới'},
-  {code:'hi = K',cmt:'// Cận trên = thời gian cuộc đua'},
+  {code:'// === HAM f(t): tinh khoang cach tai thoi diem t ===',cmt:''},
+  {code:'function f(t):',cmt:'// Nhan vao: thoi diem t'},
+  {code:'    maxPos = -INF',cmt:'// Vi tri VDV xa nhat'},
+  {code:'    minPos = +INF',cmt:'// Vi tri VDV gan nhat'},
+  {code:'    for i = 0 → N-1:',cmt:'// Duyet qua tat ca N VDV'},
+  {code:'        pos = S[i] * t + D[i]',cmt:'// Vi tri VDV i tai thoi diem t'},
+  {code:'        maxPos = max(maxPos, pos)',cmt:'// Cap nhat max'},
+  {code:'        minPos = min(minPos, pos)',cmt:'// Cap nhat min'},
+  {code:'    return maxPos - minPos',cmt:'// Khoang cach = max - min'},
   {code:'',cmt:''},
-  {code:'for step = 1 → 100:',cmt:'// 100 lần chặt — đủ chính xác'},
-  {code:'    u = (2*lo + hi) / 3',cmt:'// Điểm 1/3'},
-  {code:'    v = (lo + 2*hi) / 3',cmt:'// Điểm 2/3'},
+  {code:'// === TERNARY SEARCH: tim cuc tieu f(t) ===',cmt:''},
+  {code:'lo = 0',cmt:'// Can duoi: bat dau cuoc dua'},
+  {code:'hi = K',cmt:'// Can tren: ket thuc cuoc dua'},
   {code:'',cmt:''},
-  {code:'    // Tính f(u) và f(v)',cmt:''},
-  {code:'    f_u = max(P_i(u)) - min(P_i(u))',cmt:''},
-  {code:'    f_v = max(P_i(v)) - min(P_i(v))',cmt:''},
+  {code:'for step = 1 → 100:',cmt:'// Lap 100 lan — sai so < 10^-18'},
+  {code:'    u = (2*lo + hi) / 3',cmt:'// Diem 1/3 cua doan [lo, hi]'},
+  {code:'    v = (lo + 2*hi) / 3',cmt:'// Diem 2/3 cua doan [lo, hi]'},
   {code:'',cmt:''},
-  {code:'    if f(u) > f(v):',cmt:'// f(u) lớn hơn → cực tiểu ở [u, hi]'},
-  {code:'        lo = u',cmt:'// Loại phần trái'},
-  {code:'    else:',cmt:'// f(v) lớn hơn → cực tiểu ở [lo, v]'},
-  {code:'        hi = v',cmt:'// Loại phần phải'},
+  {code:'    f_u = f(u)',cmt:'// Tinh gia tri ham tai u'},
+  {code:'    f_v = f(v)',cmt:'// Tinh gia tri ham tai v'},
   {code:'',cmt:''},
-  {code:'print(f(lo))',cmt:'// Kết quả'},
+  {code:'    // TIM CUC TIEU: loai ben co gia tri LON hon',cmt:''},
+  {code:'    if f_u > f_v:',cmt:'// u "cao" hon v'},
+  {code:'        lo = u',cmt:'// → Cuc tieu nam ben phai u → loai trai'},
+  {code:'    else:',cmt:'// v "cao" hon u'},
+  {code:'        hi = v',cmt:'// → Cuc tieu nam ben trai v → loai phai'},
+  {code:'',cmt:''},
+  {code:'print(f(lo))',cmt:'// lo ≈ hi ≈ diem cuc tieu'},
 ];
 let pseudoLine=-1;
 function buildPseudo(){
@@ -427,164 +598,211 @@ function buildPseudo(){
 }
 function esc(s){return s.replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function pseudoHL(n){document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));if(n>=0&&n<PSEUDO.length)document.getElementById('pline'+n).classList.add('hl');}
-function pseudoStep(){pseudoLine++;if(pseudoLine>=PSEUDO.length)pseudoLine=0;pseudoHL(pseudoLine);document.getElementById('pseudoInfo').textContent=`Dòng ${pseudoLine+1}/${PSEUDO.length}`;}
+function pseudoStep(){pseudoLine++;if(pseudoLine>=PSEUDO.length)pseudoLine=0;pseudoHL(pseudoLine);document.getElementById('pseudoInfo').textContent=`Dong ${pseudoLine+1}/${PSEUDO.length}`;}
 function pseudoReset(){pseudoLine=-1;buildPseudo();document.getElementById('pseudoInfo').textContent='';}
 let pseudoAutoIv=null;
-function pseudoAuto(){if(pseudoAutoIv)clearInterval(pseudoAutoIv);pseudoAutoIv=setInterval(()=>{pseudoStep();if(pseudoLine>=PSEUDO.length-1)clearInterval(pseudoAutoIv);},700);}
+function pseudoAuto(){if(pseudoAutoIv)clearInterval(pseudoAutoIv);pseudoAutoIv=setInterval(()=>{pseudoStep();if(pseudoLine>=PSEUDO.length-1)clearInterval(pseudoAutoIv);},500);}
 
 // ==================== TAB 2: SOLUTION MARKDOWN ====================
-const SOL_MD=`
-# Race Time — Ternary Search tìm khoảng cách nhỏ nhất
+const SOL_MD=`# Bài 1 — Race Time
 
 ## 1. Đề bài
 
-Có **N** vận động viên. VĐV thứ \`i\`: xuất phát \`D[i]\`, vận tốc \`S[i]\`.
+Có \`N\` lập trình viên tham gia đua xe. VĐV thứ \`i\` xuất phát tại vị trí \`D[i]\` với vận tốc \`S[i]\`.
 
-Vị trí tại thời điểm \`t\`: \`P_i(t) = S[i] × t + D[i]\`
+Vị trí tại thời điểm \`t\`: \`P(t) = S[i] × t + D[i]\`
 
-Định nghĩa: \`f(t) = max(P_i(t)) - min(P_i(t))\` — khoảng cách giữa VĐV xa nhất và gần nhất.
+Định nghĩa: \`f(t) = max(P[i](t)) - min(P[i](t))\` — khoảng cách giữa người đầu và người cuối.
 
-Cuộc đua kết thúc lúc \`t = K\`. Tìm **min f(t)** trong đoạn \`[0, K]\`.
+Cuộc đua kéo dài đến thời điểm \`t = K\`.
+
+**Hỏi:** Giá trị nhỏ nhất của \`f(t)\` trong suốt cuộc đua (\`0 ≤ t ≤ K\`)?
+
+**Giới hạn:** \`1 ≤ N ≤ 10⁵\`, \`1 ≤ K ≤ 10⁵\`, \`1 ≤ S[i] ≤ 10⁵\`, \`0 ≤ D[i] ≤ 10⁵\`
+
+### Ví dụ
+
+\`\`\`
+Input:  N=2, K=10, S=[20,10], D=[0,10]
+Output: 0.000000
+
+Giải thích: Tại t=1, VĐV 1 ở vị trí 20, VĐV 2 ở vị trí 20 → f(1)=0
+\`\`\`
 
 ---
 
 ## 2. Phân tích Brute Force
 
-Cách đơn giản nhất: thử mọi thời điểm \`t\` từ 0 đến K (bước rất nhỏ), tính \`f(t)\` tại mỗi bước.
+Cách đơn giản nhất: thử mọi thời điểm \`t\` từ \`0\` đến \`K\` với bước nhảy nhỏ (ví dụ \`0.001\`), tính \`f(t)\` và lấy min.
 
 \`\`\`
 minF = INF
-for t = 0 → K (bước 0.001):
+for t = 0 → K, step 0.001:
     maxP = -INF, minP = INF
-    for i = 1 → N:
-        P = S[i] * t + D[i]
-        maxP = max(maxP, P)
-        minP = min(minP, P)
+    for i: 1 → N:
+        pos = S[i] * t + D[i]
+        maxP = max(maxP, pos)
+        minP = min(minP, pos)
     minF = min(minF, maxP - minP)
 \`\`\`
 
-> 💡 **Tại sao chậm?** Với \`K = 10⁵\` và bước \`0.001\`, ta cần duyệt \`10⁸\` điểm, mỗi điểm O(N) → tổng **O(10¹³)** — quá chậm!
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Duyệt t | O(K / step) = O(K × 10³) |
+| Tính f(t) | O(N) |
+| **Tổng** | **O(K × 10³ × N) ≈ 10¹³** |
+
+> 💡 **Tại sao chậm?** Với K = 10⁵ và step = 0.001, ta có 10⁸ giá trị t. Mỗi giá trị tính O(N) = 10⁵. Tổng 10¹³ — quá chậm! Hơn nữa, bước nhảy 0.001 chưa chắc đủ chính xác.
 
 ---
 
 ## 3. Nhận xét mấu chốt — Hàm unimodal
 
-> 👨‍🏫 **Giảng viên:** "Ban đầu, khoảng cách giữa VĐV xa nhất và gần nhất sẽ lớn. Nhưng vì vận tốc chênh lệch, VĐV nhanh đuổi kịp — khoảng cách giảm dần. Tới một lúc, VĐV nhanh vượt qua rồi, khoảng cách tăng lên lại."
+> 👨‍🏫 **Giảng viên:** "Có những thằng xuất phát tuy bị sâu nhưng vì vận tốc nhanh thì dẫn tới nó lại có thể chạy nhanh hơn. Ban đầu khoảng cách có thể lớn, nhưng vì vận tốc chênh lệch, những thằng nhanh sẽ đuổi kịp — khoảng cách nhỏ lại. Nhưng tới lúc nào đó, thằng nhanh nhất vượt qua rồi, tụi này xa nhau ra — khoảng cách tăng lên."
 
-> 🎯 **Nhận xét:** Hàm \`f(t)\` thay đổi theo 2 giai đoạn:
-> 1. **Giai đoạn hội tụ:** Các VĐV nhanh đuổi kịp → f(t) **giảm dần**
-> 2. **Giai đoạn phân tán:** Các VĐV nhanh vượt xa → f(t) **tăng lại**
+Phân tích trực quan:
+
+\`\`\`
+f(t)
+  |\\
+  | \\
+  |  \\        /
+  |   \\      /
+  |    \\    /
+  |     \\  /
+  |      \\/  ← cực tiểu
+  |___________→ t
+  0           K
+\`\`\`
+
+> 🎯 **Nhận xét:** Hàm \`f(t)\` có hai giai đoạn:
+> 1. **Giai đoạn hội tụ:** Các VĐV nhanh đuổi kịp → khoảng cách **giảm dần**
+> 2. **Giai đoạn phân tán:** Các VĐV nhanh vượt xa → khoảng cách **tăng lại**
 >
-> → Hàm f(t) có dạng **giảm rồi tăng** (unimodal) → dùng **Ternary Search**!
+> → Hàm \`f(t)\` có dạng **giảm rồi tăng** (unimodal) → dùng **Ternary Search**!
 
-> 👨‍🏫 **Giảng viên:** "Cái này không dùng được chặt nhị phân, tại vì hàm không đơn điệu — nó xuống rồi lên. Chặt tam phân là công cụ đúng!"
+> 💡 **Tại sao không dùng Binary Search?** Binary Search yêu cầu hàm đơn điệu (cứ tăng hoặc cứ giảm). Hàm \`f(t)\` giảm rồi tăng — không đơn điệu. Nhưng nó có dạng unimodal → Ternary Search!
 
 ---
 
-## 4. Thuật toán — Ternary Search trên số thực
+## 4. Thuật toán tối ưu — Ternary Search trên số thực
+
+### 4.1. Hàm f(t)
+
+\`\`\`java
+double f(double t) {
+    double maxPos = -1e18, minPos = 1e18;
+    for (int i = 0; i < n; i++) {
+        double pos = s[i] * t + d[i];
+        maxPos = Math.max(maxPos, pos);
+        minPos = Math.min(minPos, pos);
+    }
+    return maxPos - minPos;
+}
+\`\`\`
+
+### 4.2. Ternary Search
 
 \`\`\`
 lo = 0, hi = K
 
-for step = 1 → 100:           // 100 lần chặt — đủ chính xác
-    u = (2*lo + hi) / 3       // Điểm 1/3
-    v = (lo + 2*hi) / 3       // Điểm 2/3
+for step: 1 → 100:
+    u = (2 * lo + hi) / 3        // điểm 1/3
+    v = (lo + 2 * hi) / 3        // điểm 2/3
 
-    if f(u) > f(v):            // Cực tiểu ở [u, hi]
-        lo = u
-    else:                      // Cực tiểu ở [lo, v]
-        hi = v
+    if f(u) > f(v):              // tìm cực tiểu
+        lo = u                   // loại phần trái
+    else:
+        hi = v                   // loại phần phải
 
-print(f(lo))
+return f(lo)
 \`\`\`
 
-> 💡 **Tại sao 100 lần?** Sau 100 lần chặt, khoảng cách \`hi - lo\` giảm còn \`K × (2/3)¹⁰⁰ ≈ K × 10⁻¹⁸\` — đủ chính xác cho 6 chữ số thập phân.
+> 💡 **Tại sao lặp 100 lần là đủ?** Sau mỗi lần lặp, đoạn \`[lo, hi]\` giảm còn \`2/3\`. Sau 100 lần: \`(2/3)^100 ≈ 2.5 × 10⁻¹⁸\` — sai số nhỏ hơn \`10⁻⁶\` rất nhiều.
+
+> ⚠️ **Lưu ý:** Công thức tính \`u\` và \`v\`:
+> - \`u = (2*lo + hi) / 3\` tương đương \`lo + (hi - lo) / 3\`
+> - \`v = (lo + 2*hi) / 3\` tương đương \`hi - (hi - lo) / 3\`
 
 ---
 
-## 5. Mã giả Java
-
-\`\`\`java
-double f(double t) {
-    double minVal = s[0] * t + d[0];
-    double maxVal = minVal;
-    for (int i = 1; i < n; i++) {
-        double pos = s[i] * t + d[i];
-        minVal = Math.min(minVal, pos);
-        maxVal = Math.max(maxVal, pos);
-    }
-    return maxVal - minVal;
-}
-
-// Ternary Search
-double lo = 0, hi = K;
-for (int step = 0; step < 100; step++) {
-    double u = (2.0 * lo + hi) / 3.0;
-    double v = (lo + 2.0 * hi) / 3.0;
-    if (f(u) > f(v)) lo = u;
-    else hi = v;
-}
-System.out.printf("%.6f", f(lo));
-\`\`\`
-
----
-
-## 6. Trace minh họa
+## 5. Trace minh họa
 
 \`\`\`
-Runners: A(s=20,d=0) B(s=10,d=10) C(s=15,d=3) D(s=5,d=20)
-K = 10
+Input: N=2, K=10, S=[20,10], D=[0,10]
 
---- Step 1: lo=0.000 hi=10.000 ---
-  u = 3.333, v = 6.667
-  f(u): positions = [66.7, 43.3, 53.0, 36.7] → f = 66.7-36.7 = 30.0
-  f(v): positions = [133.3, 76.7, 103.0, 53.3] → f = 133.3-53.3 = 80.0
-  f(u)<f(v) → hi = v = 6.667
+--- Bước 1: lo=0.000, hi=10.000 ---
+  u = (0+10)/3 = 3.333
+  v = (0+20)/3 = 6.667
+  f(u): VĐV1=66.67, VĐV2=43.33 → f=23.33
+  f(v): VĐV1=133.33, VĐV2=76.67 → f=56.67
+  f(u) < f(v) → hi = v = 6.667
 
---- Step 2: lo=0.000 hi=6.667 ---
-  u = 2.222, v = 4.444
-  f(u): positions = [44.4, 32.2, 36.3, 31.1] → f = 44.4-31.1 = 13.3
-  f(v): positions = [88.9, 54.4, 69.7, 42.2] → f = 88.9-42.2 = 46.7
-  f(u)<f(v) → hi = v = 4.444
+--- Bước 2: lo=0.000, hi=6.667 ---
+  u = 2.222
+  v = 4.444
+  f(u): VĐV1=44.44, VĐV2=32.22 → f=12.22
+  f(v): VĐV1=88.89, VĐV2=54.44 → f=34.44
+  f(u) < f(v) → hi = v = 4.444
 
---- Step 3: lo=0.000 hi=4.444 ---
-  u = 1.481, v = 2.963
-  f(u): positions = [29.6, 24.8, 25.2, 27.4] → f = 29.6-24.8 = 4.8
-  f(v): positions = [59.3, 39.6, 47.4, 34.8] → f = 59.3-34.8 = 24.4
-  f(u)<f(v) → hi = v = 2.963
+--- Bước 3: lo=0.000, hi=4.444 ---
+  u = 1.481
+  v = 2.963
+  f(u): VĐV1=29.63, VĐV2=24.81 → f=4.81
+  f(v): VĐV1=59.26, VĐV2=39.63 → f=19.63
+  f(u) < f(v) → hi = v = 2.963
 
-... (tiếp tục hội tụ về t ≈ 1.33)
+--- Bước 4: lo=0.000, hi=2.963 ---
+  u = 0.988
+  v = 1.975
+  f(u): VĐV1=19.75, VĐV2=19.88 → f=0.12
+  f(v): VĐV1=39.51, VĐV2=29.75 → f=9.75
+  f(u) < f(v) → hi = v = 1.975
 
-→ Kết quả: min f(t) ≈ 1.33 tại t ≈ 1.33
+...tiếp tục hội tụ về t ≈ 1.000
+
+→ Kết quả: f(1) = |20 - 20| = 0.000000 ✓
 \`\`\`
 
 ---
 
-## 7. Phân tích độ phức tạp
+## 6. Phân tích độ phức tạp
 
 | Thành phần | Chi phí |
 |:----------:|:-------:|
-| Ternary Search | 100 lần lặp cố định |
+| Ternary Search | 100 lần lặp (cố định) |
 | Hàm f(t) | O(N) |
 | **Tổng** | **O(100 × N)** |
 
----
-
-## 8. So sánh tốc độ
-
-| Phương pháp | Độ phức tạp | N=10⁵, K=10⁵ | Thời gian |
-|:------------|:-----------:|:-------------:|:---------:|
-| Brute Force (step=0.001) | O(N × K / step) | ~10¹³ | > 1 giờ ❌ |
-| **Ternary Search** | **O(100 × N)** | **~10⁷** | **< 0.1s ✅** |
+Với N = 10⁵ → tổng ≈ 10⁷ — rất nhanh, chạy trong < 1 giây.
 
 ---
 
-## 9. Liên hệ
+## 7. Bảng so sánh tốc độ
 
-- Bài này là ứng dụng kinh điển của **Ternary Search trên số thực** — tìm cực tiểu hàm unimodal.
-- So với **Binary Search** (hàm đơn điệu), Ternary Search xử lý được hàm **giảm rồi tăng**.
-- Cùng pattern với bài **Devu and his Brother** (cùng buổi) — cũng tìm min hàm lồi.
-- Template \`for 100 lần\` trên số thực là mẫu chuẩn, áp dụng cho mọi bài ternary search liên tục.
+| Phương pháp | Độ phức tạp | N=10⁵, K=10⁵ | Kết quả |
+|:-----------:|:-----------:|:-------------:|:-------:|
+| Brute Force (step=0.001) | O(K × 10³ × N) | ~10¹³ | ❌ TLE |
+| Ternary Search | O(100 × N) | ~10⁷ | ✅ AC |
+
+---
+
+## 8. Liên hệ
+
+- Đây là bài **Ternary Search trên số thực** kinh điển — template chuẩn.
+- So sánh với **Devu and his Brother** (bài 2): cùng ternary search nhưng trên **số nguyên** (cần brute force đoạn nhỏ cuối).
+- Liên hệ với **Binary Search trên kết quả** (Buổi 4): khác ở chỗ hàm mục tiêu ở đây không đơn điệu mà unimodal.
+- Kỹ thuật tính \`f(t)\` = max - min tương tự cách tính khoảng cách trong nhiều bài hình học.
+
+---
+
+## 9. Lời khuyên từ giảng viên
+
+> 👨‍🏫 "Bài này là **template chuẩn** của Ternary Search trên số thực. Nhớ: lặp **100 lần cố định**, không cần điều kiện dừng phức tạp. \`(2/3)^100\` đủ nhỏ cho mọi bài toán thực tế."
+
+> 👨‍🏫 "Khi gặp bài tối ưu trên miền liên tục, kiểm tra xem hàm mục tiêu có phải unimodal không. Nếu có → Ternary Search. Nếu đơn điệu → Binary Search. Nếu không → phải dùng phương pháp khác."
+
+> 👨‍🏫 "Cách nhận biết hàm unimodal: thử vài giá trị, vẽ đồ thị xem có dạng lồi/lõm không. Hoặc chứng minh toán học: đạo hàm đổi dấu đúng 1 lần."
 `;
 
 function renderSol(){

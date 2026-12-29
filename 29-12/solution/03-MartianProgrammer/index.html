@@ -16,82 +16,73 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .subtitle{text-align:center;color:var(--txt2);font-size:.85rem;margin-bottom:10px}
 .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;background:var(--accent2);color:#fff;margin:0 4px}
 .tabs{display:flex;gap:3px}
-.tab{padding:8px 16px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.85rem;color:var(--txt2);transition:.2s}
+.tab{flex:1;padding:10px 0;text-align:center;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.85rem;color:var(--txt2);transition:.2s}
 .tab:hover{background:var(--card2)}
 .tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
-.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:16px}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 0 8px 8px;padding:16px;min-height:400px}
 .tc.on{display:block}
-/* Phases */
 .phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
 .phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s}
 .phase-btn:hover{border-color:var(--accent)}
 .phase-btn.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
 .phase-btn .num{display:inline-block;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.15);text-align:center;line-height:18px;font-size:.7rem;margin-right:4px}
-.phase-panel{display:none}
-.phase-panel.on{display:block}
+.phase-panel{display:none}.phase-panel.on{display:block}
 .p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .pt{font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--accent);display:flex;align-items:center;gap:6px}
-.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;position:relative;padding-left:36px}
+.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;line-height:1.6;position:relative;padding-left:36px}
 .why::before{position:absolute;left:10px;top:10px;font-size:1rem}
 .why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
 .why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
 .why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
-/* Controls */
 .ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 label{font-size:.82rem;color:var(--txt2)}
 input[type=range]{width:160px;accent-color:var(--accent)}
 .btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
-.btn.primary{background:var(--accent);color:#0f172a}
-.btn.primary:hover{opacity:.85}
-.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
-.btn.sec:hover{background:var(--border)}
+.btn.primary{background:var(--accent);color:#0f172a}.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}.btn.sec:hover{background:var(--border)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.stats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600}
+.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600;margin:2px}
 .stat.ok{background:#052e16;color:#86efac}
-.stat.fail{background:#450a0a;color:#fca5a5}
 .stat.info{background:#172554;color:#93c5fd}
 .stat.warn{background:#422006;color:#fcd34d}
-canvas{border-radius:8px;display:block;margin:4px auto;max-width:100%}
-.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
+canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:220px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
 .log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
 .log-e.ok{background:#052e16;color:#86efac}
 .log-e.fail{background:#450a0a;color:#fca5a5}
 .log-e.info{background:#172554;color:#93c5fd}
 .log-e.warn{background:#422006;color:#fcd34d}
-/* Complexity table */
 .cx-table{width:100%;border-collapse:collapse;margin:8px 0}
 .cx-table th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
 .cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
-/* Pseudocode */
-.pseudo{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:1.8;overflow-x:auto}
-.pseudo .line{padding:1px 6px;border-radius:3px;display:block;transition:.2s}
+.pseudo{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:2;counter-reset:line}
+.pseudo .line{padding:2px 8px;border-radius:4px;transition:.2s;display:flex;gap:10px}
+.pseudo .line:hover{background:rgba(56,189,248,.05)}
 .pseudo .line.hl{background:rgba(56,189,248,.15);border-left:3px solid var(--accent)}
+.pseudo .ln{color:var(--txt2);min-width:24px;text-align:right;user-select:none}
+.pseudo .code{flex:1}
 .pseudo .cmt{color:var(--ok);font-style:italic}
-/* Solution tab */
-.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:14px 0 6px}
-.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:4px}
-.sol h2{font-size:1.1rem;border-bottom:1px solid var(--border);padding-bottom:3px}
-.sol h3{font-size:1rem}
-.sol h4{font-size:.9rem;color:var(--accent2)}
-.sol p{margin:5px 0}
-.sol blockquote{border-left:4px solid var(--accent2);background:rgba(30,27,75,.4);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;font-size:.88rem}
-.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:10px;overflow-x:auto;margin:6px 0;font-size:.8rem}
+.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px;line-height:1.3}
+.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:4px}
+.sol h3{font-size:1rem}.sol h4{font-size:.92rem;color:var(--accent2)}
+.sol p{margin:5px 0}.sol blockquote{border-left:4px solid var(--accent2);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;background:rgba(30,27,75,.4);font-size:.88rem}
+.sol blockquote p{margin:2px 0}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem;line-height:1.6}
 .sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
 .sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
 .sol table{border-collapse:collapse;margin:8px 0;width:100%}
-.sol th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
-.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.82rem}
-.sol ul,.sol ol{margin:5px 0 5px 18px}
-.sol li{margin:2px 0}
+.sol th{background:var(--card2);padding:7px 10px;border:1px solid var(--border);font-size:.83rem;color:var(--accent)}
+.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.83rem}
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
 .sol strong{color:var(--warn)}
-.sol hr{border:none;border-top:1px solid var(--border);margin:12px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="title">Martian Programmer</div>
-<div class="subtitle"><span class="badge">Ternary Search</span> Tìm cực đại hàm unimodal — ICPC Vietnam Southern 2021</div>
+<div class="subtitle"><span class="badge">Ternary Search</span> <span class="badge">ICPC Vietnam Southern 2021</span> Tìm cực đại hàm unimodal — tối ưu phân bổ thời gian ngủ</div>
 
 <div class="tabs">
 <div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
@@ -99,256 +90,433 @@ canvas{border-radius:8px;display:block;margin:4px auto;max-width:100%}
 <div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
 </div>
 
-<!-- Tab 0: Simulation -->
+<!-- ===== Tab 0: Simulation ===== -->
 <div class="tc on" id="tc0">
 <div class="phases">
-<div class="phase-btn on" onclick="switchPhase(0)"><span class="num">1</span>Đề bài</div>
-<div class="phase-btn" onclick="switchPhase(1)"><span class="num">2</span>Brute Force</div>
-<div class="phase-btn" onclick="switchPhase(2)"><span class="num">3</span>Nhận xét</div>
-<div class="phase-btn" onclick="switchPhase(3)"><span class="num">4</span>Thuật toán</div>
-<div class="phase-btn" onclick="switchPhase(4)"><span class="num">5</span>Độ phức tạp</div>
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Brute Force</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Thuật toán</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Độ phức tạp</div>
 </div>
 
 <!-- Phase 0: Đề bài -->
 <div class="phase-panel on" id="ph0">
 <div class="p">
-<div class="pt">📋 Đề bài</div>
-<p style="font-size:.88rem">Trên Sao Hỏa, một ngày có <b>H</b> giờ. Nếu ngủ <b>s</b> giờ, hiệu suất làm việc theo hàm tuyến tính từng khúc:</p>
-<ul style="font-size:.85rem;margin:4px 0 4px 18px">
-<li>s = 0 → 0%</li>
-<li>s = H/6 → A%</li>
-<li>s = H/3 → 100%</li>
-<li>s > H/3 → vẫn 100%</li>
+<div class="pt">📋 Đề bài — Martian Programmer (ICPC Vietnam Southern 2021)</div>
+<p>Trên sao Hỏa, một ngày có <b>H</b> giờ. Lập trình viên Phidang cần quyết định <b>ngủ bao nhiêu giờ</b> để tối đa hóa lượng công việc trong ngày.</p>
+<p style="margin-top:6px"><b>Hiệu suất (performance)</b> phụ thuộc vào thời gian ngủ <code>s</code> theo hàm <b>tuyến tính từng khúc</b>:</p>
+<ul style="margin:6px 0 6px 18px;font-size:.88rem">
+<li>Ngủ <code>0</code> giờ → hiệu suất <code>0%</code> (không ngủ gì thì không làm được)</li>
+<li>Ngủ <code>H/6</code> giờ → hiệu suất <code>A%</code> (mốc nghiên cứu thứ nhất)</li>
+<li>Ngủ <code>H/3</code> giờ → hiệu suất <code>100%</code> (đạt hiệu suất tối đa)</li>
+<li>Ngủ hơn <code>H/3</code> giờ → hiệu suất vẫn <code>100%</code> (ngủ thêm không tăng thêm hiệu suất)</li>
 </ul>
-<p style="font-size:.88rem"><b>Lượng công việc</b> = (H − s) × performance(s) / 100</p>
-<p style="font-size:.88rem">Tìm <b>lượng công việc lớn nhất</b>.</p>
+<p>Giữa các mốc, hiệu suất tăng <b>tuyến tính</b> (nội suy đường thẳng).</p>
+<p style="margin-top:8px"><b>Lượng công việc</b> = thời gian làm việc × hiệu suất:</p>
+<p style="text-align:center;font-size:1.05rem;margin:8px 0"><code>work(s) = (H - s) × perf(s)</code></p>
+<p>Tìm giá trị <b>lớn nhất</b> của <code>work(s)</code> với <code>0 ≤ s ≤ H</code>.</p>
+<p style="margin-top:6px;font-size:.85rem;color:var(--txt2)"><b>Giới hạn:</b> 0 ≤ A ≤ 100, 1 ≤ H ≤ 10⁵. Sai số tương đối ≤ 10⁻⁶.</p>
 </div>
+
+<div class="p">
+<div class="pt">📈 Hàm Performance — tuyến tính từng khúc</div>
+<p style="font-size:.88rem">Kéo thanh trượt để thay đổi <code>A</code> và <code>H</code>, quan sát hình dạng hàm hiệu suất:</p>
 <div class="ctrls">
 <label>A = <b id="aVal">75</b>%</label>
 <input type="range" id="aSlider" min="0" max="100" value="75" oninput="updateA()">
-<label style="margin-left:12px">H = <b id="hVal">24</b></label>
-<input type="range" id="hSlider" min="1" max="120" value="24" oninput="updateH()">
+<label style="margin-left:12px">H = <b id="hVal">24</b> giờ</label>
+<input type="range" id="hSlider" min="6" max="120" value="24" oninput="updateH()">
 </div>
-<div class="pt" style="margin-top:8px">📈 Đồ thị Performance(s)</div>
 <canvas id="perfCanvas" width="700" height="220"></canvas>
-<div class="why teacher">Ngủ ít → hiệu suất thấp. Ngủ nhiều → hiệu suất cao nhưng thời gian làm việc ít. Vấn đề là tìm điểm cân bằng!</div>
+<p style="font-size:.85rem;color:var(--txt2)">Công thức chi tiết trên từng đoạn:</p>
+<ul style="margin:4px 0 4px 18px;font-size:.85rem">
+<li><b>Đoạn [0, H/6]:</b> <code>perf(s) = A × s / (H/6) = 6As/H</code></li>
+<li><b>Đoạn [H/6, H/3]:</b> <code>perf(s) = A + (100-A) × (s - H/6) / (H/6)</code></li>
+<li><b>Đoạn [H/3, H]:</b> <code>perf(s) = 100</code></li>
+</ul>
+</div>
+<div class="why teacher">Đây là bài toán <b>cân bằng (trade-off)</b>: ngủ nhiều → hiệu suất cao nhưng ít thời gian làm việc. Ngủ ít → nhiều thời gian nhưng hiệu suất thấp. Phải tìm điểm cân bằng tối ưu — đó chính là bài toán tối ưu hóa!</div>
+<div class="why insight">Lưu ý: đầu vào cho <code>A</code> có thể từ 0 đến 100. Khi <code>A = 100</code> thì hiệu suất đạt 100% ngay từ <code>H/6</code> giờ ngủ — điểm tối ưu sẽ dịch sang trái.</div>
 </div>
 
 <!-- Phase 1: Brute Force -->
 <div class="phase-panel" id="ph1">
 <div class="p">
 <div class="pt">🐢 Brute Force — Thử mọi giá trị s</div>
-<p style="font-size:.88rem">Duyệt s từ 0 đến H, bước nhỏ Δ = 0.01, tính work(s) = (H−s) × perf(s) / 100.</p>
+<p>Cách đơn giản nhất: duyệt <code>s</code> từ <code>0</code> đến <code>H</code> với bước nhỏ <code>Δ</code>, tính <code>work(s)</code> tại mỗi bước và lấy giá trị lớn nhất.</p>
+<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:monospace;font-size:.82rem;overflow-x:auto;margin:8px 0">maxWork = 0
+for s = 0 → H, step Δ:
+    p = performance(s)          // O(1) — tuyến tính từng khúc
+    w = (H - s) × p / 100
+    maxWork = max(maxWork, w)
+print(maxWork)</pre>
 </div>
+
+<div class="p">
+<div class="pt">📊 Phân tích độ phức tạp Brute Force</div>
+<table class="cx-table">
+<tr><th>Bước Δ</th><th>Số lần lặp</th><th>Độ chính xác</th><th>Với H = 10⁵</th></tr>
+<tr><td>0.01</td><td>H / 0.01 = 100H</td><td>10⁻²</td><td>10⁷</td></tr>
+<tr><td>0.0001</td><td>H / 10⁻⁴ = 10⁴ × H</td><td>10⁻⁴</td><td style="color:var(--err)">10⁹ ⚠️</td></tr>
+<tr><td>10⁻⁶</td><td>H × 10⁶</td><td>10⁻⁶</td><td style="color:var(--err)">10¹¹ ❌</td></tr>
+</table>
+</div>
+
 <div class="ctrls">
 <button class="btn primary" onclick="runBrute()">▶ Chạy Brute Force</button>
 <button class="btn sec" onclick="resetBrute()">↺ Reset</button>
 <span class="stat info" id="bruteRes"></span>
 </div>
 <canvas id="bruteCanvas" width="700" height="260"></canvas>
-<div class="why insight">Brute Force cần O(H / Δ) bước. Với Δ = 0.01, H = 24 → 2400 bước. Có cách nhanh hơn không?</div>
+<div class="log" id="bruteLog"><span class="log-e info">Nhấn ▶ để chạy mô phỏng Brute Force</span></div>
+
+<div class="why insight"><b>Tại sao không tối ưu?</b> Muốn chính xác 10⁻⁶ thì bước Δ phải rất nhỏ → số lần lặp lên tới 10¹¹. Hơn nữa, bước nhảy cố định chưa chắc rơi trúng đỉnh — có thể bỏ sót cực đại thực sự. Cần phương pháp <b>hội tụ nhanh</b> và <b>chính xác</b> hơn.</div>
+<div class="why teacher">Mỗi bước chỉ tốn O(1) vì hàm <code>perf(s)</code> tính trong O(1). Vấn đề nằm ở <b>số bước</b>, không phải chi phí mỗi bước.</div>
 </div>
 
 <!-- Phase 2: Nhận xét -->
 <div class="phase-panel" id="ph2">
 <div class="p">
-<div class="pt">🔍 Nhận xét — Hàm unimodal</div>
-<p style="font-size:.88rem">Hàm work(s) = (H − s) × perf(s) / 100 là <b>tích của hai hàm</b>:</p>
-<ul style="font-size:.85rem;margin:4px 0 4px 18px">
-<li><b>(H − s)</b> — hàm giảm tuyến tính</li>
-<li><b>perf(s)</b> — hàm tăng (theo từng khúc)</li>
+<div class="pt">🔍 Nhận xét — Tại sao hàm work(s) là unimodal?</div>
+<p>Hàm <code>work(s) = (H - s) × perf(s) / 100</code> là <b>tích của hai hàm</b>:</p>
+<ul style="margin:6px 0 6px 18px">
+<li><code>(H - s)</code> — hàm <b>giảm tuyến tính</b> theo <code>s</code> (thời gian làm việc giảm khi ngủ nhiều)</li>
+<li><code>perf(s)</code> — hàm <b>tăng</b> theo <code>s</code> (hiệu suất tăng khi ngủ nhiều, tới H/3 thì dừng)</li>
 </ul>
 </div>
-<canvas id="uniCanvas" width="700" height="280"></canvas>
-<div class="why key">Hàm work(s) <b>tăng rồi giảm</b> (unimodal — hàm lõm) → dùng <b>Ternary Search tìm cực đại</b>!</div>
-<div class="why teacher">Khác với bài Race Time (tìm cực tiểu), ở đây ta tìm <b>cực đại</b>. Khi so sánh f(u) và f(v), ta <b>loại phía có giá trị nhỏ hơn</b> — ngược lại so với tìm min!</div>
+
+<div class="p">
+<div class="pt">📐 Phân tích trên từng đoạn</div>
+<p><b>Đoạn [0, H/6]:</b></p>
+<p style="margin-left:16px"><code>work(s) = (H - s) × 6As / (100H)</code></p>
+<p style="margin-left:16px">→ Tích hai hàm tuyến tính = <b>hàm bậc 2</b> (parabol úp) → tăng rồi giảm</p>
+<p style="margin-top:6px"><b>Đoạn [H/6, H/3]:</b></p>
+<p style="margin-left:16px"><code>work(s) = (H - s) × [A + (100-A)(6s/H - 1)] / 100</code></p>
+<p style="margin-left:16px">→ Cũng là tích hai hàm tuyến tính = <b>hàm bậc 2</b> (parabol úp)</p>
+<p style="margin-top:6px"><b>Đoạn [H/3, H]:</b></p>
+<p style="margin-left:16px"><code>work(s) = (H - s) × 100 / 100 = H - s</code></p>
+<p style="margin-left:16px">→ Hàm <b>tuyến tính giảm</b>, giá trị lớn nhất tại <code>s = H/3</code></p>
+</div>
+
+<canvas id="uniCanvas" width="700" height="300"></canvas>
+
+<div class="why key"><b>Kết luận:</b> Hàm <code>work(s)</code> trên toàn bộ <code>[0, H]</code> có dạng <b>tăng rồi giảm</b> (unimodal). Hiệu suất tăng liên tục từ 0% đến 100% rồi giữ nguyên, trong khi thời gian làm giảm liên tục. Điểm cân bằng tối ưu nằm đâu đó trong <code>[0, H/3]</code> — sau <code>H/3</code>, hiệu suất không tăng thêm mà thời gian vẫn giảm → chỉ tệ hơn. Dùng <b>Ternary Search tìm cực đại</b>!</div>
+<div class="why teacher">Khác với bài Race Time (tìm <b>cực tiểu</b>), ở đây ta tìm <b>cực đại</b>. Khi so sánh <code>f(u)</code> và <code>f(v)</code>, ta <b>loại phía có giá trị nhỏ hơn</b> — logic so sánh <b>ngược lại</b> so với tìm min!</div>
+<div class="why insight"><b>Có thể giải bằng đạo hàm không?</b> Có! Vì hàm <code>work(s)</code> trên mỗi đoạn là bậc 2, ta có thể tính đỉnh parabol bằng công thức <code>s* = -b/(2a)</code>. Nhưng Ternary Search <b>tổng quát hơn</b> — không cần biết công thức cụ thể, chỉ cần biết hàm unimodal là áp dụng được.</div>
 </div>
 
 <!-- Phase 3: Thuật toán -->
 <div class="phase-panel" id="ph3">
 <div class="p">
-<div class="pt">⚡ Ternary Search — Tìm cực đại</div>
-<p style="font-size:.88rem">lo = 0, hi = H. Lặp 200 lần: chia [lo, hi] thành 3 phần, so sánh work(u) và work(v), <b>loại phía nhỏ hơn</b>.</p>
+<div class="pt">⚡ Ternary Search — Tìm cực đại (NGƯỢC so với tìm min!)</div>
+<p>Khởi tạo: <code>lo = 0</code>, <code>hi = H</code>. Lặp 200 lần:</p>
+<ol style="margin:6px 0 6px 18px;font-size:.88rem">
+<li>Chia <code>[lo, hi]</code> thành 3 phần bằng nhau: <code>u = lo + (hi-lo)/3</code>, <code>v = hi - (hi-lo)/3</code></li>
+<li>Tính <code>work(u)</code> và <code>work(v)</code></li>
+<li>So sánh — <b>NGƯỢC với tìm cực tiểu</b>:
+  <ul style="margin:4px 0 4px 18px">
+  <li><code>work(u) < work(v)</code> → cực đại nằm ở phía <code>v</code> (phía lớn hơn) → <code>lo = u</code> (loại phần trái)</li>
+  <li><code>work(u) ≥ work(v)</code> → cực đại nằm ở phía <code>u</code> (phía lớn hơn) → <code>hi = v</code> (loại phần phải)</li>
+  </ul>
+</li>
+</ol>
 </div>
+
+<div class="why teacher"><b>Tại sao so sánh ngược?</b> Với tìm cực <b>tiểu</b>: <code>f(u) > f(v)</code> → loại phải (phía <code>u</code> lớn hơn, min không ở đó). Với tìm cực <b>đại</b>: <code>f(u) < f(v)</code> → loại trái (phía <code>u</code> nhỏ hơn, max không ở đó). Nhớ: <b>luôn loại phía có giá trị "xấu" hơn</b>!</div>
+
+<div class="why key"><b>Tại sao lặp 200 lần là đủ?</b> Sau mỗi lần lặp, đoạn <code>[lo, hi]</code> giảm còn <code>2/3</code>. Sau 200 lần: <code>(2/3)^200 ≈ 10⁻³⁵</code> — sai số nhỏ hơn <code>10⁻⁶</code> rất nhiều, thừa đủ cho bài này.</div>
+
 <div class="ctrls">
-<button class="btn primary" id="tsRunBtn" onclick="runTS()">▶ Chạy Ternary Search</button>
-<button class="btn sec" id="tsStepBtn" onclick="stepTS()" disabled>⏭ Bước tiếp</button>
-<button class="btn sec" id="tsAutoBtn" onclick="autoTS()" disabled>⏩ Tự động</button>
+<button class="btn primary" id="tsRunBtn" onclick="runTS()">▶ Bắt đầu</button>
+<button class="btn primary" id="tsStepBtn" onclick="stepTS()" disabled>⏭ Bước tiếp</button>
+<button class="btn primary" id="tsAutoBtn" onclick="autoTS()" disabled>⏩ Tự động</button>
 <button class="btn sec" onclick="resetTS()">↺ Reset</button>
 <span class="stat ok" id="tsRes"></span>
 </div>
 <canvas id="tsCanvas" width="700" height="260"></canvas>
-<div class="log" id="tsLog"><span class="log-e info">Nhấn ▶ để chạy</span></div>
+<div class="log" id="tsLog"><span class="log-e info">Nhấn ▶ để bắt đầu Ternary Search tìm cực đại</span></div>
+
+<div class="p" style="margin-top:10px">
+<div class="pt">📋 Trace mẫu — A = 75, H = 24</div>
+<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:monospace;font-size:.8rem;overflow-x:auto;line-height:1.6">H/6 = 4, H/3 = 8
+
+--- Bước 1: lo=0.000, hi=24.000 ---
+  u = 8.000, v = 16.000
+  work(8): perf=100%, time=16 → 16 × 100 = 1600.00
+  work(16): perf=100%, time=8 → 8 × 100 = 800.00
+  work(u) > work(v) → hi = v = 16.000
+
+--- Bước 2: lo=0.000, hi=16.000 ---
+  u = 5.333, v = 10.667
+  work(5.333): perf = 75 + 25 × (6×5.333/24 - 1) = 83.33%
+               time = 18.667 → 18.667 × 83.33 = 1555.56
+  work(10.667): perf = 100%, time = 13.333 → 1333.33
+  work(u) > work(v) → hi = v = 10.667
+
+--- Bước 3: lo=0.000, hi=10.667 ---
+  u = 3.556, v = 7.111
+  work(3.556): perf = 6×75×3.556/24 = 66.67%
+               time = 20.444 → 20.444 × 66.67 = 1362.96
+  work(7.111): perf = 75 + 25 × (6×7.111/24 - 1) = 94.44%
+               time = 16.889 → 16.889 × 94.44 = 1595.06
+  work(u) < work(v) → lo = u = 3.556
+
+...tiếp tục hội tụ → s* ≈ 8.000 (= H/3)
+
+→ Kết quả: max work = (24-8) × 100 = 1600.00 ✓</pre>
+</div>
+<div class="why insight">Với A = 75 < 100, điểm tối ưu gần <code>H/3 = 8</code>. Khi <code>A = 100</code> thì hiệu suất đạt 100% sớm hơn (tại H/6), nên điểm tối ưu dịch về <code>H/6</code> → work(H/6) = (24-4) × 100 = 2000.</div>
 </div>
 
 <!-- Phase 4: Độ phức tạp -->
 <div class="phase-panel" id="ph4">
 <div class="p">
-<div class="pt">📊 So sánh độ phức tạp</div>
+<div class="pt">📊 Phân tích độ phức tạp chi tiết</div>
 <table class="cx-table">
-<tr><th>Phương pháp</th><th>Số bước</th><th>Độ chính xác</th></tr>
-<tr><td>Brute Force Δ=0.01</td><td style="color:var(--err)">H / Δ = hàng nghìn</td><td>10⁻²</td></tr>
-<tr><td>Brute Force Δ=10⁻⁶</td><td style="color:var(--err)">H × 10⁶ = hàng triệu</td><td>10⁻⁶</td></tr>
-<tr><td style="color:var(--ok);font-weight:700">Ternary Search</td><td style="color:var(--ok);font-weight:700">200 bước</td><td>10⁻³⁵</td></tr>
+<tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>Vòng lặp Ternary Search</td><td>200 lần (cố định)</td><td>Chọn 200 để sai số ≤ 10⁻³⁵</td></tr>
+<tr><td>Hàm work(s)</td><td>O(1)</td><td>Chỉ tính perf(s) rồi nhân — không phụ thuộc input</td></tr>
+<tr><td><b>Tổng mỗi test</b></td><td><b>O(200) = O(1)</b></td><td>Hằng số — cực kỳ nhanh</td></tr>
 </table>
 </div>
-<canvas id="cxCanvas" width="700" height="180"></canvas>
-<div class="why key">Ternary Search chỉ cần <b>200 bước</b> cố định, đạt độ chính xác cực cao. Mỗi bước giảm đoạn tìm kiếm 1/3 → sau 200 bước: (2/3)²⁰⁰ ≈ 10⁻³⁵</div>
+
+<div class="p">
+<div class="pt">⚡ So sánh tốc độ</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Số bước</th><th>Độ chính xác</th><th>H = 10⁵</th><th>Kết quả</th></tr>
+<tr><td>Brute Force Δ=0.01</td><td style="color:var(--warn)">~10⁷</td><td>10⁻²</td><td>~10⁷</td><td>⚠️ Sai số lớn</td></tr>
+<tr><td>Brute Force Δ=10⁻⁶</td><td style="color:var(--err)">~10¹¹</td><td>10⁻⁶</td><td style="color:var(--err)">~10¹¹</td><td>❌ TLE</td></tr>
+<tr><td style="color:var(--ok);font-weight:700">Ternary Search</td><td style="color:var(--ok);font-weight:700">200</td><td style="color:var(--ok)">10⁻³⁵</td><td style="color:var(--ok);font-weight:700">200</td><td>✅ AC</td></tr>
+<tr><td>Giải tích (đạo hàm)</td><td>O(1)</td><td>Chính xác</td><td>O(1)</td><td>✅ AC</td></tr>
+</table>
+</div>
+<canvas id="cxCanvas" width="700" height="200"></canvas>
+<div class="why key">Ternary Search chỉ cần <b>200 bước</b> cố định, đạt độ chính xác cực cao (10⁻³⁵). Vượt trội hơn Brute Force cả về <b>tốc độ</b> lẫn <b>độ chính xác</b>.</div>
+<div class="why teacher">Bài này cũng có thể giải bằng đạo hàm — tính đỉnh parabol trên mỗi đoạn. Nhưng Ternary Search <b>tổng quát hơn</b>: không cần biết công thức, chỉ cần biết hàm unimodal. Trong contest, dùng Ternary Search an toàn hơn — ít sai sót khi code!</div>
 </div>
 </div>
 
-<!-- Tab 1: Pseudocode -->
+<!-- ===== Tab 1: Pseudocode ===== -->
 <div class="tc" id="tc1">
 <div class="p">
-<div class="pt">📝 Mã giả — Ternary Search tìm cực đại</div>
-<div class="why teacher">Chú ý: tìm <b>cực đại</b> → so sánh <b>ngược</b> so với tìm cực tiểu. Loại phía có giá trị <b>nhỏ hơn</b>!</div>
-</div>
-<div class="pseudo" id="pseudoCode"></div>
-
-<div class="p" style="margin-top:14px">
-<div class="pt">📝 Hàm performance(s) — Tuyến tính từng khúc</div>
+<div class="pt">📝 Mã giả — Hàm Performance (tuyến tính từng khúc)</div>
+<div class="why teacher">Hàm performance có <b>3 đoạn</b>: tuyến tính từ 0% đến A% (đoạn 1), tuyến tính từ A% đến 100% (đoạn 2), và hằng số 100% (đoạn 3). Phải code đúng các mốc <code>H/6</code> và <code>H/3</code>!</div>
 </div>
 <div class="pseudo" id="pseudoPerf"></div>
+
+<div class="p" style="margin-top:14px">
+<div class="pt">📝 Mã giả — Ternary Search tìm CỰC ĐẠI</div>
+<div class="why key">Chú ý dòng so sánh: <code>work(u) < work(v)</code> → <code>lo = u</code>. Đây là <b>ngược với tìm cực tiểu</b> (ở Race Time: <code>f(u) > f(v)</code> → <code>lo = u</code>). Nhớ: luôn <b>loại phía xấu hơn</b> — tìm max thì loại phía nhỏ, tìm min thì loại phía lớn.</div>
+</div>
+<div class="pseudo" id="pseudoTS"></div>
+
+<div class="ctrls" style="margin-top:10px">
+<button class="btn primary" onclick="pseudoStep()">⏭ Bước tiếp</button>
+<button class="btn primary" onclick="pseudoAuto()">⏩ Tự động</button>
+<button class="btn sec" onclick="pseudoReset()">↺ Reset</button>
+<span class="stat info" id="pseudoInfo"></span>
 </div>
 
-<!-- Tab 2: Solution -->
-<div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
+<div class="p" style="margin-top:14px">
+<div class="pt">☕ Mã Java hoàn chỉnh</div>
+<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:monospace;font-size:.82rem;overflow-x:auto;line-height:1.6"><span style="color:#22c55e">// Hàm hiệu suất — tuyến tính từng khúc</span>
+<span style="color:#38bdf8">double</span> perf(<span style="color:#38bdf8">double</span> s, <span style="color:#38bdf8">double</span> H, <span style="color:#38bdf8">double</span> A) {
+    <span style="color:#c084fc">if</span> (s <= H / 6.0)
+        <span style="color:#c084fc">return</span> 6.0 * A * s / H;        <span style="color:#22c55e">// 0% → A%</span>
+    <span style="color:#c084fc">else if</span> (s <= H / 3.0)
+        <span style="color:#c084fc">return</span> A + (100.0 - A) * (6.0 * s / H - 1.0);  <span style="color:#22c55e">// A% → 100%</span>
+    <span style="color:#c084fc">else</span>
+        <span style="color:#c084fc">return</span> 100.0;                   <span style="color:#22c55e">// giữ nguyên 100%</span>
+}
+
+<span style="color:#22c55e">// Hàm lượng công việc</span>
+<span style="color:#38bdf8">double</span> work(<span style="color:#38bdf8">double</span> s, <span style="color:#38bdf8">double</span> H, <span style="color:#38bdf8">double</span> A) {
+    <span style="color:#c084fc">return</span> (H - s) * perf(s, H, A);  <span style="color:#22c55e">// không chia 100 theo đề</span>
+}
+
+<span style="color:#22c55e">// Ternary Search tìm CỰC ĐẠI</span>
+<span style="color:#38bdf8">double</span> lo = 0, hi = H;
+<span style="color:#c084fc">for</span> (<span style="color:#38bdf8">int</span> step = 0; step < 200; step++) {
+    <span style="color:#38bdf8">double</span> u = (2.0 * lo + hi) / 3.0;
+    <span style="color:#38bdf8">double</span> v = (lo + 2.0 * hi) / 3.0;
+    <span style="color:#c084fc">if</span> (work(u) < work(v))  <span style="color:#22c55e">// ⚠️ TÌM MAX: loại phía NHỎ</span>
+        lo = u;
+    <span style="color:#c084fc">else</span>
+        hi = v;
+}
+System.out.printf(<span style="color:#fcd34d">"%.8f"</span>, work(lo));</pre>
 </div>
+</div>
+
+<!-- ===== Tab 2: Solution ===== -->
+<div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
+
+</div><!-- .wrap -->
 
 <script>
-// ===== GLOBALS =====
+// ==================== GLOBALS ====================
 let A=75, H=24;
 let tsState=null, tsTimer=null;
 
-function switchTab(i){
-  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
-  document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));
-  if(i===0)drawPerf();
-  if(i===2&&!document.getElementById('solContent').innerHTML)renderSol();
-}
-function switchPhase(i){
-  document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));
-  document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
-  if(i===0)drawPerf();
-  if(i===2)drawUni();
-}
-function updateA(){A=+document.getElementById('aSlider').value;document.getElementById('aVal').textContent=A;drawPerf();}
-function updateH(){H=+document.getElementById('hSlider').value;document.getElementById('hVal').textContent=H;drawPerf();}
-
-// ===== MATH =====
 function perf(s){
   if(s<=0)return 0;
   if(s<=H/6)return A*s/(H/6);
   if(s<=H/3)return A+(100-A)*(s-H/6)/(H/6);
   return 100;
 }
-function work(s){return(H-s)*perf(s)/100;}
+function work(s){return(H-s)*perf(s);}
 
-// ===== DRAWING HELPERS =====
-function setupAxes(ctx,W,He,pad,xLabel,yLabel){
-  ctx.clearRect(0,0,W,He);
-  ctx.strokeStyle='#475569';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,He-pad.b);ctx.lineTo(W-pad.r,He-pad.b);ctx.stroke();
-  ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';
-  ctx.textAlign='center';ctx.fillText(xLabel,W/2,He-3);
-  ctx.save();ctx.translate(12,He/2);ctx.rotate(-Math.PI/2);ctx.fillText(yLabel,0,0);ctx.restore();
+// ==================== TABS ====================
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));
+  if(i===0)drawPerf();if(i===1){renderPseudo();pseudoReset();}if(i===2)renderSol();
 }
 
-// ===== PHASE 0: Performance graph =====
+function setPhase(p){
+  document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===p));
+  document.querySelectorAll('.phase-panel').forEach((b,j)=>b.classList.toggle('on',j===p));
+  if(p===0)drawPerf();if(p===2)drawUni();if(p===4)drawCX();
+}
+
+function updateA(){A=+document.getElementById('aSlider').value;document.getElementById('aVal').textContent=A;drawPerf();}
+function updateH(){H=+document.getElementById('hSlider').value;document.getElementById('hVal').textContent=H;drawPerf();}
+
+// ==================== DRAWING HELPERS ====================
+function setupAxes(ctx,W,He,pd,xL,yL){
+  ctx.clearRect(0,0,W,He);
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pd.l,pd.t);ctx.lineTo(pd.l,He-pd.b);ctx.lineTo(W-pd.r,He-pd.b);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';
+  ctx.textAlign='center';ctx.fillText(xL,W/2,He-3);
+  ctx.save();ctx.translate(12,He/2);ctx.rotate(-Math.PI/2);ctx.fillText(yL,0,0);ctx.restore();
+}
+
+// ==================== PHASE 0: Performance graph ====================
 function drawPerf(){
   const cv=document.getElementById('perfCanvas'),W=700,He=220;cv.width=W;cv.height=He;
   const ctx=cv.getContext('2d'),pd={l:50,r:20,t:20,b:35};
-  setupAxes(ctx,W,He,pd,'Thoi gian ngu s (gio)','Performance %');
+  setupAxes(ctx,W,He,pd,'Thoi gian ngu s','Performance %');
   const xs=(W-pd.l-pd.r)/H, ys=(He-pd.t-pd.b)/110;
   const tx=s=>pd.l+s*xs, ty=p=>He-pd.b-p*ys;
   // Grid
   ctx.strokeStyle='rgba(71,85,105,.3)';ctx.lineWidth=1;
   for(let p=0;p<=100;p+=25){ctx.beginPath();ctx.moveTo(pd.l,ty(p));ctx.lineTo(W-pd.r,ty(p));ctx.stroke();ctx.fillStyle='#64748b';ctx.font='9px sans-serif';ctx.textAlign='right';ctx.fillText(p+'%',pd.l-5,ty(p)+3);}
-  // X labels
+  // X marks
   ctx.textAlign='center';
-  const marks=[0,H/6,H/3,H/2,H];
-  marks.forEach(m=>{ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.fillText(m===H/6?'H/6':m===H/3?'H/3':m===H/2?'H/2':m,tx(m),He-pd.b+13);ctx.strokeStyle='rgba(71,85,105,.4)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(m),pd.t);ctx.lineTo(tx(m),He-pd.b);ctx.stroke();ctx.setLineDash([]);});
-  // Performance curve
+  const marks=[0,H/6,H/3,H];
+  marks.forEach(m=>{ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.fillText(m===H/6?'H/6='+Math.round(m*100)/100:m===H/3?'H/3='+Math.round(m*100)/100:m,tx(m),He-pd.b+13);ctx.strokeStyle='rgba(71,85,105,.4)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(tx(m),pd.t);ctx.lineTo(tx(m),He-pd.b);ctx.stroke();ctx.setLineDash([]);});
+  // Fill
+  ctx.fillStyle='rgba(56,189,248,.06)';ctx.beginPath();ctx.moveTo(tx(0),ty(0));
+  for(let s=0;s<=H;s+=H/500)ctx.lineTo(tx(s),ty(perf(s)));
+  ctx.lineTo(tx(H),ty(0));ctx.closePath();ctx.fill();
+  // Curve
   ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();
   for(let s=0;s<=H;s+=H/500){const p=perf(s);s===0?ctx.moveTo(tx(s),ty(p)):ctx.lineTo(tx(s),ty(p));}ctx.stroke();
   // Key points
   const pts=[{s:0,p:0,l:'0%'},{s:H/6,p:A,l:A+'%'},{s:H/3,p:100,l:'100%'}];
   pts.forEach(pt=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(pt.s),ty(pt.p),5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fcd34d';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(pt.l,tx(pt.s),ty(pt.p)-10);});
-  // Shaded work region
-  ctx.fillStyle='rgba(56,189,248,.06)';ctx.beginPath();ctx.moveTo(tx(0),ty(0));
-  for(let s=0;s<=H;s+=H/500)ctx.lineTo(tx(s),ty(perf(s)));
-  ctx.lineTo(tx(H),ty(0));ctx.closePath();ctx.fill();
 }
 
-// ===== PHASE 1: Brute Force =====
+// ==================== PHASE 1: Brute Force ====================
+let bruteAnim=null;
 function runBrute(){
+  resetBrute();
   const cv=document.getElementById('bruteCanvas'),W=700,He=260;cv.width=W;cv.height=He;
   const ctx=cv.getContext('2d'),pd={l:55,r:20,t:20,b:35};
-  let maxW=0,bestS=0;
-  const pts=[];
-  for(let s=0;s<=H;s+=0.01){const w=work(s);pts.push({s,w});if(w>maxW){maxW=w;bestS=s;}}
-  const xs=(W-pd.l-pd.r)/H,ys=(He-pd.t-pd.b)/(maxW*1.1);
-  const tx=s=>pd.l+s*xs,ty=w=>He-pd.b-w*ys;
-  setupAxes(ctx,W,He,pd,'s (gio ngu)','work(s)');
-  // Grid
-  ctx.strokeStyle='rgba(71,85,105,.2)';ctx.lineWidth=1;
-  for(let s=0;s<=H;s+=H>50?10:2){ctx.beginPath();ctx.moveTo(tx(s),pd.t);ctx.lineTo(tx(s),He-pd.b);ctx.stroke();ctx.fillStyle='#64748b';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(s,tx(s),He-pd.b+13);}
-  // Points
-  ctx.fillStyle='rgba(56,189,248,.3)';
-  pts.forEach(p=>{ctx.beginPath();ctx.arc(tx(p.s),ty(p.w),1.2,0,Math.PI*2);ctx.fill();});
-  // Peak
-  ctx.fillStyle='var(--ok)';ctx.beginPath();ctx.arc(tx(bestS),ty(maxW),6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#86efac';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
-  ctx.fillText('max='+maxW.toFixed(2)+' tai s='+bestS.toFixed(2),tx(bestS),ty(maxW)-12);
-  document.getElementById('bruteRes').textContent='Max = '+maxW.toFixed(4)+' | s* = '+bestS.toFixed(4)+' | '+pts.length+' buoc';
+  const log=document.getElementById('bruteLog');log.innerHTML='';
+  let maxW=0,bestS=0;const pts=[];
+  let step=0;const totalSteps=120;
+  bruteAnim=setInterval(()=>{
+    if(step>totalSteps){clearInterval(bruteAnim);
+      log.innerHTML+=`<span class="log-e ok">✅ max work = ${maxW.toFixed(2)} tại s = ${bestS.toFixed(2)} (${totalSteps} bước)</span>`;
+      document.getElementById('bruteRes').textContent=`max=${maxW.toFixed(2)} s*=${bestS.toFixed(2)}`;
+      log.scrollTop=log.scrollHeight;return;}
+    const s=step*H/totalSteps;const w=work(s);pts.push({s,w});
+    if(w>maxW){maxW=w;bestS=s;}
+    // Draw
+    ctx.clearRect(0,0,W,He);
+    const mx=maxW*1.15||1;const xs=(W-pd.l-pd.r)/H,ys=(He-pd.t-pd.b)/mx;
+    const tx=v=>pd.l+v*xs,ty=v=>He-pd.b-v*ys;
+    setupAxes(ctx,W,He,pd,'s (gio ngu)','work(s)');
+    // Points
+    ctx.fillStyle='rgba(56,189,248,.4)';
+    pts.forEach(p=>{ctx.beginPath();ctx.arc(tx(p.s),ty(p.w),2,0,Math.PI*2);ctx.fill();});
+    // Current
+    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(s),ty(w),5,0,Math.PI*2);ctx.fill();
+    // Best so far
+    ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(tx(bestS),ty(maxW),6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#86efac';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`max=${maxW.toFixed(1)}`,tx(bestS),ty(maxW)-12);
+    // Scan line
+    ctx.strokeStyle='rgba(255,255,255,.3)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(tx(s),pd.t);ctx.lineTo(tx(s),He-pd.b);ctx.stroke();ctx.setLineDash([]);
+    if(step%20===0)log.innerHTML+=`<span class="log-e info">s=${s.toFixed(1)} → work=${w.toFixed(1)} | max so far=${maxW.toFixed(1)}</span>`;
+    log.scrollTop=log.scrollHeight;
+    step++;
+  },50);
 }
-function resetBrute(){
-  const cv=document.getElementById('bruteCanvas');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
-  document.getElementById('bruteRes').textContent='';
-}
+function resetBrute(){if(bruteAnim)clearInterval(bruteAnim);document.getElementById('bruteLog').innerHTML='<span class="log-e info">Nhấn ▶ để chạy</span>';document.getElementById('bruteRes').textContent='';}
 
-// ===== PHASE 2: Unimodal observation =====
+// ==================== PHASE 2: Unimodal observation ====================
 function drawUni(){
-  const cv=document.getElementById('uniCanvas'),W=700,He=280;cv.width=W;cv.height=He;
+  const cv=document.getElementById('uniCanvas'),W=700,He=300;cv.width=W;cv.height=He;
   const ctx=cv.getContext('2d'),pd={l:55,r:20,t:30,b:40};
   let maxW=0,bestS=0;
   for(let s=0;s<=H;s+=0.01){const w=work(s);if(w>maxW){maxW=w;bestS=s;}}
   const xs=(W-pd.l-pd.r)/H,ys=(He-pd.t-pd.b)/(maxW*1.15);
   const tx=s=>pd.l+s*xs,ty=w=>He-pd.b-w*ys;
   setupAxes(ctx,W,He,pd,'s (gio ngu)','work(s)');
-  // Fill under curve
+  // Fill
   ctx.fillStyle='rgba(129,140,248,.06)';ctx.beginPath();ctx.moveTo(tx(0),ty(0));
   for(let s=0;s<=H;s+=H/500)ctx.lineTo(tx(s),ty(work(s)));
   ctx.lineTo(tx(H),ty(0));ctx.closePath();ctx.fill();
-  // Work curve
-  ctx.strokeStyle='#818cf8';ctx.lineWidth=3;ctx.beginPath();
-  for(let s=0;s<=H;s+=H/500){const w=work(s);s===0?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
-  // Increasing arrow
+  // Three segments with different colors
+  // Segment 1: [0, H/6]
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.beginPath();
+  for(let s=0;s<=H/6;s+=H/600){const w=work(s);s===0?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
+  // Segment 2: [H/6, H/3]
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.beginPath();
+  for(let s=H/6;s<=H/3;s+=H/600){const w=work(s);s<=H/6+0.01?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
+  // Segment 3: [H/3, H]
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.beginPath();
+  for(let s=H/3;s<=H;s+=H/600){const w=work(s);s<=H/3+0.01?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
+  // Segment markers
+  ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(255,255,255,.2)';
+  ctx.beginPath();ctx.moveTo(tx(H/6),pd.t);ctx.lineTo(tx(H/6),He-pd.b);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(tx(H/3),pd.t);ctx.lineTo(tx(H/3),He-pd.b);ctx.stroke();
+  ctx.setLineDash([]);
+  // Labels
+  ctx.font='9px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='#ef4444';ctx.fillText('Doan 1: bac 2',tx(H/12),pd.t+12);
+  ctx.fillStyle='#f59e0b';ctx.fillText('Doan 2: bac 2',tx(H/4),pd.t+12);
+  ctx.fillStyle='#22c55e';ctx.fillText('Doan 3: tuyen tinh giam',tx(H*2/3),pd.t+12);
+  // X labels
+  ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';
+  ctx.fillText('H/6='+Math.round(H/6*100)/100,tx(H/6),He-pd.b+13);
+  ctx.fillText('H/3='+Math.round(H/3*100)/100,tx(H/3),He-pd.b+13);
+  // Arrows
   const aS1=bestS*0.3,aS2=bestS*0.7;
-  ctx.strokeStyle='#22c55e';ctx.lineWidth=2;ctx.setLineDash([5,3]);
-  ctx.beginPath();ctx.moveTo(tx(aS1),ty(work(aS1)));ctx.lineTo(tx(aS2),ty(work(aS2)));ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#22c55e';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-  ctx.fillText('↗ Tang',tx((aS1+aS2)/2),ty(work((aS1+aS2)/2))-15);
-  // Decreasing arrow
-  const dS1=bestS*1.3,dS2=Math.min(bestS*1.8,H*0.9);
-  ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.setLineDash([5,3]);
-  ctx.beginPath();ctx.moveTo(tx(dS1),ty(work(dS1)));ctx.lineTo(tx(dS2),ty(work(dS2)));ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#ef4444';ctx.font='bold 10px sans-serif';
-  ctx.fillText('↘ Giam',tx((dS1+dS2)/2),ty(work((dS1+dS2)/2))-15);
-  // Peak marker
+  ctx.fillStyle='#22c55e';ctx.font='bold 11px sans-serif';
+  ctx.fillText('↗ TANG',tx((aS1+aS2)/2),ty(work((aS1+aS2)/2))-15);
+  const dS1=Math.min(bestS*1.5,H*0.6),dS2=Math.min(bestS*2,H*0.85);
+  ctx.fillStyle='#ef4444';
+  ctx.fillText('↘ GIAM',tx((dS1+dS2)/2),ty(work((dS1+dS2)/2))-15);
+  // Peak
   ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(tx(bestS),ty(maxW),7,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fcd34d';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
-  ctx.fillText('★ CUC DAI',tx(bestS),ty(maxW)-14);
-  ctx.font='10px sans-serif';ctx.fillText('s='+bestS.toFixed(2)+', work='+maxW.toFixed(2),tx(bestS),ty(maxW)+18);
-  // Label
+  ctx.fillStyle='#fcd34d';ctx.font='bold 12px sans-serif';
+  ctx.fillText('★ CUC DAI',tx(bestS),ty(maxW)-16);
+  ctx.font='10px sans-serif';
+  ctx.fillText('s*='+bestS.toFixed(2)+', work='+maxW.toFixed(1),tx(bestS),ty(maxW)+18);
+  // Legend
   ctx.fillStyle='#e2e8f0';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
-  ctx.fillText('work(s) = (H-s) x perf(s)/100',pd.l+5,pd.t-10);
+  ctx.fillText('work(s) = (H-s) x perf(s)',pd.l+5,pd.t-10);
 }
 
-// ===== PHASE 3: Ternary Search =====
+// ==================== PHASE 3: Ternary Search ====================
 function resetTS(){
   if(tsTimer)clearInterval(tsTimer);tsTimer=null;tsState=null;
-  document.getElementById('tsLog').innerHTML='<span class="log-e info">Nhan ▶ de chay</span>';
+  document.getElementById('tsLog').innerHTML='<span class="log-e info">Nhấn ▶ để bắt đầu</span>';
   document.getElementById('tsRes').textContent='';
   document.getElementById('tsRunBtn').disabled=false;
   document.getElementById('tsStepBtn').disabled=true;
@@ -358,7 +526,7 @@ function resetTS(){
 function runTS(){
   if(tsTimer)clearInterval(tsTimer);
   tsState={lo:0,hi:H,step:0,maxSteps:15,history:[]};
-  document.getElementById('tsLog').innerHTML='<span class="log-e info">Bat dau: lo=0, hi='+H+'</span>';
+  document.getElementById('tsLog').innerHTML='<span class="log-e info">Khoi tao: lo=0, hi='+H+'</span>';
   document.getElementById('tsRunBtn').disabled=true;
   document.getElementById('tsStepBtn').disabled=false;
   document.getElementById('tsAutoBtn').disabled=false;
@@ -366,31 +534,32 @@ function runTS(){
 }
 function stepTS(){
   if(!tsState||tsState.step>=tsState.maxSteps)return;
-  const st=tsState;
-  st.step++;
+  const st=tsState;st.step++;
   const u=st.lo+(st.hi-st.lo)/3, v=st.hi-(st.hi-st.lo)/3;
   const wu=work(u),wv=work(v);
   const log=document.getElementById('tsLog');
-  // Tìm cực đại: loại phía NHỎ hơn
+  // Tìm cực ĐẠI: loại phía NHỎ hơn
   if(wu<wv){
-    st.lo=u; // loại trái (nhỏ hơn)
-    log.innerHTML+=`<span class="log-e warn">#${st.step}: u=${u.toFixed(4)} w(u)=${wu.toFixed(2)} | v=${v.toFixed(4)} w(v)=${wv.toFixed(2)} → w(u)<w(v) → lo=u</span>`;
+    log.innerHTML+=`<span class="log-e warn">#${st.step}: lo=${st.lo.toFixed(3)} hi=${st.hi.toFixed(3)}</span>`;
+    log.innerHTML+=`<span class="log-e warn">  u=${u.toFixed(3)} w(u)=${wu.toFixed(1)} | v=${v.toFixed(3)} w(v)=${wv.toFixed(1)} → w(u)<w(v) → lo=u (loai trai)</span>`;
+    st.lo=u;
   } else {
+    log.innerHTML+=`<span class="log-e ok">#${st.step}: lo=${st.lo.toFixed(3)} hi=${st.hi.toFixed(3)}</span>`;
+    log.innerHTML+=`<span class="log-e ok">  u=${u.toFixed(3)} w(u)=${wu.toFixed(1)} | v=${v.toFixed(3)} w(v)=${wv.toFixed(1)} → w(u)>=w(v) → hi=v (loai phai)</span>`;
     st.hi=v;
-    log.innerHTML+=`<span class="log-e ok">#${st.step}: u=${u.toFixed(4)} w(u)=${wu.toFixed(2)} | v=${v.toFixed(4)} w(v)=${wv.toFixed(2)} → w(u)>=w(v) → hi=v</span>`;
   }
   st.history.push({lo:st.lo,hi:st.hi,u,v});
   if(st.step>=st.maxSteps){
     const best=work(st.lo);
-    log.innerHTML+=`<span class="log-e ok">✅ max ≈ ${best.toFixed(6)} tai s ≈ ${st.lo.toFixed(6)}</span>`;
-    document.getElementById('tsRes').textContent='Max = '+best.toFixed(4)+' | s* = '+st.lo.toFixed(4);
+    log.innerHTML+=`<span class="log-e ok">✅ max ≈ ${best.toFixed(4)} tai s ≈ ${st.lo.toFixed(4)}</span>`;
+    document.getElementById('tsRes').textContent='Max='+best.toFixed(2)+' s*='+st.lo.toFixed(3);
     document.getElementById('tsStepBtn').disabled=true;
     document.getElementById('tsAutoBtn').disabled=true;
   }
   log.scrollTop=log.scrollHeight;
   drawTS();
 }
-function autoTS(){if(tsTimer)return;tsTimer=setInterval(()=>{if(!tsState||tsState.step>=tsState.maxSteps){clearInterval(tsTimer);tsTimer=null;return;}stepTS();},400);}
+function autoTS(){if(tsTimer)return;tsTimer=setInterval(()=>{if(!tsState||tsState.step>=tsState.maxSteps){clearInterval(tsTimer);tsTimer=null;return;}stepTS();},500);}
 
 function drawTS(){
   if(!tsState)return;
@@ -400,21 +569,22 @@ function drawTS(){
   const xs=(W-pd.l-pd.r)/H,ys=(He-pd.t-pd.b)/(maxW*1.1);
   const tx=s=>pd.l+s*xs,ty=w=>He-pd.b-w*ys;
   setupAxes(ctx,W,He,pd,'s','work(s)');
-  // Curve
-  ctx.strokeStyle='rgba(129,140,248,.4)';ctx.lineWidth=2;ctx.beginPath();
+  // Full curve (dim)
+  ctx.strokeStyle='rgba(129,140,248,.3)';ctx.lineWidth=2;ctx.beginPath();
   for(let s=0;s<=H;s+=H/500){const w=work(s);s===0?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
-  // Current bracket [lo, hi]
+  // Active region
   const st=tsState;
   ctx.fillStyle='rgba(56,189,248,.1)';ctx.fillRect(tx(st.lo),pd.t,tx(st.hi)-tx(st.lo),He-pd.t-pd.b);
-  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;
-  ctx.setLineDash([4,4]);
+  // lo/hi markers
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=2;ctx.setLineDash([4,4]);
   ctx.beginPath();ctx.moveTo(tx(st.lo),pd.t);ctx.lineTo(tx(st.lo),He-pd.b);ctx.stroke();
+  ctx.strokeStyle='#ef4444';
   ctx.beginPath();ctx.moveTo(tx(st.hi),pd.t);ctx.lineTo(tx(st.hi),He-pd.b);ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle='#38bdf8';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-  ctx.fillText('lo='+st.lo.toFixed(2),tx(st.lo),He-pd.b+13);
-  ctx.fillText('hi='+st.hi.toFixed(2),tx(st.hi),He-pd.b+13);
-  // u and v markers (last step)
+  ctx.fillStyle='#22c55e';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('lo='+st.lo.toFixed(2),tx(st.lo),He-pd.b+25);
+  ctx.fillStyle='#ef4444';ctx.fillText('hi='+st.hi.toFixed(2),tx(st.hi),He-pd.b+25);
+  // u and v
   if(st.history.length>0){
     const last=st.history[st.history.length-1];
     ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.5;
@@ -422,169 +592,276 @@ function drawTS(){
     ctx.beginPath();ctx.moveTo(tx(last.v),pd.t);ctx.lineTo(tx(last.v),He-pd.b);ctx.stroke();
     ctx.fillStyle='#f59e0b';ctx.font='9px sans-serif';
     ctx.fillText('u',tx(last.u),pd.t-4);ctx.fillText('v',tx(last.v),pd.t-4);
-    // Dots
+    // Dots on curve
     ctx.fillStyle='#f59e0b';
     ctx.beginPath();ctx.arc(tx(last.u),ty(work(last.u)),4,0,Math.PI*2);ctx.fill();
     ctx.beginPath();ctx.arc(tx(last.v),ty(work(last.v)),4,0,Math.PI*2);ctx.fill();
+    // Labels
+    ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText('w(u)='+work(last.u).toFixed(0),tx(last.u),ty(work(last.u))-8);
+    ctx.fillText('w(v)='+work(last.v).toFixed(0),tx(last.v),ty(work(last.v))-8);
   }
-  // Highlight active curve segment
+  // Bright active curve
   ctx.strokeStyle='#818cf8';ctx.lineWidth=3;ctx.beginPath();
-  for(let s=st.lo;s<=st.hi;s+=(st.hi-st.lo)/200){const w=work(s);s===st.lo?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
+  for(let s=st.lo;s<=st.hi;s+=(st.hi-st.lo)/200){const w=work(s);s<=st.lo+0.01?ctx.moveTo(tx(s),ty(w)):ctx.lineTo(tx(s),ty(w));}ctx.stroke();
 }
 
-// ===== PHASE 4: Complexity chart =====
+// ==================== PHASE 4: Complexity ====================
 function drawCX(){
-  const cv=document.getElementById('cxCanvas'),W=700,He=180;cv.width=W;cv.height=He;
+  const cv=document.getElementById('cxCanvas'),W=700,He=200;cv.width=W;cv.height=He;
   const ctx=cv.getContext('2d');
   const bars=[{l:'Brute Force\nΔ=0.01',v:2400,c:'#ef4444'},{l:'Brute Force\nΔ=10⁻⁶',v:24000000,c:'#f97316'},{l:'Ternary\nSearch',v:200,c:'#22c55e'}];
   const maxV=Math.log10(bars[1].v+1);
   const bw=120,gap=60,startX=(W-bars.length*(bw+gap)+gap)/2;
   bars.forEach((b,i)=>{
     const x=startX+i*(bw+gap);
-    const h=Math.log10(b.v+1)/maxV*(He-60);
-    ctx.fillStyle=b.c;ctx.globalAlpha=.7;
-    ctx.fillRect(x,He-30-h,bw,h);
-    ctx.globalAlpha=1;ctx.strokeStyle=b.c;ctx.lineWidth=1.5;ctx.strokeRect(x,He-30-h,bw,h);
-    ctx.fillStyle='#e2e8f0';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
-    ctx.fillText(b.v>=1e6?(b.v/1e6).toFixed(0)+'M':b.v.toLocaleString(),x+bw/2,He-30-h-8);
+    const h=Math.log10(b.v+1)/maxV*(He-70);
+    ctx.fillStyle=b.c+'60';ctx.fillRect(x,He-30-h,bw,h);
+    ctx.strokeStyle=b.c;ctx.lineWidth=2;ctx.strokeRect(x,He-30-h,bw,h);
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+    ctx.fillText(b.v>=1e6?(b.v/1e6).toFixed(0)+'M':b.v.toLocaleString(),x+bw/2,He-30-h-10);
     const lines=b.l.split('\n');
     ctx.font='10px sans-serif';ctx.fillStyle='#94a3b8';
-    lines.forEach((ln,j)=>ctx.fillText(ln,x+bw/2,He-14+j*12));
+    lines.forEach((ln,j)=>ctx.fillText(ln,x+bw/2,He-14+j*13));
   });
+  ctx.fillStyle='#38bdf8';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+  ctx.fillText('200 buoc vs 24 trieu buoc — gap 120,000 lan!',W/2,25);
 }
 
-// ===== PSEUDOCODE =====
+// ==================== PSEUDOCODE ====================
+const PSEUDO_PERF=[
+  {code:'function performance(s, H, A):',cmt:''},
+  {code:'    if s <= 0:',cmt:''},
+  {code:'        return 0',cmt:'// khong ngu → 0%'},
+  {code:'    if s <= H/6:',cmt:'// doan 1: tuyen tinh 0% → A%'},
+  {code:'        return A * s / (H/6)',cmt:'// = 6*A*s / H'},
+  {code:'    if s <= H/3:',cmt:'// doan 2: tuyen tinh A% → 100%'},
+  {code:'        return A + (100-A) * (s - H/6) / (H/6)',cmt:''},
+  {code:'    return 100',cmt:'// ngu >= H/3 → giu nguyen 100%'},
+];
+const PSEUDO_TS=[
+  {code:'function work(s):',cmt:'// luong cong viec'},
+  {code:'    return (H - s) * performance(s)',cmt:''},
+  {code:'',cmt:''},
+  {code:'lo = 0, hi = H',cmt:'// khoi tao doan tim kiem'},
+  {code:'',cmt:''},
+  {code:'for step = 1 → 200:',cmt:'// 200 lan chat — sai so 10^-35'},
+  {code:'    u = lo + (hi - lo) / 3',cmt:'// diem 1/3'},
+  {code:'    v = hi - (hi - lo) / 3',cmt:'// diem 2/3'},
+  {code:'',cmt:''},
+  {code:'    // ⚠️ TIM CUC DAI: loai phia NHO hon',cmt:''},
+  {code:'    if work(u) < work(v):',cmt:'// u nho hon → cuc dai o phia v'},
+  {code:'        lo = u',cmt:'// loai phan trai'},
+  {code:'    else:',cmt:'// v nho hon → cuc dai o phia u'},
+  {code:'        hi = v',cmt:'// loai phan phai'},
+  {code:'',cmt:''},
+  {code:'return work(lo)',cmt:'// ≈ cuc dai'},
+];
+
+function esc(s){return s.replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function renderPseudo(){
-  const lines=[
-    {t:'<span class="cmt">// Hàm tính lượng công việc</span>'},
-    {t:'function work(s):'},
-    {t:'    return (H - s) * performance(s) / 100'},
-    {t:''},
-    {t:'<span class="cmt">// Ternary Search tìm CỰC ĐẠI</span>'},
-    {t:'lo = 0, hi = H'},
-    {t:''},
-    {t:'for step = 1 → 200:'},
-    {t:'    u = lo + (hi - lo) / 3'},
-    {t:'    v = hi - (hi - lo) / 3'},
-    {t:''},
-    {t:'    <span class="cmt">// ⚠️ TÌM MAX: loại phía NHỎ hơn</span>'},
-    {t:'    if work(u) < work(v):  <span class="cmt">// u nhỏ hơn → loại trái</span>'},
-    {t:'        lo = u'},
-    {t:'    else:                  <span class="cmt">// v nhỏ hơn → loại phải</span>'},
-    {t:'        hi = v'},
-    {t:''},
-    {t:'return work(lo)  <span class="cmt">// ≈ work(hi) ≈ cực đại</span>'},
-  ];
-  document.getElementById('pseudoCode').innerHTML=lines.map(l=>`<span class="line">${l.t||'&nbsp;'}</span>`).join('');
-
-  const perfLines=[
-    {t:'function performance(s):'},
-    {t:'    if s ≤ 0:'},
-    {t:'        return 0           <span class="cmt">// không ngủ → 0%</span>'},
-    {t:'    if s ≤ H/6:'},
-    {t:'        return A * s / (H/6)   <span class="cmt">// tuyến tính 0% → A%</span>'},
-    {t:'    if s ≤ H/3:'},
-    {t:'        return A + (100 - A) * (s - H/6) / (H/6)  <span class="cmt">// A% → 100%</span>'},
-    {t:'    return 100              <span class="cmt">// ngủ ≥ H/3 → 100%</span>'},
-  ];
-  document.getElementById('pseudoPerf').innerHTML=perfLines.map(l=>`<span class="line">${l.t}</span>`).join('');
+  document.getElementById('pseudoPerf').innerHTML=PSEUDO_PERF.map((p,i)=>`<div class="line" id="pperf${i}"><span class="ln">${p.code?i+1:''}</span><span class="code">${esc(p.code)}</span><span class="cmt">${esc(p.cmt)}</span></div>`).join('');
+  document.getElementById('pseudoTS').innerHTML=PSEUDO_TS.map((p,i)=>`<div class="line" id="pts${i}"><span class="ln">${p.code?i+1:''}</span><span class="code">${esc(p.code)}</span><span class="cmt">${esc(p.cmt)}</span></div>`).join('');
 }
+let pseudoLine=-1;
+function pseudoHL(n){
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  if(n>=0&&n<PSEUDO_TS.length)document.getElementById('pts'+n).classList.add('hl');
+}
+function pseudoStep(){pseudoLine++;if(pseudoLine>=PSEUDO_TS.length)pseudoLine=0;pseudoHL(pseudoLine);document.getElementById('pseudoInfo').textContent=`Dong ${pseudoLine+1}/${PSEUDO_TS.length}`;}
+function pseudoReset(){pseudoLine=-1;renderPseudo();document.getElementById('pseudoInfo').textContent='';}
+let pseudoAutoIv=null;
+function pseudoAuto(){if(pseudoAutoIv)clearInterval(pseudoAutoIv);pseudoAutoIv=setInterval(()=>{pseudoStep();if(pseudoLine>=PSEUDO_TS.length-1)clearInterval(pseudoAutoIv);},600);}
 
-// ===== SOLUTION TAB =====
+// ==================== SOLUTION MARKDOWN ====================
 const SOL_MD=`
-# Martian Programmer — Ternary Search tìm cực đại
+# Bài 3 — Martian Programmer (ICPC Vietnam Southern 2021)
 
 ## 1. Đề bài
 
-Trên Sao Hỏa, một ngày có **H** giờ. Một lập trình viên ngủ **s** giờ, hiệu suất tuân theo hàm tuyến tính từng khúc:
+Trên sao Hỏa, một ngày có \`H\` giờ. Lập trình viên Phidang cần phân bổ thời gian ngủ để **tối đa hóa lượng công việc** trong ngày.
 
-- \`s = 0\` → hiệu suất \`0%\`
-- \`s = H/6\` → hiệu suất \`A%\`
-- \`s = H/3\` → hiệu suất \`100%\`
-- \`s > H/3\` → hiệu suất vẫn \`100%\`
+**Hiệu suất** phụ thuộc vào thời gian ngủ \`s\` (theo nghiên cứu):
+- Ngủ \`0\` giờ → hiệu suất \`0%\`
+- Ngủ \`H/6\` giờ → hiệu suất \`A%\`
+- Ngủ \`H/3\` giờ → hiệu suất \`100%\`
+- Từ \`0\` đến \`H/6\`: hiệu suất tăng **tuyến tính** từ \`0%\` đến \`A%\`
+- Từ \`H/6\` đến \`H/3\`: hiệu suất tăng **tuyến tính** từ \`A%\` đến \`100%\`
+- Từ \`H/3\` đến \`H\`: hiệu suất giữ nguyên \`100%\`
 
-**Lượng công việc** = \`(H − s) × performance(s) / 100\`
+**Lượng công việc** = thời gian làm việc × hiệu suất = \`(H - s) × perf(s)\`
 
-Tìm lượng công việc **lớn nhất** có thể.
+**Hỏi:** Lượng công việc tối đa?
 
----
+**Giới hạn:** \`0 ≤ A ≤ 100\`, \`1 ≤ H ≤ 10⁵\`. Sai số tương đối ≤ 10⁻⁶.
 
-## 2. Phân tích — Brute Force
-
-### Cách đơn giản: duyệt mọi giá trị s
+### Ví dụ
 
 \`\`\`
-max_work = 0
-for s = 0 → H, bước Δ:
-    w = (H - s) × perf(s) / 100
-    max_work = max(max_work, w)
+Test 1: A=75, H=24 → 1600.00000000
+Test 2: A=100, H=24 → 2000.00000000
+Test 3: A=77, H=123 → 8214.26086957
 \`\`\`
 
-| Thông số | Giá trị |
-|:--------:|:-------:|
-| Δ = 0.01 | ~ H/0.01 bước |
-| Δ = 10⁻⁶ | ~ H × 10⁶ bước |
-| Độ chính xác | phụ thuộc Δ |
+---
 
-> 💡 **Tại sao chậm?** Muốn chính xác hơn → Δ nhỏ hơn → nhiều bước hơn. Tradeoff giữa tốc độ và độ chính xác.
+## 2. Phân tích Brute Force
+
+Thử mọi giá trị \`s\` từ \`0\` đến \`H\` với bước nhỏ, tính lượng công việc:
+
+\`\`\`
+maxWork = 0
+for s = 0 → H, step 0.0001:
+    perf = tính hiệu suất tại s
+    work = (H - s) * perf
+    maxWork = max(maxWork, work)
+\`\`\`
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Duyệt s | O(H / step) = O(H × 10⁴) |
+| Tính work | O(1) |
+| **Tổng** | **O(10⁹)** |
+
+> 💡 **Tại sao không tối ưu?** Duyệt 10⁹ giá trị, chưa kể sai số do bước nhảy cố định. Muốn chính xác 10⁻⁶ thì cần bước 10⁻⁶ → 10¹¹ bước. Cần phương pháp hội tụ nhanh hơn.
 
 ---
 
-## 3. Nhận xét mấu chốt — Hàm unimodal
+## 3. Nhận xét mấu chốt — Hàm unimodal (tìm cực đại)
 
-Hàm \`work(s) = (H − s) × perf(s) / 100\` là **tích** của:
-- \`(H − s)\`: hàm **giảm** (thời gian làm việc giảm khi ngủ nhiều)
-- \`perf(s)\`: hàm **tăng** (hiệu suất tăng khi ngủ nhiều)
+### 3.1. Hiểu hàm hiệu suất
 
-> 🎯 **Nhận xét:** Tích của hàm giảm × hàm tăng tạo ra hàm **unimodal** (tăng rồi giảm) → dùng **Ternary Search tìm cực đại**!
+\`\`\`
+perf(s):
+  Nếu 0 ≤ s ≤ H/6:       perf = A × s / (H/6) = 6As/H
+  Nếu H/6 < s ≤ H/3:     perf = A + (100-A) × (s - H/6) / (H/6)
+                                = A + (100-A) × (6s/H - 1)
+  Nếu H/3 < s ≤ H:       perf = 100
+\`\`\`
 
-Giải thích trực quan:
-- **Ngủ quá ít** → hiệu suất thấp → work thấp
-- **Ngủ vừa phải** → cân bằng giữa thời gian và hiệu suất → **work cao nhất**
-- **Ngủ quá nhiều** → hiệu suất cao nhưng thời gian ít → work thấp
+### 3.2. Phân tích hàm work(s)
 
----
+\`\`\`
+work(s) = (H - s) × perf(s)
+\`\`\`
 
-## 4. Thuật toán — Ternary Search tìm cực đại
-
-> ⚠️ **Chú ý quan trọng:** Tìm **cực đại** → logic so sánh **ngược** so với tìm cực tiểu!
+> 🎯 **Nhận xét:** Trên mỗi đoạn, \`work(s)\` là **tích của hai hàm tuyến tính**:
+> - \`(H - s)\` giảm tuyến tính theo \`s\` (thời gian làm việc giảm khi ngủ nhiều)
+> - \`perf(s)\` tăng tuyến tính theo \`s\` (hiệu suất tăng khi ngủ nhiều)
 >
-> - Tìm min: loại phía có giá trị **lớn hơn**
-> - Tìm max: loại phía có giá trị **nhỏ hơn**
+> Tích hai hàm tuyến tính tạo thành **hàm bậc 2** (parabol úp) → unimodal trên mỗi đoạn!
+
+> 👨‍🏫 **Giảng viên:** "Đây là bài toán cân bằng: ngủ nhiều thì hiệu suất cao nhưng ít thời gian làm, ngủ ít thì nhiều thời gian nhưng hiệu suất thấp. Phải tìm điểm cân bằng tối ưu."
+
+Phân tích toàn cục:
+
+- **Đoạn [0, H/6]:** \`work(s)\` = \`(H-s) × 6As/H\` — parabol úp, tăng rồi giảm
+- **Đoạn [H/6, H/3]:** \`work(s)\` = \`(H-s) × perf(s)\` — parabol úp, tăng rồi giảm
+- **Đoạn [H/3, H]:** \`work(s)\` = \`(H-s) × 100\` — tuyến tính giảm, max tại \`s = H/3\`
+
+→ Toàn bộ hàm \`work(s)\` trên \`[0, H]\` có dạng **tăng rồi giảm** → dùng **Ternary Search tìm cực đại**!
+
+> 💡 **Tại sao toàn bộ hàm unimodal?** Vì hiệu suất tăng liên tục từ 0% đến 100% rồi giữ nguyên, trong khi thời gian làm giảm liên tục. Điểm cân bằng tối ưu nằm đâu đó trong \`[0, H/3]\` — sau \`H/3\`, hiệu suất không tăng thêm mà thời gian vẫn giảm → chỉ tệ hơn.
+
+---
+
+## 4. Thuật toán tối ưu — Ternary Search tìm cực đại
 
 \`\`\`
 lo = 0, hi = H
 
-for step = 1 → 200:
-    u = lo + (hi - lo) / 3
-    v = hi - (hi - lo) / 3
+for step: 1 → 200:
+    u = (2 * lo + hi) / 3
+    v = (lo + 2 * hi) / 3
 
-    if work(u) < work(v):     // u nhỏ hơn → cực đại KHÔNG ở bên trái u
+    if work(u) < work(v):       // tìm cực ĐẠI → loại phía nhỏ hơn
         lo = u
-    else:                     // v nhỏ hơn → cực đại KHÔNG ở bên phải v
+    else:
         hi = v
 
 return work(lo)
 \`\`\`
 
+> ⚠️ **Chú ý:** Khi tìm cực **đại** (khác với cực tiểu ở Race Time):
+> - \`work(u) < work(v)\` → cực đại ở phía \`v\` → \`lo = u\` (loại trái)
+> - \`work(u) > work(v)\` → cực đại ở phía \`u\` → \`hi = v\` (loại phải)
+>
+> **Ngược lại so với tìm cực tiểu!** Nhớ: luôn loại phía có giá trị "xấu" hơn.
+
+### Mã Java
+
+\`\`\`java
+double perf(double s, double H, double A) {
+    if (s <= H / 6.0)
+        return 6.0 * A * s / H;
+    else if (s <= H / 3.0)
+        return A + (100.0 - A) * (6.0 * s / H - 1.0);
+    else
+        return 100.0;
+}
+
+double work(double s, double H, double A) {
+    return (H - s) * perf(s, H, A);
+}
+
+// Ternary Search tìm CỰC ĐẠI
+double lo = 0, hi = H;
+for (int step = 0; step < 200; step++) {
+    double u = (2.0 * lo + hi) / 3.0;
+    double v = (lo + 2.0 * hi) / 3.0;
+    if (work(u) < work(v))   // ⚠️ tìm MAX → loại phía NHỎ
+        lo = u;
+    else
+        hi = v;
+}
+System.out.printf("%.8f", work(lo));
+\`\`\`
+
 ---
 
-## 5. Trace minh họa — A = 75, H = 24
+## 5. Trace minh họa
+
+### Test 1: A=75, H=24
 
 \`\`\`
-lo = 0.0000, hi = 24.0000
+H/6 = 4, H/3 = 8
 
-#1: u = 8.0000  w(u) = 1280.00 | v = 16.0000  w(v) = 1280.00  → hi = v
-#2: u = 5.3333  w(u) = 1244.44 | v = 10.6667  w(v) = 1422.22  → lo = u
-#3: u = 7.1111  w(u) = 1352.59 | v = 8.8889  w(v) = 1345.68   → hi = v
-#4: u = 6.5185  w(u) = 1310.73 | v = 7.7037  w(v) = 1363.95   → lo = u
-...
-#15: s ≈ 7.8585, work ≈ 1366.67
+--- Bước 1: lo=0, hi=24 ---
+  u = 8.000, v = 16.000
+  work(8): perf=100%, time=16 → 16 × 100 = 1600.00
+  work(16): perf=100%, time=8 → 8 × 100 = 800.00
+  work(u) > work(v) → hi = v = 16.000
 
-Kết quả: max work ≈ 1600.00 tại s ≈ 8.00 (= H/3)
+--- Bước 2: lo=0, hi=16 ---
+  u = 5.333, v = 10.667
+  work(5.333): perf = 75 + 25 × (6×5.333/24 - 1) = 83.33%
+               time = 18.667 → 18.667 × 83.33 = 1555.56
+  work(10.667): perf = 100%, time = 13.333 → 1333.33
+  work(u) > work(v) → hi = v = 10.667
+
+--- Bước 3: lo=0, hi=10.667 ---
+  u = 3.556, v = 7.111
+  work(3.556): perf = 6×75×3.556/24 = 66.67%
+               time = 20.444 → 20.444 × 66.67 = 1362.96
+  work(7.111): perf = 75 + 25 × (6×7.111/24 - 1) = 94.44%
+               time = 16.889 → 16.889 × 94.44 = 1595.06
+  work(u) < work(v) → lo = u = 3.556
+
+...tiếp tục hội tụ về s* ≈ 8.000 (= H/3)
+
+→ Kết quả: max work = (24-8) × 100 = 1600.00 ✓
 \`\`\`
 
-> 💡 **Nhận xét:** Với A = 75, điểm tối ưu gần H/3 = 8. Khi A thay đổi, điểm tối ưu cũng thay đổi.
+### Test 2: A=100, H=24
+
+\`\`\`
+Khi A=100: hiệu suất đạt 100% ngay tại s = H/6 = 4
+  → Từ s=4 trở đi, perf = 100%
+  → work(s) = (24 - s) × 100, giảm tuyến tính
+  → Max tại s = H/6 = 4: work = (24 - 4) × 100 = 2000 ✓
+
+Điểm tối ưu dịch sang trái khi A tăng!
+\`\`\`
 
 ---
 
@@ -592,48 +869,42 @@ Kết quả: max work ≈ 1600.00 tại s ≈ 8.00 (= H/3)
 
 | Thành phần | Chi phí |
 |:----------:|:-------:|
-| Ternary Search | 200 lần lặp |
+| Ternary Search | 200 lần lặp (cố định) |
 | Hàm work(s) | O(1) |
-| **Tổng** | **O(200) = O(1)** |
+| **Tổng** | **O(200)** mỗi test |
 
 ---
 
-## 7. So sánh tốc độ
+## 7. Bảng so sánh tốc độ
 
-| Phương pháp | Số bước | Độ chính xác |
-|:-----------:|:-------:|:------------:|
-| Brute Force Δ=0.01 | ~2400 | 10⁻² |
-| Brute Force Δ=10⁻⁶ | ~24×10⁶ | 10⁻⁶ |
-| **Ternary Search** | **200** | **10⁻³⁵** |
+| Phương pháp | Độ phức tạp | H=10⁵ | Kết quả |
+|:-----------:|:-----------:|:------:|:-------:|
+| Brute Force (step=10⁻⁴) | O(H × 10⁴) | ~10⁹ | ⚠️ Chậm |
+| Ternary Search | O(200) | 200 | ✅ AC |
+| Giải tích (đạo hàm) | O(1) | 1 | ✅ AC |
+
+> 💡 **Có thể giải bằng đạo hàm?** Có! Vì hàm work(s) trên mỗi đoạn là bậc 2, ta có thể tính đỉnh parabol bằng công thức. Nhưng Ternary Search tổng quát hơn — không cần biết công thức cụ thể, chỉ cần biết hàm unimodal.
 
 ---
 
 ## 8. Liên hệ
 
-- **Race Time** (cùng buổi): Ternary Search tìm **cực tiểu** — logic ngược lại
-- **Devu and his Brother**: Ternary Search trên **số nguyên** — cùng template nhưng khác xử lý biên
-- Bài toán thuộc dạng **tối ưu hóa hàm unimodal trên số thực** — template chuẩn 200 bước
+- Đây là bài **Ternary Search tìm cực đại** — ngược với Race Time (tìm cực tiểu).
+- Hàm mục tiêu là **tích hai đại lượng ngược chiều** (thời gian giảm × hiệu suất tăng) — pattern rất phổ biến trong tối ưu hóa.
+- Liên hệ với **Chia luồng mạng** (bài 6): cùng pattern tối ưu phân bổ tài nguyên.
+- Bài này từ **ICPC Vietnam Southern 2021** — đề thi khu vực, mức độ trung bình.
+- Lưu ý: đây là bài Ternary Search trên **số thực** (tương tự Race Time), không phải số nguyên.
 `;
 
+let solRendered=false;
 function renderSol(){
+  if(solRendered)return;solRendered=true;
   marked.setOptions({breaks:true,gfm:true,highlight:(code,lang)=>{if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;return hljs.highlightAuto(code).value;}});
   document.getElementById('solContent').innerHTML=marked.parse(SOL_MD);
 }
 
-// ===== INIT =====
-drawPerf();
-renderPseudo();
-// Draw CX when phase 4 is shown
-const origSP=switchPhase;
-const _switchPhase=switchPhase;
-window._origSwitchPhase=switchPhase;
-switchPhase=function(i){
-  document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));
-  document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
-  if(i===0)drawPerf();
-  if(i===2)drawUni();
-  if(i===4)drawCX();
-};
+// ==================== INIT ====================
+drawPerf();renderPseudo();
 </script>
 </body>
 </html>

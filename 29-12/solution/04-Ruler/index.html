@@ -21,7 +21,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
 .tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 0 10px 10px;padding:20px;min-height:500px}
 .tc.on{display:block}
-/* Phases */
 .phases{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
 .phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s;display:flex;align-items:center;gap:5px}
 .phase-btn:hover{border-color:var(--accent)}
@@ -29,7 +28,6 @@ body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans
 .phase-btn .num{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
 .phase-btn.on .num{background:rgba(0,0,0,.2)}
 .phase-panel{display:none}.phase-panel.on{display:block}
-/* Controls */
 .p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .pt{font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--accent);display:flex;align-items:center;gap:6px}
 .why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;line-height:1.6;position:relative;padding-left:36px}
@@ -46,7 +44,7 @@ input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);bor
 .btn.primary{background:var(--accent);color:#0f172a}.btn.primary:hover{opacity:.85}
 .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}.btn.sec:hover{background:var(--border)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:260px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
 .log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
 .log-e.ok{background:#052e16;color:#86efac}
 .log-e.fail{background:#450a0a;color:#fca5a5}
@@ -58,11 +56,9 @@ input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);bor
 .stat.fail{background:#450a0a;color:#fca5a5}
 .stat.info{background:#172554;color:#93c5fd}
 .stat.warn{background:#422006;color:#fcd34d}
-/* Complexity */
 .cx-table{width:100%;border-collapse:collapse;margin:8px 0}
 .cx-table th{background:var(--card2);padding:8px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
 .cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
-/* Pseudocode */
 .pseudo{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:2;overflow-x:auto}
 .pseudo .line{padding:1px 8px;border-radius:4px;transition:.3s}
 .pseudo .line.hl{background:rgba(56,189,248,.15);border-left:3px solid var(--accent)}
@@ -70,12 +66,12 @@ input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);bor
 .pseudo .kw{color:var(--accent)}
 .pseudo .fn{color:var(--accent2)}
 .pseudo .num{color:var(--warn)}
-/* Solution markdown */
 .sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px}
 .sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
 .sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:4px}
 .sol h3{font-size:1rem}.sol h4{font-size:.92rem;color:var(--accent2)}
 .sol p{margin:5px 0}.sol blockquote{border-left:4px solid var(--accent2);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;background:rgba(30,27,75,.4);font-size:.88rem}
+.sol blockquote p{margin:2px 0}
 .sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem;line-height:1.6}
 .sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
 .sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
@@ -85,6 +81,7 @@ input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);bor
 .sol ul,.sol ol{margin:5px 0 5px 20px}.sol li{margin:2px 0}
 .sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
 .sol strong{color:var(--warn)}
+.trace-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:10px 0;font-family:'Cascadia Code','Fira Code',monospace;font-size:.8rem;line-height:1.65;white-space:pre-wrap;overflow-x:auto}
 </style>
 </head>
 <body>
@@ -98,7 +95,7 @@ input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);bor
 <div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
 </div>
 
-<!-- TAB 0: Simulation -->
+<!-- ==================== TAB 0: Simulation ==================== -->
 <div class="tc on" id="tc0">
 <div class="phases">
 <div class="phase-btn on" onclick="switchPhase(0)"><span class="num">1</span>Đề bài</div>
@@ -108,162 +105,348 @@ input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);bor
 <div class="phase-btn" onclick="switchPhase(4)"><span class="num">5</span>Độ phức tạp</div>
 </div>
 
-<!-- Phase 1: Problem Statement -->
+<!-- ===== Phase 0: Problem Statement ===== -->
 <div class="phase-panel on" id="ph0">
 <div class="p">
 <div class="pt">📏 Thước bí mật thiếu số x</div>
-<p style="font-size:.88rem;margin:6px 0">Có một cây thước bí mật đang <b>thiếu</b> một số <code>x</code> (2 ≤ x ≤ 999).</p>
-<p style="font-size:.88rem;margin:4px 0">Khi đo vật có chiều dài <code>y</code>:</p>
+<p style="font-size:.88rem;margin:6px 0">Có một cây thước bí mật đang <b>thiếu</b> một số <code>x</code> (2 ≤ x ≤ 999). Nghĩa là trên thước có vạch 1, 2, ..., 998, 999 nhưng <b>vạch x bị mất</b>.</p>
+<p style="font-size:.88rem;margin:6px 0">Khi đo một vật có chiều dài thực <code>y</code>:</p>
 <ul style="font-size:.85rem;margin:4px 0 4px 18px">
-<li>Nếu <code>y < x</code> → đo <b>đúng</b>: trả về y</li>
-<li>Nếu <code>y ≥ x</code> → đo <b>sai</b>: trả về y + 1</li>
+<li>Nếu <code>y &lt; x</code> → thước đo <b>đúng</b>: trả về <code>y</code> (vì vạch y vẫn còn trên thước)</li>
+<li>Nếu <code>y ≥ x</code> → thước đo <b>sai</b>: trả về <code>y + 1</code> (vì thiếu vạch x, mọi thứ bị dịch lên 1)</li>
 </ul>
-<p style="font-size:.88rem;margin:6px 0">Truy vấn: <code>? a b</code> → hệ thống đo cạnh a×b rồi trả diện tích đo được.</p>
-<p style="font-size:.88rem;margin:4px 0"><b>Yêu cầu:</b> Tìm x trong <b>≤ 7 truy vấn</b>.</p>
+<p style="font-size:.88rem;margin:8px 0"><b>Truy vấn:</b> <code>? a b</code> → hệ thống đo hai cạnh <code>a</code> và <code>b</code> của hình chữ nhật bằng thước bí mật, rồi trả về <b>diện tích đo được</b>.</p>
+<p style="font-size:.88rem;margin:4px 0">Công thức kết quả: <code>result = (a + [a≥x]) × (b + [b≥x])</code></p>
+<p style="font-size:.88rem;margin:6px 0">Trong đó <code>[a≥x]</code> = 1 nếu <code>a≥x</code>, = 0 nếu <code>a&lt;x</code>.</p>
+<p style="font-size:.88rem;margin:8px 0"><b>Yêu cầu:</b> Tìm <code>x</code> trong <b>không quá 7 truy vấn</b>.</p>
 </div>
+
+<div class="p">
+<div class="pt">🔍 Ví dụ minh họa</div>
+<p style="font-size:.88rem">Giả sử <code>x = 4</code> (vạch 4 bị mất):</p>
+<ul style="font-size:.85rem;margin:4px 0 4px 18px">
+<li><code>? 3 5</code> → đo cạnh 3: <code>3 &lt; 4</code> → đo đúng = 3. Đo cạnh 5: <code>5 ≥ 4</code> → đo sai = 6. Kết quả = <code>3 × 6 = 18</code></li>
+<li><code>? 2 3</code> → cả hai đều <code>&lt; 4</code> → đo đúng cả hai. Kết quả = <code>2 × 3 = 6</code></li>
+<li><code>? 5 7</code> → cả hai đều <code>≥ 4</code> → đo sai cả hai. Kết quả = <code>6 × 8 = 48</code></li>
+</ul>
+</div>
+
 <div class="ctrls">
 <label>Số bí mật x = <b id="xDisp">4</b></label>
 <input type="range" id="xSlider" min="2" max="20" value="4" oninput="xDisp.textContent=this.value;drawRuler()">
 </div>
 <canvas id="rulerCanvas" width="900" height="140"></canvas>
-<div class="why teacher">Mỗi truy vấn <code>? a b</code> trả về <code>(a + [a≥x]) × (b + [b≥x])</code>. Ví dụ x=4, query ?3 5 → 3×6 = 18 (vì 5≥4 nên 5+1=6).</div>
+
+<div class="why teacher">Mỗi truy vấn <code>? a b</code> thực chất là đo 2 cạnh hình chữ nhật. Nếu cạnh nào ≥ x thì bị đo sai (cộng thêm 1). Ta lợi dụng "sai số" này để xác định x nằm ở đâu.</div>
+<div class="why insight"><b>Điểm mấu chốt:</b> Bài này là bài <b>lập trình tương tác</b> (interactive). Ta phải giao tiếp với hệ thống qua stdin/stdout: gửi truy vấn, nhận kết quả, rồi dựa vào đó quyết định truy vấn tiếp. Cuối cùng in ra <code>! x</code> khi tìm được.</div>
 </div>
 
-<!-- Phase 2: Brute Force -->
+<!-- ===== Phase 1: Brute Force (Binary Search) ===== -->
 <div class="phase-panel" id="ph1">
 <div class="p">
-<div class="pt">🐌 Binary Search — Cần 10 queries</div>
-<p style="font-size:.88rem">Cách đơn giản: query <code>? 1 mid</code>. Nếu result = mid → x > mid, nếu result = mid+1 → x ≤ mid.</p>
-<p style="font-size:.88rem">Nhưng log₂(998) ≈ <b>10 queries</b> → vượt giới hạn 7!</p>
+<div class="pt">🐌 Ý tưởng ban đầu — Binary Search với <code>? 1 mid</code></div>
+<p style="font-size:.88rem;margin:6px 0">Cách đơn giản nhất: dùng Binary Search. Mỗi lần hỏi <code>? 1 mid</code>:</p>
+<ul style="font-size:.85rem;margin:4px 0 4px 18px">
+<li>Cạnh <code>a = 1</code> luôn đo <b>đúng</b> (vì <code>1 &lt; x</code> với mọi <code>x ≥ 2</code>)</li>
+<li>Cạnh <code>b = mid</code>: nếu <code>mid &lt; x</code> → kết quả = <code>1 × mid = mid</code></li>
+<li>Nếu <code>mid ≥ x</code> → kết quả = <code>1 × (mid+1) = mid + 1</code></li>
+</ul>
+<p style="font-size:.88rem;margin:6px 0">Nên ta biết:</p>
+<ul style="font-size:.85rem;margin:4px 0 4px 18px">
+<li>Kết quả = <code>mid</code> → <code>x &gt; mid</code> → <code>lo = mid + 1</code></li>
+<li>Kết quả = <code>mid + 1</code> → <code>x ≤ mid</code> → <code>hi = mid</code></li>
+</ul>
 </div>
+
+<div class="p">
+<div class="pt">❌ Tại sao không đủ?</div>
+<p style="font-size:.88rem;margin:6px 0">Miền tìm kiếm: <code>[2, 999]</code> → có <b>998 giá trị</b> cần phân biệt.</p>
+<p style="font-size:.88rem;margin:4px 0">Binary Search mỗi lần <b>chia đôi</b> → cần <code>log₂(998) ≈ 10</code> câu hỏi.</p>
+<p style="font-size:.88rem;margin:4px 0"><b>10 &gt; 7</b> → <span style="color:var(--err);font-weight:700">VƯỢT GIỚI HẠN!</span></p>
+</div>
+
 <div class="ctrls">
 <label>Secret x =</label>
 <input type="number" id="bfX" min="2" max="999" value="500">
-<button class="btn primary" onclick="runBF()">▶ Chạy BS</button>
+<button class="btn primary" onclick="runBF()">▶ Chạy Binary Search</button>
 <button class="btn sec" onclick="resetBF()">↺ Reset</button>
 </div>
 <canvas id="bfCanvas" width="900" height="100"></canvas>
 <div class="log" id="bfLog"><span class="log-e info">Nhấn ▶ để xem Binary Search cần bao nhiêu queries</span></div>
-<div class="why insight">log₂(998) ≈ 10 > 7. Mỗi query <code>? 1 mid</code> chỉ cho <b>2 kết quả</b> (YES/NO) → chia đôi → không đủ nhanh!</div>
+
+<div class="why insight"><b>Vấn đề cốt lõi:</b> Mỗi query <code>? 1 mid</code> chỉ cho <b>2 kết quả</b> khác nhau (mid hoặc mid+1) → tương đương <b>1 bit</b> thông tin. Để phân biệt 998 giá trị cần <code>log₂(998) ≈ 10</code> bit → 10 queries. Nhưng ta chỉ có 7!</div>
+<div class="why teacher"><b>Giảng viên:</b> "Vậy phải làm sao? Phải tìm cách mà <b>mỗi câu hỏi cho nhiều thông tin hơn</b>! Thay vì 2 kết quả, nếu mỗi query cho ta 3 kết quả khác nhau → <code>log₃(998) ≈ 6.3</code> → chỉ cần 7 queries!"</div>
 </div>
 
-<!-- Phase 3: Key Insight -->
+<!-- ===== Phase 2: Key Insight ===== -->
 <div class="phase-panel" id="ph2">
 <div class="p">
-<div class="pt">🎯 Nhận xét — Query cho 3 kết quả!</div>
-<p style="font-size:.88rem">Nếu query <code>? a b</code> với <code>a < b</code>, có <b>3 trường hợp</b>:</p>
-</div>
-<canvas id="insightCanvas" width="900" height="260"></canvas>
-<div class="why key">Mỗi query chia không gian thành <b>3 phần</b> → cần log₃(998) ≈ <b>6.3</b> → chỉ cần <b>7 queries</b>! (3⁷ = 2187 > 998 ✓)</div>
-<div class="why teacher">Thay vì hỏi "x > mid?" (2 nhánh), ta hỏi "x ở phần nào trong 3 phần?" → mỗi query hiệu quả gấp rưỡi!</div>
+<div class="pt">🎯 Nhận xét mấu chốt — Query <code>? a b</code> cho 3 kết quả!</div>
+<p style="font-size:.88rem;margin:6px 0">Khi hỏi <code>? a b</code> với <code>a &lt; b</code>, kết quả phụ thuộc vào vị trí của <code>x</code> so với <code>a</code> và <code>b</code>:</p>
 </div>
 
-<!-- Phase 4: Algorithm -->
+<div class="p">
+<div class="pt" style="color:var(--ok)">Trường hợp 1: <code>x &gt; b</code> (cả a, b đều &lt; x)</div>
+<p style="font-size:.85rem">→ Cả hai cạnh đều đo <b>đúng</b> → kết quả = <code>a × b</code></p>
+<p style="font-size:.85rem">→ Hành động: <code>lo = b + 1</code> (x nằm bên phải b)</p>
+</div>
+
+<div class="p">
+<div class="pt" style="color:var(--warn)">Trường hợp 2: <code>a &lt; x ≤ b</code> (chỉ b ≥ x)</div>
+<p style="font-size:.85rem">→ Cạnh a đo đúng, cạnh b đo sai → kết quả = <code>a × (b+1)</code></p>
+<p style="font-size:.85rem">→ Hành động: <code>lo = a + 1, hi = b</code> (x nằm giữa a và b)</p>
+</div>
+
+<div class="p">
+<div class="pt" style="color:var(--err)">Trường hợp 3: <code>x ≤ a</code> (cả a, b đều ≥ x)</div>
+<p style="font-size:.85rem">→ Cả hai cạnh đều đo <b>sai</b> → kết quả = <code>(a+1) × (b+1)</code></p>
+<p style="font-size:.85rem">→ Hành động: <code>hi = a</code> (x nằm bên trái a)</p>
+</div>
+
+<canvas id="insightCanvas" width="900" height="260"></canvas>
+
+<div class="why insight"><b>Tại sao 3 kết quả luôn phân biệt?</b> Vì với <code>a, b &gt; 0</code> và <code>a &lt; b</code>:<br>
+<code>a × b &lt; a × (b+1) &lt; (a+1) × (b+1)</code><br>
+Ba giá trị này <b>luôn khác nhau</b> → ta phân biệt được chính xác x thuộc đoạn nào!</div>
+
+<div class="why key"><b>Mỗi query chia miền thành 3 phần</b> → mỗi câu hỏi cho <b>~1.58 bit</b> thông tin (log₂(3) ≈ 1.58). Cần <code>log₃(998) ≈ 6.3</code> → chỉ cần <b>7 queries</b>!<br>
+Kiểm tra: <code>3⁷ = 2187 &gt; 998</code> ✓ → đủ để tìm x.</div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Thay vì hỏi 'x &gt; mid?' (chia đôi, 2 nhánh), ta hỏi 'x nằm ở phần nào trong 3 phần?' → mỗi query hiệu quả gấp rưỡi. Đây chính là bản chất của <b>Ternary Search trên bài tương tác</b> — chia 3 thay vì chia 2!"</div>
+
+<div class="p">
+<div class="pt">📊 So sánh lượng thông tin</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Kết quả/query</th><th>Bit/query</th><th>Queries cần</th></tr>
+<tr><td><code>? 1 mid</code> (Binary)</td><td>2 trường hợp</td><td>1.00 bit</td><td>log₂(998) ≈ 10</td></tr>
+<tr><td><code>? a b</code> (Ternary)</td><td><b>3 trường hợp</b></td><td><b>1.58 bit</b></td><td><b>log₃(998) ≈ 7</b></td></tr>
+</table>
+</div>
+</div>
+
+<!-- ===== Phase 3: Algorithm ===== -->
 <div class="phase-panel" id="ph3">
 <div class="p">
-<div class="pt">⚡ Ternary Search tương tác</div>
+<div class="pt">⚡ Thuật toán — Ternary Search tương tác</div>
+<p style="font-size:.88rem;margin:6px 0">Chọn <code>a</code> và <code>b</code> sao cho chia đoạn <code>[lo, hi]</code> thành <b>3 phần đều nhau</b>:</p>
+<ul style="font-size:.85rem;margin:4px 0 4px 18px">
+<li><code>a = lo + (hi - lo) / 3</code> — điểm chia 1/3</li>
+<li><code>b = hi - (hi - lo) / 3</code> — điểm chia 2/3</li>
+<li>Nếu <code>a == b</code>: đặt <code>b = a + 1</code> (đảm bảo a &lt; b)</li>
+</ul>
+<p style="font-size:.88rem;margin:6px 0">Gửi <code>? a b</code>, nhận kết quả, và xác định đoạn chứa x:</p>
+<ul style="font-size:.85rem;margin:4px 0 4px 18px">
+<li><code>result == a × b</code> → <code>x &gt; b</code> → <code>lo = b + 1</code></li>
+<li><code>result == a × (b+1)</code> → <code>a &lt; x ≤ b</code> → <code>lo = a + 1, hi = b</code></li>
+<li><code>result == (a+1) × (b+1)</code> → <code>x ≤ a</code> → <code>hi = a</code></li>
+</ul>
 </div>
+
+<div class="p">
+<div class="pt">🔢 Tại sao 7 lần là đủ?</div>
+<div class="trace-box">Miền ban đầu: 998 giá trị [2, 999]
+Sau 1 lần: 998 / 3 ≈ 333
+Sau 2 lần: 333 / 3 ≈ 111
+Sau 3 lần: 111 / 3 ≈  37
+Sau 4 lần:  37 / 3 ≈  13
+Sau 5 lần:  13 / 3 ≈   5
+Sau 6 lần:   5 / 3 ≈   2
+Sau 7 lần:   2 / 3 ≈   1 ✓ → chắc chắn tìm được!</div>
+</div>
+
 <div class="ctrls">
 <label>Secret x =</label>
-<input type="number" id="algoX" min="2" max="999" value="314">
+<input type="number" id="algoX" min="2" max="999" value="100">
 <button class="btn primary" onclick="runAlgo()">▶ Chạy</button>
 <button class="btn sec" id="stepBtn" onclick="stepAlgo()" disabled>⏭ Bước tiếp</button>
 <button class="btn sec" id="autoBtn" onclick="autoAlgo()" disabled>⏩ Tự động</button>
 <button class="btn sec" onclick="resetAlgo()">↺ Reset</button>
 <span class="stat info" id="algoResult"></span>
 </div>
-<canvas id="algoCanvas" width="900" height="120"></canvas>
-<div class="log" id="algoLog"><span class="log-e info">Nhấn ▶ để bắt đầu</span></div>
+<canvas id="algoCanvas" width="900" height="140"></canvas>
+<div class="log" id="algoLog"><span class="log-e info">Nhấn ▶ để bắt đầu — xem từng bước ternary search tương tác</span></div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Cách chọn a, b ở đây là chia đều 3 phần — giống hệt chặt tam phân trên hàm unimodal, chỉ khác là ở đây ta không so sánh f(a) với f(b) mà dựa vào kết quả truy vấn để xác định x nằm trong phần nào."</div>
+<div class="why insight"><b>Lưu ý quan trọng:</b> Phải đảm bảo <code>a &lt; b</code> (nếu <code>a == b</code> thì chỉ có 2 trường hợp thay vì 3). Khi miền tìm kiếm chỉ còn 2-3 phần tử, cần xử lý cẩn thận trường hợp biên.</div>
 </div>
 
-<!-- Phase 5: Complexity -->
+<!-- ===== Phase 4: Complexity ===== -->
 <div class="phase-panel" id="ph4">
 <div class="p">
-<div class="pt">📊 So sánh độ phức tạp</div>
+<div class="pt">📊 Phân tích độ phức tạp</div>
 <table class="cx-table">
-<tr><th>Phương pháp</th><th>Info/query</th><th>Queries cần</th><th>Đủ ≤ 7?</th></tr>
-<tr><td>BS: <code>? 1 mid</code></td><td>1 bit (2 nhánh)</td><td>log₂(998) ≈ 10</td><td style="color:var(--err);font-weight:700">✗</td></tr>
-<tr><td>Ternary: <code>? a b</code></td><td>~1.58 bit (3 nhánh)</td><td>log₃(998) ≈ 7</td><td style="color:var(--ok);font-weight:700">✓</td></tr>
+<tr><th>Thành phần</th><th>Chi phí</th></tr>
+<tr><td>Mỗi query</td><td>O(1) — chỉ tính toán và so sánh</td></tr>
+<tr><td>Số queries tối đa</td><td>≤ 7 (vì log₃(998) ≈ 6.3)</td></tr>
+<tr><td><b>Tổng mỗi test</b></td><td><b>O(7) = O(1)</b></td></tr>
 </table>
 </div>
-<canvas id="cxCanvas" width="900" height="200"></canvas>
+
+<div class="p">
+<div class="pt">🏆 So sánh hai phương pháp</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Info/query</th><th>Queries cần</th><th>Đủ ≤ 7?</th></tr>
+<tr><td>BS: <code>? 1 mid</code></td><td>1 bit (2 nhánh)</td><td>log₂(998) ≈ 10</td><td style="color:var(--err);font-weight:700">✗ Không đủ!</td></tr>
+<tr><td><b>TS: <code>? a b</code></b></td><td><b>~1.58 bit (3 nhánh)</b></td><td><b>log₃(998) ≈ 7</b></td><td style="color:var(--ok);font-weight:700">✓ Đủ!</td></tr>
+</table>
+</div>
+
+<canvas id="cxCanvas" width="900" height="220"></canvas>
+
+<div class="why key"><b>Bản chất:</b> Binary Search chia đôi → cần 10 bước. Ternary Search chia ba → cần 7 bước. Giới hạn 7 queries → buộc phải dùng Ternary!</div>
+<div class="why teacher"><b>Giảng viên:</b> "Khi giới hạn số câu hỏi quá chặt cho binary search, hãy nghĩ cách khai thác thêm thông tin từ mỗi câu hỏi. Ở đây, truy vấn hình chữ nhật <code>? a b</code> với <code>a ≠ b</code> cho 3 trường hợp phân biệt — chính là ternary search!"</div>
+<div class="why insight"><b>Sai lầm thường gặp:</b> Quên xử lý trường hợp <code>a == b</code> khi miền tìm kiếm nhỏ. Khi <code>a == b</code>, chỉ có 2 trường hợp (đo đúng hoặc đo sai cả hai) → phải đảm bảo <code>a &lt; b</code>.</div>
 </div>
 </div>
 
-<!-- TAB 1: Pseudocode -->
+<!-- ==================== TAB 1: Pseudocode ==================== -->
 <div class="tc" id="tc1">
 <div class="p">
 <div class="pt">📝 Mã giả — Interactive Ternary Search</div>
+<p style="font-size:.88rem;margin:6px 0">Giao thức tương tác: gửi <code>? a b</code> → nhận result → phân tích 3 trường hợp → thu hẹp miền.</p>
 </div>
 <div class="pseudo">
 <div class="line"><span class="kw">for</span> mỗi test:</div>
-<div class="line">    lo = <span class="num">2</span>, hi = <span class="num">999</span></div>
+<div class="line">    lo = <span class="num">2</span>, hi = <span class="num">999</span>          <span class="cmt">// miền tìm kiếm ban đầu</span></div>
 <div class="line"></div>
-<div class="line">    <span class="kw">while</span> lo < hi:</div>
-<div class="line">        <span class="cmt">// Chia [lo, hi] thành 3 phần</span></div>
-<div class="line">        len = hi - lo + <span class="num">1</span></div>
-<div class="line">        a = lo + len / <span class="num">3</span> - <span class="num">1</span>     <span class="cmt">// ranh giới 1/3</span></div>
-<div class="line">        b = lo + <span class="num">2</span> * len / <span class="num">3</span> - <span class="num">1</span> <span class="cmt">// ranh giới 2/3</span></div>
-<div class="line">        <span class="kw">if</span> a < <span class="num">1</span>: a = <span class="num">1</span></div>
-<div class="line">        <span class="kw">if</span> b <= a: b = a + <span class="num">1</span></div>
+<div class="line">    <span class="kw">while</span> lo < hi:              <span class="cmt">// chưa tìm được x</span></div>
+<div class="line">        <span class="cmt">// Chia [lo, hi] thành 3 phần đều</span></div>
+<div class="line">        a = lo + (hi - lo) / <span class="num">3</span>   <span class="cmt">// điểm chia 1/3</span></div>
+<div class="line">        b = hi - (hi - lo) / <span class="num">3</span>   <span class="cmt">// điểm chia 2/3</span></div>
+<div class="line">        <span class="kw">if</span> a == b: b = a + <span class="num">1</span>     <span class="cmt">// đảm bảo a < b (rất quan trọng!)</span></div>
 <div class="line"></div>
-<div class="line">        <span class="cmt">// Gửi truy vấn</span></div>
+<div class="line">        <span class="cmt">// Gửi truy vấn đo hình chữ nhật a×b</span></div>
 <div class="line">        print(<span class="fn">"? "</span> + a + <span class="fn">" "</span> + b)</div>
+<div class="line">        flush()                    <span class="cmt">// PHẢI flush stdout (interactive!)</span></div>
 <div class="line">        result = <span class="fn">đọc từ hệ thống</span></div>
 <div class="line"></div>
-<div class="line">        <span class="cmt">// 3 trường hợp:</span></div>
-<div class="line hl">        <span class="kw">if</span> result == a * b:              <span class="cmt">// cả hai < x → x > b</span></div>
-<div class="line hl">            lo = b + <span class="num">1</span></div>
+<div class="line">        <span class="cmt">// Phân tích 3 trường hợp:</span></div>
+<div class="line hl">        <span class="kw">if</span> result == a * b:              <span class="cmt">// cả a,b đều < x → x > b</span></div>
+<div class="line hl">            lo = b + <span class="num">1</span>                   <span class="cmt">// loại phần trái + giữa</span></div>
 <div class="line"></div>
-<div class="line hl">        <span class="kw">else if</span> result == (a+<span class="num">1</span>)*(b+<span class="num">1</span>):  <span class="cmt">// cả hai ≥ x → x ≤ a</span></div>
-<div class="line hl">            hi = a</div>
+<div class="line hl">        <span class="kw">else if</span> result == (a+<span class="num">1</span>)*(b+<span class="num">1</span>):  <span class="cmt">// cả a,b đều ≥ x → x ≤ a</span></div>
+<div class="line hl">            hi = a                       <span class="cmt">// loại phần giữa + phải</span></div>
 <div class="line"></div>
-<div class="line hl">        <span class="kw">else</span>:                            <span class="cmt">// a < x ≤ b</span></div>
-<div class="line hl">            lo = a + <span class="num">1</span></div>
+<div class="line hl">        <span class="kw">else</span>:                            <span class="cmt">// chỉ b ≥ x → a < x ≤ b</span></div>
+<div class="line hl">            lo = a + <span class="num">1</span>                   <span class="cmt">// thu hẹp vào phần giữa</span></div>
 <div class="line hl">            hi = b</div>
 <div class="line"></div>
-<div class="line">    print(<span class="fn">"! "</span> + lo)                    <span class="cmt">// tìm được x</span></div>
-</div>
-<div class="why insight"><b>Tại sao 3 trường hợp?</b><br>
-<code>result = a*b</code> → cả a,b đều &lt; x → x &gt; b → lo = b+1<br>
-<code>result = (a+1)*(b+1)</code> → cả a,b đều ≥ x → x ≤ a → hi = a<br>
-<code>result khác</code> → chỉ b ≥ x, a &lt; x → a &lt; x ≤ b → lo=a+1, hi=b</div>
-<div class="why teacher">Mỗi query chia thành 3 nhánh, giống chặt tam phân. Sau 7 queries: 998 / 3⁷ &lt; 1 → chắc chắn tìm được x.</div>
+<div class="line">    print(<span class="fn">"! "</span> + lo)                    <span class="cmt">// tìm được x = lo = hi</span></div>
+<div class="line">    flush()                            <span class="cmt">// nhớ flush!</span></div>
 </div>
 
-<!-- TAB 2: Solution -->
+<div class="why insight"><b>Giải thích 3 trường hợp:</b><br>
+• <code>result = a×b</code> → cả a,b đều &lt; x → x lớn hơn b → <code>lo = b+1</code><br>
+• <code>result = (a+1)×(b+1)</code> → cả a,b đều ≥ x → x nhỏ hơn hoặc bằng a → <code>hi = a</code><br>
+• <code>result = a×(b+1)</code> → chỉ b ≥ x, a &lt; x → a &lt; x ≤ b → <code>lo = a+1, hi = b</code></div>
+
+<div class="why teacher"><b>Giảng viên:</b> "Lưu ý quan trọng với bài interactive: phải <b>flush stdout</b> sau mỗi lần print! Nếu không flush, hệ thống sẽ không nhận được query và chương trình bị treo (TLE). Trong Java dùng <code>System.out.flush()</code>, trong C++ dùng <code>cout.flush()</code> hoặc <code>endl</code>."</div>
+
+<div class="why key"><b>Tại sao result khác a×b và khác (a+1)×(b+1) thì chắc chắn = a×(b+1)?</b><br>
+Vì chỉ có 3 trường hợp duy nhất:
+x &gt; b, x ≤ a, hoặc a &lt; x ≤ b.
+Và 3 kết quả a×b, (a+1)×(b+1), a×(b+1) luôn phân biệt nhau (vì a &lt; b, cả hai dương).</div>
+
+<div class="p">
+<div class="pt">📋 Trace minh họa — x = 100</div>
+<div class="trace-box">lo = 2, hi = 999
+
+--- Bước 1 ---
+  a = 2 + (999-2)/3 = 334
+  b = 999 - (999-2)/3 = 666
+  Hỏi: ? 334 666
+  x=100 ≤ 334 → cả hai ≥ x → result = 335 × 667 = 223,445
+  So sánh: 334×666=222,444 ≠ result
+           (335)×(667)=223,445 == result ✓
+  → x ≤ a → hi = 334
+
+--- Bước 2 ---
+  lo=2, hi=334
+  a = 2 + (334-2)/3 = 112
+  b = 334 - (334-2)/3 = 224
+  Hỏi: ? 112 224
+  x=100 ≤ 112 → cả hai ≥ x → result = 113 × 225 = 25,425
+  → x ≤ a → hi = 112
+
+--- Bước 3 ---
+  lo=2, hi=112
+  a = 2 + (112-2)/3 = 38
+  b = 112 - (112-2)/3 = 76
+  Hỏi: ? 38 76
+  x=100 > 76 → cả hai < x → result = 38 × 76 = 2,888
+  → x > b → lo = 77
+
+--- Bước 4 ---
+  lo=77, hi=112
+  a = 77 + (112-77)/3 = 88
+  b = 112 - (112-77)/3 = 101
+  Hỏi: ? 88 101
+  x=100 → 88 < 100 ≤ 101 → chỉ b ≥ x
+  → result = 88 × 102 = 8,976
+  So sánh: 88×101=8,888 ≠ result
+           (89)×(102)=9,078 ≠ result
+           88×102=8,976 == result ✓ (trường hợp 2!)
+  → lo = 89, hi = 101
+
+--- Bước 5 ---
+  lo=89, hi=101
+  a = 89 + (101-89)/3 = 93
+  b = 101 - (101-89)/3 = 97
+  Hỏi: ? 93 97
+  x=100 > 97 → cả hai < x → result = 93 × 97 = 9,021
+  → x > b → lo = 98
+
+--- Bước 6 ---
+  lo=98, hi=101
+  a = 98 + (101-98)/3 = 99
+  b = 101 - (101-98)/3 = 100
+  Hỏi: ? 99 100
+  x=100 → 99 < 100 ≤ 100 → chỉ b ≥ x
+  → result = 99 × 101 = 9,999
+  → lo = 100, hi = 100
+
+lo == hi == 100 → Tìm được!
+In: ! 100 ✓ (dùng 6 câu hỏi, trong giới hạn 7)</div>
+</div>
+</div>
+
+<!-- ==================== TAB 2: Solution ==================== -->
 <div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
 </div>
 
 <script>
-// Tab & Phase switching
+// ==================== Tab & Phase switching ====================
 const tabs=['sim','pseudo','sol'];
-function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));if(i===0){drawRuler();drawInsight();drawCx();}}
-function switchPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));if(i===0)drawRuler();if(i===2)drawInsight();if(i===4)drawCx();}
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));
+  if(i===0){drawRuler();drawInsight();drawCx();}
+  if(i===2)renderSol();
+}
+function switchPhase(i){
+  document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));
+  document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
+  if(i===0)drawRuler();if(i===2)drawInsight();if(i===4)drawCx();
+}
 
-// ======== Phase 1: Ruler ========
+// ==================== Phase 0: Ruler Visualization ====================
 function drawRuler(){
   const cv=document.getElementById('rulerCanvas'),ctx=cv.getContext('2d');
   const W=900,H=140;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
   const x=+document.getElementById('xSlider').value;
   const pd=40,rw=W-2*pd,nums=20;
-  // Draw ruler body
   ctx.fillStyle='#fbbf24';ctx.fillRect(pd,30,rw,50);
   ctx.strokeStyle='#92400e';ctx.lineWidth=2;ctx.strokeRect(pd,30,rw,50);
-  // Tick marks and numbers
   for(let n=1;n<=nums;n++){
     const nx=pd+(n/nums)*rw;
     if(n===x){
-      // Missing number - gap
       ctx.fillStyle='var(--bg)';ctx.fillRect(nx-rw/nums/2+2,30,rw/nums-4,50);
       ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.setLineDash([4,3]);
-      ctx.strokeRect(nx-rw/nums/2+2,30,rw/nums-4,50);
-      ctx.setLineDash([]);
+      ctx.strokeRect(nx-rw/nums/2+2,30,rw/nums-4,50);ctx.setLineDash([]);
       ctx.fillStyle='#ef4444';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
       ctx.fillText('x='+x+' (thiếu)',nx,24);
-      // Arrow pointing down
       ctx.beginPath();ctx.moveTo(nx,95);ctx.lineTo(nx-6,105);ctx.lineTo(nx+6,105);ctx.closePath();ctx.fill();
-      ctx.fillText('↑ THIẾU',nx,120);
+      ctx.fillText('THIẾU',nx,120);
     } else {
       ctx.strokeStyle='#92400e';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(nx,30);ctx.lineTo(nx,55);ctx.stroke();
@@ -271,80 +454,76 @@ function drawRuler(){
       ctx.fillText(n,nx,70);
     }
   }
-  // Label
   ctx.fillStyle='var(--txt)';ctx.font='11px sans-serif';ctx.textAlign='left';
-  ctx.fillText('Thước từ 1 đến '+nums+', thiếu số '+x,pd,H-5);
+  ctx.fillText('Thước từ 1 đến '+nums+', thiếu số '+x+' — đo vật ≥ '+x+' sẽ bị sai (cộng thêm 1)',pd,H-5);
 }
 
-// ======== Phase 2: Brute Force ========
+// ==================== Phase 1: Binary Search Demo ====================
 function runBF(){
   const x=+document.getElementById('bfX').value;
-  if(x<2||x>999){alert('x phải từ 2 đến 999');return;}
+  if(x<2||x>999){return;}
   const log=document.getElementById('bfLog');log.innerHTML='';
   let lo=2,hi=999,q=0;
   while(lo<hi){
     q++;
     const mid=Math.floor((lo+hi)/2);
-    // Query ? 1 mid → result = mid if mid<x, else mid+1
     const result=mid>=x?mid+1:mid;
     const found=result>mid;
-    log.innerHTML+=`<span class="log-e ${found?'warn':'info'}">#${q}: ? 1 ${mid} → ${result} ${found?'(x≤'+mid+', hi='+mid+')':'(x>'+mid+', lo='+(mid+1)+')'}</span>`;
+    log.innerHTML+=`<span class="log-e ${found?'warn':'info'}">#${q}: ? 1 ${mid} → result=${result}. ${found?'result=mid+1 → x≤'+mid+' → hi='+mid:'result=mid → x>'+mid+' → lo='+(mid+1)}</span>`;
     if(found)hi=mid;else lo=mid+1;
   }
-  log.innerHTML+=`<span class="log-e ${q<=7?'ok':'fail'}">Tìm được x = ${lo} sau ${q} queries ${q<=7?'✓ (≤7)':'✗ (>7, QUÁ GIỚI HẠN!)'}</span>`;
-  // Draw range bar
+  log.innerHTML+=`<span class="log-e ${q<=7?'ok':'fail'}">Tìm được x = ${lo} sau ${q} queries ${q<=7?'✓ (≤7)':'✗ (>7!) — VƯỢT GIỚI HẠN!'}</span>`;
   const cv=document.getElementById('bfCanvas'),ctx=cv.getContext('2d');
   cv.width=900;cv.height=100;ctx.clearRect(0,0,900,100);
-  ctx.fillStyle='rgba(239,68,68,.3)';ctx.fillRect(40,20,820,30);
-  ctx.fillStyle='var(--err)';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
-  ctx.fillText(`Binary Search: ${q} queries (giới hạn 7)`,450,70);
-  if(q>7){ctx.fillStyle='#ef4444';ctx.fillText('❌ VƯỢT GIỚI HẠN!',450,90);}
+  ctx.fillStyle=q>7?'rgba(239,68,68,.2)':'rgba(34,197,94,.2)';ctx.fillRect(40,20,820,30);
+  ctx.fillStyle=q>7?'#ef4444':'#22c55e';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+  ctx.fillText(`Binary Search: ${q} queries (giới hạn 7)`,450,42);
+  if(q>7){ctx.fillStyle='#ef4444';ctx.fillText('❌ VƯỢT GIỚI HẠN! Cần phương pháp khác.',450,70);}
+  else{ctx.fillStyle='#22c55e';ctx.fillText('✅ Vừa đủ (trường hợp may mắn)',450,70);}
   log.scrollTop=log.scrollHeight;
 }
-function resetBF(){document.getElementById('bfLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';const cv=document.getElementById('bfCanvas');cv.getContext('2d').clearRect(0,0,900,100);}
+function resetBF(){document.getElementById('bfLog').innerHTML='<span class="log-e info">Nhấn ▶ để xem Binary Search cần bao nhiêu queries</span>';const cv=document.getElementById('bfCanvas');cv.getContext('2d').clearRect(0,0,900,100);}
 
-// ======== Phase 3: Insight ========
+// ==================== Phase 2: Insight Visualization ====================
 function drawInsight(){
   const cv=document.getElementById('insightCanvas'),ctx=cv.getContext('2d');
   const W=900,H=260;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
   const cases=[
-    {title:'x > b',sub:'cả a,b đều < x',result:'a × b',color:'#22c55e',action:'lo = b + 1'},
-    {title:'a < x ≤ b',sub:'chỉ b ≥ x',result:'a × (b+1)',color:'#f59e0b',action:'lo=a+1, hi=b'},
-    {title:'x ≤ a',sub:'cả a,b đều ≥ x',result:'(a+1) × (b+1)',color:'#ef4444',action:'hi = a'}
+    {title:'Trường hợp 1: x > b',sub:'cả a, b đều < x → đo đúng cả hai',result:'a × b',color:'#22c55e',action:'lo = b + 1',detail:'Loại trái+giữa'},
+    {title:'Trường hợp 2: a < x ≤ b',sub:'chỉ b ≥ x → b đo sai',result:'a × (b+1)',color:'#f59e0b',action:'lo=a+1, hi=b',detail:'Thu hẹp vào giữa'},
+    {title:'Trường hợp 3: x ≤ a',sub:'cả a, b đều ≥ x → đo sai cả hai',result:'(a+1) × (b+1)',color:'#ef4444',action:'hi = a',detail:'Loại giữa+phải'}
   ];
-  const cw=260,gap=20,sx=(W-3*cw-2*gap)/2;
+  const cw=270,gap=15,sx=(W-3*cw-2*gap)/2;
   cases.forEach((c,i)=>{
     const x=sx+i*(cw+gap),y=10;
-    // Box
-    ctx.fillStyle=c.color+'20';ctx.strokeStyle=c.color;ctx.lineWidth=2;
-    ctx.beginPath();ctx.roundRect(x,y,cw,230,10);ctx.fill();ctx.stroke();
-    // Title
-    ctx.fillStyle=c.color;ctx.font='bold 14px sans-serif';ctx.textAlign='center';
-    ctx.fillText(c.title,x+cw/2,y+28);
+    ctx.fillStyle=c.color+'18';ctx.strokeStyle=c.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,y,cw,235,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle=c.color;ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+    ctx.fillText(c.title,x+cw/2,y+24);
     ctx.fillStyle='var(--txt2)';ctx.font='11px sans-serif';
-    ctx.fillText(c.sub,x+cw/2,y+46);
-    // Rectangle
-    const rw=100,rh=70,rx=x+(cw-rw)/2,ry=y+58;
-    ctx.fillStyle=c.color+'30';ctx.strokeStyle=c.color;ctx.lineWidth=1.5;
+    ctx.fillText(c.sub,x+cw/2,y+42);
+    // Rectangle visualization
+    const rw=100,rh=60,rx=x+(cw-rw)/2,ry=y+55;
+    ctx.fillStyle=c.color+'25';ctx.strokeStyle=c.color;ctx.lineWidth=1.5;
     ctx.fillRect(rx,ry,rw,rh);ctx.strokeRect(rx,ry,rw,rh);
-    // Labels a, b
-    ctx.fillStyle='var(--txt)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
-    ctx.fillText('a'+(i===2?'+1':''),rx+rw/2,ry+rh+15);
-    ctx.save();ctx.translate(rx-10,ry+rh/2);ctx.rotate(-Math.PI/2);
-    ctx.fillText('b'+(i>=1?'+1':''),0,0);ctx.restore();
+    ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+    const aLabel=i===2?'a+1':'a', bLabel=i>=1?'b+1':'b';
+    ctx.fillText(aLabel,rx+rw/2,ry+rh+15);
+    ctx.save();ctx.translate(rx-8,ry+rh/2);ctx.rotate(-Math.PI/2);
+    ctx.fillText(bLabel,0,0);ctx.restore();
     // Result
-    ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+    ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';
     ctx.fillText('= '+c.result,x+cw/2,ry+rh/2+5);
     // Action
     ctx.fillStyle=c.color;ctx.font='bold 12px monospace';
-    ctx.fillText('→ '+c.action,x+cw/2,y+200);
-    // Fraction
+    ctx.fillText(c.action,x+cw/2,y+192);
     ctx.fillStyle='var(--txt2)';ctx.font='10px sans-serif';
-    ctx.fillText('~1/3 không gian',x+cw/2,y+220);
+    ctx.fillText(c.detail,x+cw/2,y+210);
+    ctx.fillText('~1/3 miền tìm kiếm',x+cw/2,y+225);
   });
 }
 
-// ======== Phase 4: Algorithm ========
+// ==================== Phase 3: Algorithm Simulation ====================
 let algoSteps=[],algoIdx=0,algoTimer=null;
 function measure(a,b,x){return(a>=x?a+1:a)*(b>=x?b+1:b);}
 function runAlgo(){
@@ -352,23 +531,23 @@ function runAlgo(){
   const x=+document.getElementById('algoX').value;
   if(x<2||x>999)return;
   let lo=2,hi=999;algoSteps=[];
-  while(lo<hi){
-    const len=hi-lo+1;
-    let a=lo+Math.floor(len/3)-1,b=lo+Math.floor(2*len/3)-1;
-    if(a<1)a=1;if(b<=a)b=a+1;if(b>999)b=999;
+  while(lo<hi&&algoSteps.length<8){
+    let a=lo+Math.floor((hi-lo)/3),b=hi-Math.floor((hi-lo)/3);
+    if(a<2)a=2;if(b<=a)b=a+1;if(b>999)b=999;
     const result=measure(a,b,x);
-    let action='',newLo=lo,newHi=hi;
-    if(result===a*b){action='x>'+b+' → lo='+(b+1);newLo=b+1;}
-    else if(result===(a+1)*(b+1)){action='x≤'+a+' → hi='+a;newHi=a;}
-    else{action=a+'<x≤'+b+' → lo='+(a+1)+',hi='+b;newLo=a+1;newHi=b;}
-    algoSteps.push({lo,hi,a,b,result,action,newLo,newHi});
+    let action='',newLo=lo,newHi=hi,caseNum=0;
+    if(result===a*b){action='result=a×b → x>'+b+' → lo='+(b+1);newLo=b+1;caseNum=1;}
+    else if(result===(a+1)*(b+1)){action='result=(a+1)×(b+1) → x≤'+a+' → hi='+a;newHi=a;caseNum=3;}
+    else{action='result=a×(b+1) → '+a+'<x≤'+b+' → lo='+(a+1)+',hi='+b;newLo=a+1;newHi=b;caseNum=2;}
+    algoSteps.push({lo,hi,a,b,result,action,newLo,newHi,caseNum});
     lo=newLo;hi=newHi;
   }
-  algoSteps.push({lo,hi,a:lo,b:lo,result:0,action:'Tìm được x='+lo,newLo:lo,newHi:lo,done:true});
+  algoSteps.push({lo,hi,a:lo,b:lo,result:0,action:'lo==hi=='+lo+' → Tìm được x = '+lo+'!',newLo:lo,newHi:lo,done:true});
   algoIdx=0;
   document.getElementById('stepBtn').disabled=false;
   document.getElementById('autoBtn').disabled=false;
-  document.getElementById('algoLog').innerHTML='<span class="log-e info">Range [2, 999] — '+algoSteps.length+' bước</span>';
+  const log=document.getElementById('algoLog');
+  log.innerHTML=`<span class="log-e info">Bắt đầu: lo=2, hi=999, miền = 998 giá trị. Cần tìm x=${x}</span>`;
   drawAlgoStep();
 }
 function stepAlgo(){
@@ -376,242 +555,379 @@ function stepAlgo(){
   const s=algoSteps[algoIdx++];
   const log=document.getElementById('algoLog');
   if(s.done){
-    log.innerHTML+=`<span class="log-e ok">✅ ${s.action} — sau ${algoIdx-1} queries</span>`;
+    log.innerHTML+=`<span class="log-e ok">✅ ${s.action} — tổng ${algoIdx-1} queries (giới hạn 7) ✓</span>`;
     document.getElementById('algoResult').textContent='x = '+s.lo+' ('+( algoIdx-1)+' queries)';
     document.getElementById('algoResult').className='stat ok';
     document.getElementById('stepBtn').disabled=true;
     if(algoTimer){clearInterval(algoTimer);algoTimer=null;}
   } else {
-    log.innerHTML+=`<span class="log-e info">#${algoIdx}: ? ${s.a} ${s.b} → ${s.result} | ${s.action}</span>`;
+    const caseColor=s.caseNum===1?'ok':s.caseNum===2?'warn':'fail';
+    log.innerHTML+=`<span class="log-e info">#${algoIdx}: [lo=${s.lo}, hi=${s.hi}] (${s.hi-s.lo+1} giá trị)</span>`;
+    log.innerHTML+=`<span class="log-e ${caseColor}">   ? ${s.a} ${s.b} → ${s.result}. ${s.action}</span>`;
   }
   drawAlgoStep();
   log.scrollTop=log.scrollHeight;
 }
-function autoAlgo(){if(algoTimer)return;algoTimer=setInterval(()=>{if(algoIdx>=algoSteps.length){clearInterval(algoTimer);algoTimer=null;return;}stepAlgo();},700);}
+function autoAlgo(){if(algoTimer)return;algoTimer=setInterval(()=>{if(algoIdx>=algoSteps.length){clearInterval(algoTimer);algoTimer=null;return;}stepAlgo();},900);}
 function resetAlgo(){
   algoSteps=[];algoIdx=0;
   if(algoTimer){clearInterval(algoTimer);algoTimer=null;}
   document.getElementById('stepBtn').disabled=true;
   document.getElementById('autoBtn').disabled=true;
   document.getElementById('algoResult').textContent='';
-  document.getElementById('algoLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';
-  const cv=document.getElementById('algoCanvas');cv.getContext('2d').clearRect(0,0,900,120);
+  document.getElementById('algoLog').innerHTML='<span class="log-e info">Nhấn ▶ để bắt đầu</span>';
+  const cv=document.getElementById('algoCanvas');cv.getContext('2d').clearRect(0,0,900,140);
 }
 function drawAlgoStep(){
   const cv=document.getElementById('algoCanvas'),ctx=cv.getContext('2d');
-  const W=900,H=120;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  const W=900,H=140;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
   const pd=40,bw=W-2*pd;
-  // Current step or last step seen
   const idx=Math.min(algoIdx,algoSteps.length-1);
   const s=algoSteps[idx];if(!s)return;
   const lo=algoIdx>0?algoSteps[algoIdx-1].newLo:2;
   const hi=algoIdx>0?algoSteps[algoIdx-1].newHi:999;
-  // Full range
-  ctx.fillStyle='rgba(71,85,105,.3)';ctx.fillRect(pd,30,bw,40);
+  // Full range background
+  ctx.fillStyle='rgba(71,85,105,.2)';ctx.fillRect(pd,30,bw,50);
   // Active range
   const lx=pd+((lo-2)/997)*bw,rx=pd+((hi-2)/997)*bw;
-  ctx.fillStyle='rgba(56,189,248,.2)';ctx.fillRect(lx,30,rx-lx,40);
-  ctx.strokeStyle='var(--accent)';ctx.lineWidth=2;ctx.strokeRect(lx,30,rx-lx,40);
+  const rWidth=Math.max(rx-lx,2);
+  ctx.fillStyle='rgba(56,189,248,.15)';ctx.fillRect(lx,30,rWidth,50);
+  ctx.strokeStyle='var(--accent)';ctx.lineWidth=2;ctx.strokeRect(lx,30,rWidth,50);
   // Labels
   ctx.fillStyle='var(--accent)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
-  ctx.fillText('lo='+lo,lx,25);ctx.fillText('hi='+hi,rx,25);
+  ctx.fillText('lo='+lo,lx,25);ctx.fillText('hi='+hi,Math.max(rx,lx+30),25);
   // a, b markers if not done
   if(!s.done && algoIdx<=idx){
-    const ax=pd+((s.a-2)/997)*bw,bx=pd+((s.b-2)/997)*bw;
-    ctx.strokeStyle='var(--warn)';ctx.lineWidth=2;
-    ctx.setLineDash([4,3]);
-    ctx.beginPath();ctx.moveTo(ax,30);ctx.lineTo(ax,70);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(bx,30);ctx.lineTo(bx,70);ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle='var(--warn)';ctx.font='10px sans-serif';
-    ctx.fillText('a='+s.a,ax,82);ctx.fillText('b='+s.b,bx,82);
-    // Three zones
-    ctx.globalAlpha=0.15;
-    ctx.fillStyle='#22c55e';ctx.fillRect(Math.max(pd,pd+((s.b+1-2)/997)*bw),32,Math.min(rx,pd+bw)-Math.max(pd,pd+((s.b+1-2)/997)*bw),36);
-    ctx.fillStyle='#f59e0b';ctx.fillRect(ax,32,bx-ax,36);
-    ctx.fillStyle='#ef4444';ctx.fillRect(lx,32,ax-lx,36);
+    const ax=pd+((s.a-2)/997)*bw,bx2=pd+((s.b-2)/997)*bw;
+    ctx.strokeStyle='var(--warn)';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(ax,30);ctx.lineTo(ax,80);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx2,30);ctx.lineTo(bx2,80);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='var(--warn)';ctx.font='bold 10px sans-serif';
+    ctx.fillText('a='+s.a,ax,92);ctx.fillText('b='+s.b,bx2,92);
+    // Three zones with colors
+    ctx.globalAlpha=0.12;
+    const zone1End=pd+((s.b+1-2)/997)*bw;
+    ctx.fillStyle='#22c55e';ctx.fillRect(Math.max(zone1End,lx),32,Math.min(rx,pd+bw)-Math.max(zone1End,lx),46);
+    ctx.fillStyle='#f59e0b';ctx.fillRect(ax,32,bx2-ax,46);
+    ctx.fillStyle='#ef4444';ctx.fillRect(lx,32,ax-lx,46);
     ctx.globalAlpha=1;
+    // Zone labels
+    ctx.font='9px sans-serif';ctx.fillStyle='#22c55e';
+    if(zone1End<rx-10)ctx.fillText('x>b',(zone1End+rx)/2,55);
+    ctx.fillStyle='#f59e0b';
+    if(bx2-ax>20)ctx.fillText('a<x≤b',(ax+bx2)/2,55);
+    ctx.fillStyle='#ef4444';
+    if(ax-lx>20)ctx.fillText('x≤a',(lx+ax)/2,55);
   }
   // Range size
   ctx.fillStyle='var(--txt2)';ctx.font='10px sans-serif';ctx.textAlign='center';
-  ctx.fillText('Range: '+(hi-lo+1)+' numbers',W/2,105);
+  ctx.fillText('Miền: '+(hi-lo+1)+' giá trị'+( algoIdx>0?' (bước '+(algoIdx)+')':''),W/2,110);
   // Secret x marker
   const secretX=+document.getElementById('algoX').value;
   const xx=pd+((secretX-2)/997)*bw;
-  ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(xx,70);ctx.lineTo(xx-5,80);ctx.lineTo(xx+5,80);ctx.closePath();ctx.fill();
-  ctx.font='bold 9px sans-serif';ctx.fillText('x='+secretX,xx,92);
+  ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(xx,80);ctx.lineTo(xx-5,90);ctx.lineTo(xx+5,90);ctx.closePath();ctx.fill();
+  ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('x='+secretX,xx,100);
 }
 
-// ======== Phase 5: Complexity ========
+// ==================== Phase 4: Complexity Chart ====================
 function drawCx(){
   const cv=document.getElementById('cxCanvas'),ctx=cv.getContext('2d');
-  const W=900,H=200;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
-  const data=[{name:'Binary Search\n? 1 mid',val:10,color:'#ef4444'},{name:'Ternary Search\n? a b',val:7,color:'#22c55e'}];
-  const bw=120,gap=80,sx=(W-data.length*(bw+gap)+gap)/2;
+  const W=900,H=220;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  // Bar chart: BS vs TS
+  const data=[
+    {name:'Binary Search',sub:'? 1 mid',val:10,color:'#ef4444',formula:'log₂(998)≈10'},
+    {name:'Ternary Search',sub:'? a b',val:7,color:'#22c55e',formula:'log₃(998)≈6.3'}
+  ];
+  const bw=140,gap=100,sx=(W-data.length*(bw+gap)+gap)/2;
   const maxH=140;
   data.forEach((d,i)=>{
-    const x=sx+i*(bw+gap),bh=d.val/10*maxH,y=H-30-bh;
-    ctx.fillStyle=d.color+'60';ctx.strokeStyle=d.color;ctx.lineWidth=2;
+    const x=sx+i*(bw+gap),bh=d.val/12*maxH,y=H-40-bh;
+    ctx.fillStyle=d.color+'40';ctx.strokeStyle=d.color;ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(x,y,bw,bh,6);ctx.fill();ctx.stroke();
-    ctx.fillStyle=d.color;ctx.font='bold 20px sans-serif';ctx.textAlign='center';
-    ctx.fillText(d.val+' queries',x+bw/2,y+bh/2+6);
-    ctx.fillStyle='var(--txt)';ctx.font='12px sans-serif';
-    const lines=d.name.split('\n');
-    lines.forEach((l,j)=>ctx.fillText(l,x+bw/2,H-15+j*14));
+    ctx.fillStyle=d.color;ctx.font='bold 22px sans-serif';ctx.textAlign='center';
+    ctx.fillText(d.val+' queries',x+bw/2,y+bh/2+8);
+    ctx.fillStyle='var(--txt)';ctx.font='bold 12px sans-serif';
+    ctx.fillText(d.name,x+bw/2,H-25);
+    ctx.fillStyle='var(--txt2)';ctx.font='10px sans-serif';
+    ctx.fillText(d.sub+' — '+d.formula,x+bw/2,H-10);
   });
-  // Limit line
+  // Limit line at 7
+  const ly=H-40-7/12*maxH;
   ctx.strokeStyle='var(--warn)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
-  const ly=H-30-7/10*maxH;
-  ctx.beginPath();ctx.moveTo(sx-30,ly);ctx.lineTo(sx+2*(bw+gap),ly);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx-20,ly);ctx.lineTo(sx+2*(bw+gap)-gap+bw+20,ly);ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle='var(--warn)';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
-  ctx.fillText('Giới hạn: 7 queries',sx+2*(bw+gap)+10,ly+4);
+  ctx.fillStyle='var(--warn)';ctx.font='bold 12px sans-serif';ctx.textAlign='left';
+  ctx.fillText('Giới hạn: 7 queries',sx+2*(bw+gap)-gap+bw+30,ly+4);
+  // X mark on BS
+  ctx.fillStyle='#ef4444';ctx.font='bold 28px sans-serif';ctx.textAlign='center';
+  ctx.fillText('✗',sx+bw/2,H-40-10/12*maxH-15);
+  // Check mark on TS
+  ctx.fillStyle='#22c55e';ctx.font='bold 28px sans-serif';
+  ctx.fillText('✓',sx+(bw+gap)+bw/2,H-40-7/12*maxH-15);
 }
 
-// ======== Solution Tab ========
-const SOL_MD=`
-## G2. Ruler (hard version) — Lời giải chi tiết
+// ==================== Solution Tab ====================
+const SOL_MD=`# G2. Ruler (hard version) — Lập trình tương tác + Chặt tam phân
 
-### 1. Đề bài
-
-Có một cây thước bí mật thiếu số \`x\` (2 ≤ x ≤ 999). Khi đo vật có chiều dài \`y\`:
-- \`y < x\` → đo đúng: trả về \`y\`
-- \`y ≥ x\` → đo sai: trả về \`y + 1\`
-
-Truy vấn: \`? a b\` → đo hình chữ nhật a×b, trả diện tích đo được = \`(a + [a≥x]) × (b + [b≥x])\`.
-
-**Tìm x trong ≤ 7 truy vấn.**
+> CP17 · T2 · Buổi 5 · Bài 4
 
 ---
 
-### 2. Phân tích Brute Force
+## 1. Đề bài
 
-Cách đơn giản: query \`? 1 mid\`:
-- Result = \`mid\` → \`mid < x\` → \`lo = mid + 1\`
-- Result = \`mid + 1\` → \`mid ≥ x\` → \`hi = mid\`
+Có một thước kẻ bí mật bị **thiếu số \`x\`** (2 ≤ x ≤ 999). Khi đo một vật có chiều dài \`y\`:
+- Nếu \`y < x\` → thước đo đúng: trả về \`y\`
+- Nếu \`y ≥ x\` → thước đo sai: trả về \`y + 1\`
 
-Đây là Binary Search thuần túy. Nhưng:
+Ta được phép hỏi: \`? a b\` → hệ thống đo hai cạnh của hình chữ nhật \`a × b\` bằng thước bí mật rồi trả về **diện tích đo được**.
+
+Công thức: \`result = (a + [a≥x]) × (b + [b≥x])\`
+
+**Hỏi:** Tìm \`x\` với **không quá 7 câu hỏi**.
+
+---
+
+## 2. Phân tích — Cách tiếp cận đơn giản
+
+### 2.1. Ý tưởng ban đầu — Binary Search với \`? 1 mid\`
+
+Nếu hỏi \`? 1 mid\`:
+- Cạnh \`a = 1\` luôn đo đúng (vì \`1 < x\` với \`x ≥ 2\`)
+- Cạnh \`b = mid\`: nếu \`mid < x\` → kết quả = \`1 × mid = mid\`; nếu \`mid ≥ x\` → kết quả = \`1 × (mid+1) = mid + 1\`
 
 \`\`\`
-log₂(998) ≈ 10 queries > 7 → KHÔNG ĐỦ!
+Nếu kết quả == mid     → x > mid   → lo = mid + 1
+Nếu kết quả == mid + 1 → x ≤ mid   → hi = mid
 \`\`\`
 
-> 💡 **Tại sao?** Mỗi query \`? 1 mid\` chỉ cho 2 kết quả (YES/NO) → 1 bit thông tin. Cần 10 bit để phân biệt 998 giá trị.
+> 💡 **Tại sao cách này chưa đủ?** Miền tìm kiếm [2, 999] có 998 giá trị. Binary search cần \`log₂(998) ≈ 10\` câu hỏi — vượt giới hạn 7!
+
+### 2.2. Tính số câu hỏi cần thiết
+
+| Phương pháp | Mỗi câu hỏi loại | Số câu hỏi cần | Giới hạn |
+|:-----------:|:-----------------:|:--------------:|:--------:|
+| Binary Search (\`? 1 mid\`) | 1/2 miền | ~10 | ✗ |
+| Ternary Search (\`? m1 m2\`) | 1/3 miền | ~7 | ✓ |
+
+> 🎯 **Nhận xét:** Mỗi câu hỏi \`? a b\` với \`a ≠ b\` cho ta **nhiều hơn 1 bit** thông tin! Ta có thể chia miền thành 3 phần → \`3⁷ = 2187 > 998\` → đủ!
 
 ---
 
-### 3. Nhận xét mấu chốt — 3 nhánh thay vì 2
+## 3. Nhận xét mấu chốt — Truy vấn hình chữ nhật cho 3 trường hợp
 
-> 🎯 **Nhận xét:** Query \`? a b\` với \`a < b\` cho **3 kết quả** khác nhau:
+> 👨‍🏫 **Giảng viên:** "Mỗi lần hỏi \`? a b\`, hệ thống đo 2 cạnh. Nếu chọn \`a\` và \`b\` khéo léo, kết quả cho ta biết \`x\` nằm trong đoạn nào trong 3 đoạn."
 
-| Trường hợp | Điều kiện | Kết quả | Hành động |
-|:-----------:|:---------:|:-------:|:---------:|
-| Cả hai < x | x > b | a × b | lo = b + 1 |
-| Chỉ b ≥ x | a < x ≤ b | a × (b+1) | lo = a+1, hi = b |
-| Cả hai ≥ x | x ≤ a | (a+1) × (b+1) | hi = a |
+Khi hỏi \`? a b\` với \`a < b\`, kết quả phụ thuộc vào vị trí của \`x\`:
 
-> 👨‍🏫 **Giảng viên:** "Mỗi query chia không gian tìm kiếm thành 3 phần — giống chặt tam phân! 3⁷ = 2187 > 998, nên 7 queries là đủ."
+\`\`\`
+Trường hợp 1: x > b      → cả hai cạnh đo đúng     → kết quả = a × b
+Trường hợp 2: a < x ≤ b  → chỉ cạnh b đo sai       → kết quả = a × (b+1)
+Trường hợp 3: x ≤ a      → cả hai cạnh đo sai       → kết quả = (a+1) × (b+1)
+\`\`\`
+
+> 💡 **Tại sao 3 trường hợp cho ra 3 kết quả khác nhau?** Vì \`a × b < a × (b+1) < (a+1) × (b+1)\` (với \`a, b > 0\`). Ba giá trị này **luôn phân biệt** → ta biết chính xác \`x\` thuộc đoạn nào!
+
+**Mỗi câu hỏi chia miền thành 3 phần** → đây chính là **Ternary Search trên bài tương tác**!
 
 ---
 
-### 4. Thuật toán — Ternary Search tương tác
+## 4. Thuật toán — Ternary Search tương tác
 
-Chọn \`a\` và \`b\` là hai điểm chia 3 đoạn \`[lo, hi]\`:
-- \`a = lo + (hi - lo + 1) / 3 - 1\`
-- \`b = lo + 2 * (hi - lo + 1) / 3 - 1\`
+### 4.1. Mã giả
 
 \`\`\`
 lo = 2, hi = 999
 
-while lo < hi:
-    len = hi - lo + 1
-    a = lo + len/3 - 1
-    b = lo + 2*len/3 - 1
+for step: 1 → 7:
+    if lo == hi:
+        break                           // đã tìm được
 
-    query "? a b"
-    result = đọc_từ_hệ_thống()
+    // Chia [lo, hi] thành 3 phần
+    a = lo + (hi - lo) / 3              // điểm chia 1/3
+    b = hi - (hi - lo) / 3              // điểm chia 2/3
 
-    if result == a * b:           // x > b
+    if a == b:
+        b = a + 1                       // đảm bảo a < b
+
+    Hỏi: ? a b
+    Nhận kết quả result
+
+    if result == a * b:
+        // x > b → tìm trong [b+1, hi]
         lo = b + 1
-    else if result == (a+1)*(b+1): // x ≤ a
-        hi = a
-    else:                          // a < x ≤ b
+    else if result == a * (b + 1):
+        // a < x ≤ b → tìm trong [a+1, b]
         lo = a + 1
         hi = b
+    else:
+        // x ≤ a → tìm trong [lo, a]
+        hi = a
 
-print "! " + lo
+In ra: ! lo
+\`\`\`
+
+### 4.2. Tại sao 7 lần là đủ?
+
+\`\`\`
+Miền ban đầu: 998 giá trị
+Sau 1 lần: 998 / 3 ≈ 333
+Sau 2 lần: 333 / 3 ≈ 111
+Sau 3 lần: 111 / 3 ≈ 37
+Sau 4 lần: 37 / 3 ≈ 13
+Sau 5 lần: 13 / 3 ≈ 5
+Sau 6 lần: 5 / 3 ≈ 2
+Sau 7 lần: 2 / 3 ≈ 1  ✓ → tìm được!
+\`\`\`
+
+> 🎯 **Nhận xét:** \`3⁷ = 2187 > 998\` → 7 bước ternary search đủ để tìm chính xác \`x\`.
+
+---
+
+## 5. Trace minh họa — x = 100
+
+\`\`\`
+lo = 2, hi = 999
+
+--- Bước 1 ---
+a = 2 + (999-2)/3 = 334
+b = 999 - (999-2)/3 = 666
+Hỏi: ? 334 666
+x=100 ≤ 334 → cả hai ≥ x → result = 335 × 667 = 223445
+So sánh: 334×666=222444, 334×667=222878, 335×667=223445
+→ result == (a+1)×(b+1) → x ≤ a → hi = 334
+
+--- Bước 2 ---
+lo=2, hi=334
+a = 2 + (334-2)/3 = 112
+b = 334 - (334-2)/3 = 224
+Hỏi: ? 112 224
+x=100 ≤ 112 → cả hai ≥ x → result = 113 × 225 = 25425
+→ x ≤ a → hi = 112
+
+--- Bước 3 ---
+lo=2, hi=112
+a = 2 + (112-2)/3 = 38
+b = 112 - (112-2)/3 = 76
+Hỏi: ? 38 76
+x=100 > 76 → cả hai < x → result = 38 × 76 = 2888
+→ x > b → lo = 77
+
+--- Bước 4 ---
+lo=77, hi=112
+a = 77 + (112-77)/3 = 88
+b = 112 - (112-77)/3 = 101
+Hỏi: ? 88 101
+x=100 → 88 < 100 ≤ 101 → chỉ b ≥ x
+→ result = 88 × 102 = 8976
+So sánh: 88×101=8888, 88×102=8976
+→ result == a×(b+1) → lo=89, hi=101
+
+--- Bước 5 ---
+lo=89, hi=101
+a = 89 + (101-89)/3 = 93
+b = 101 - (101-89)/3 = 97
+Hỏi: ? 93 97
+x=100 > 97 → cả hai < x → result = 93 × 97 = 9021
+→ x > b → lo = 98
+
+--- Bước 6 ---
+lo=98, hi=101
+a = 98 + (101-98)/3 = 99
+b = 101 - (101-98)/3 = 100
+Hỏi: ? 99 100
+x=100 → 99 < 100 ≤ 100 → chỉ b ≥ x
+→ result = 99 × 101 = 9999
+→ lo=100, hi=100
+
+--- Bước 7 ---
+lo == hi == 100 → break
+
+→ In: ! 100 ✓ (dùng 6 câu hỏi)
 \`\`\`
 
 ---
 
-### 5. Trace minh họa — x = 314
+## 6. Mã Java đầy đủ
 
-\`\`\`
-Ban đầu: lo=2, hi=999 (998 numbers)
+\`\`\`java
+import java.io.*;
+import java.util.*;
 
-#1: a=334, b=667, query ? 334 667
-    result = 334×668 = 223112 (vì 667≥314 → 668)
-    → a < x ≤ b? Kiểm tra: 334×667=222878 ≠ 223112
-    → (335)×(668)=223780 ≠ 223112
-    → result = 334×668 → chỉ b≥x → lo=335, hi=667 ✗
-    Thực tế: a=334≥314 nên result=(335)×(668)=223780
-    → x ≤ 334, hi = 334
+public class P04_Ruler {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(new BufferedOutputStream(System.out));
 
-#2: lo=2, hi=334, a=112, b=223
-    112<314, 223<314 → result = 112×223 = 24976
-    → x > 223, lo = 224
+        int T = Integer.parseInt(br.readLine().trim());
+        while (T-- > 0) {
+            int lo = 2, hi = 999;
+            while (lo < hi) {
+                int a = lo + (hi - lo) / 3;
+                int b = hi - (hi - lo) / 3;
+                if (a == b) b = a + 1;
 
-#3: lo=224, hi=334, a=260, b=297
-    260<314, 297<314 → result = 260×297 = 77220
-    → x > 297, lo = 298
+                pw.println("? " + a + " " + b);
+                pw.flush();
 
-#4: lo=298, hi=334, a=310, b=322
-    310<314, 322≥314 → result = 310×323 = 100130
-    → 310 < x ≤ 322, lo=311, hi=322
+                int result = Integer.parseInt(br.readLine().trim());
 
-#5: lo=311, hi=322, a=314, b=318
-    314≥314, 318≥314 → result = 315×319 = 100485
-    → x ≤ 314, hi=314
-
-#6: lo=311, hi=314, a=312, b=313
-    312<314, 313<314 → result = 312×313 = 97656
-    → x > 313, lo=314
-
-#7: lo=314, hi=314 → TÌM ĐƯỢC x = 314 ✓
+                if (result == a * b) {
+                    lo = b + 1;         // x > b
+                } else if (result == (a + 1) * (b + 1)) {
+                    hi = a;             // x ≤ a
+                } else {
+                    lo = a + 1;         // a < x ≤ b
+                    hi = b;
+                }
+            }
+            pw.println("! " + lo);
+            pw.flush();
+        }
+    }
+}
 \`\`\`
 
 ---
 
-### 6. Phân tích độ phức tạp
+## 7. Phân tích độ phức tạp
 
 | Thành phần | Chi phí |
 |:----------:|:-------:|
-| Mỗi query | O(1) |
-| Số queries | ≤ 7 (log₃(998) ≈ 6.3) |
+| Số câu hỏi | Tối đa 7 (≤ log₃(998)) |
+| Mỗi câu hỏi | O(1) — chỉ tính toán so sánh |
 | **Tổng mỗi test** | **O(7)** |
 
 ---
 
-### 7. So sánh
+## 8. Bảng so sánh
 
-| Phương pháp | Queries | Đủ ≤ 7? |
-|:-----------:|:-------:|:-------:|
-| BS: \`? 1 mid\` | log₂(998) ≈ 10 | ✗ |
-| Ternary: \`? a b\` | log₃(998) ≈ 7 | ✓ |
+| Phương pháp | Số câu hỏi | Đủ cho [2, 999]? |
+|:-----------:|:----------:|:-----------------:|
+| BS với \`? 1 mid\` | ~10 | ✗ |
+| TS với \`? a b\` | ≤ 7 | ✓ |
 
 ---
 
-### 8. Liên hệ
+## 9. Liên hệ
 
-- Bài **Hidden Number** (Buổi 5) dùng BS interactive đơn giản.
-- Bài này nâng cấp: tận dụng thông tin "3 nhánh" từ rectangle query.
-- Kỹ thuật chia 3 nhánh cũng xuất hiện trong **chặt tam phân** trên hàm unimodal.
+- **Hidden Number** (Buổi 4): Cũng là bài tương tác, nhưng dùng BS đơn giản vì giới hạn 30 câu hỏi rộng rãi.
+- **Hidden Integer** (Buổi 4): Tương tự, BS tương tác cơ bản.
+- Bài này nâng cấp: **mỗi truy vấn cho nhiều thông tin hơn** → chuyển từ BS sang TS, giảm số câu hỏi từ 10 xuống 7.
+
+> 👨‍🏫 **Giảng viên:** "Khi giới hạn số câu hỏi quá chặt cho binary search, hãy nghĩ cách khai thác thêm thông tin từ mỗi câu hỏi. Ở đây, truy vấn hình chữ nhật \`? a b\` với \`a ≠ b\` cho 3 trường hợp phân biệt — chính là ternary search."
+
+> ⚠️ **Sai lầm thường gặp:** Quên xử lý trường hợp \`a == b\` khi miền tìm kiếm nhỏ. Khi \`a == b\`, chỉ có 2 trường hợp (đo đúng hoặc đo sai cả hai) → phải đảm bảo \`a < b\`.
 `;
 
-marked.setOptions({breaks:true,gfm:true,highlight:(code,lang)=>{if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;return hljs.highlightAuto(code).value;}});
-document.getElementById('solContent').innerHTML=marked.parse(SOL_MD);
+let solRendered=false;
+function renderSol(){
+  if(solRendered)return;
+  marked.setOptions({breaks:true,gfm:true,highlight:(code,lang)=>{if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;return hljs.highlightAuto(code).value;}});
+  document.getElementById('solContent').innerHTML=marked.parse(SOL_MD);
+  solRendered=true;
+}
 
-// Init
+// ==================== INIT ====================
 drawRuler();
 </script>
 </body>
