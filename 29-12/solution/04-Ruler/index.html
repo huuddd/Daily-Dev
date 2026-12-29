@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>G2. Ruler (hard) — Minh họa tương tác</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#38bdf8;--accent2:#818cf8;--accent3:#a78bfa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--border:#475569}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.title{text-align:center;padding:18px 0 2px;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--txt2);font-size:.85rem;margin-bottom:12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;background:var(--accent2);color:#fff;margin:0 3px}
+.tabs{display:flex;gap:3px}
+.tab{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;text-align:center;font-size:.85rem;color:var(--txt2);transition:.2s}
+.tab:hover{background:var(--card2)}
+.tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 0 10px 10px;padding:20px;min-height:500px}
+.tc.on{display:block}
+/* Phases */
+.phases{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s;display:flex;align-items:center;gap:5px}
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.phase-btn .num{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+/* Controls */
+.p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pt{font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--accent);display:flex;align-items:center;gap:6px}
+.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;line-height:1.6;position:relative;padding-left:36px}
+.why::before{position:absolute;left:10px;top:10px;font-size:1rem}
+.why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
+.why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
+.why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
+canvas{display:block;margin:6px auto;border-radius:8px;max-width:100%}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{font-size:.82rem;color:var(--txt2)}
+input[type=range]{width:160px;accent-color:var(--accent)}
+input[type=number]{width:70px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--txt);font-size:.85rem}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
+.btn.primary{background:var(--accent);color:#0f172a}.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}.btn.sec:hover{background:var(--border)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600}
+.stat.ok{background:#052e16;color:#86efac}
+.stat.fail{background:#450a0a;color:#fca5a5}
+.stat.info{background:#172554;color:#93c5fd}
+.stat.warn{background:#422006;color:#fcd34d}
+/* Complexity */
+.cx-table{width:100%;border-collapse:collapse;margin:8px 0}
+.cx-table th{background:var(--card2);padding:8px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
+.cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
+/* Pseudocode */
+.pseudo{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:2;overflow-x:auto}
+.pseudo .line{padding:1px 8px;border-radius:4px;transition:.3s}
+.pseudo .line.hl{background:rgba(56,189,248,.15);border-left:3px solid var(--accent)}
+.pseudo .cmt{color:var(--ok);font-style:italic}
+.pseudo .kw{color:var(--accent)}
+.pseudo .fn{color:var(--accent2)}
+.pseudo .num{color:var(--warn)}
+/* Solution markdown */
+.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px}
+.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:4px}
+.sol h3{font-size:1rem}.sol h4{font-size:.92rem;color:var(--accent2)}
+.sol p{margin:5px 0}.sol blockquote{border-left:4px solid var(--accent2);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;background:rgba(30,27,75,.4);font-size:.88rem}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem;line-height:1.6}
+.sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
+.sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
+.sol table{border-collapse:collapse;margin:8px 0;width:100%}
+.sol th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
+.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.82rem}
+.sol ul,.sol ol{margin:5px 0 5px 20px}.sol li{margin:2px 0}
+.sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.sol strong{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="title">G2. Ruler (hard version)</div>
+<div class="subtitle">Interactive · Ternary Search trên truy vấn <span class="badge">Codeforces</span> <span class="badge">≤ 7 queries</span></div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- TAB 0: Simulation -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="switchPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="switchPhase(1)"><span class="num">2</span>Brute Force</div>
+<div class="phase-btn" onclick="switchPhase(2)"><span class="num">3</span>Nhận xét</div>
+<div class="phase-btn" onclick="switchPhase(3)"><span class="num">4</span>Thuật toán</div>
+<div class="phase-btn" onclick="switchPhase(4)"><span class="num">5</span>Độ phức tạp</div>
+</div>
+
+<!-- Phase 1: Problem Statement -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📏 Thước bí mật thiếu số x</div>
+<p style="font-size:.88rem;margin:6px 0">Có một cây thước bí mật đang <b>thiếu</b> một số <code>x</code> (2 ≤ x ≤ 999).</p>
+<p style="font-size:.88rem;margin:4px 0">Khi đo vật có chiều dài <code>y</code>:</p>
+<ul style="font-size:.85rem;margin:4px 0 4px 18px">
+<li>Nếu <code>y < x</code> → đo <b>đúng</b>: trả về y</li>
+<li>Nếu <code>y ≥ x</code> → đo <b>sai</b>: trả về y + 1</li>
+</ul>
+<p style="font-size:.88rem;margin:6px 0">Truy vấn: <code>? a b</code> → hệ thống đo cạnh a×b rồi trả diện tích đo được.</p>
+<p style="font-size:.88rem;margin:4px 0"><b>Yêu cầu:</b> Tìm x trong <b>≤ 7 truy vấn</b>.</p>
+</div>
+<div class="ctrls">
+<label>Số bí mật x = <b id="xDisp">4</b></label>
+<input type="range" id="xSlider" min="2" max="20" value="4" oninput="xDisp.textContent=this.value;drawRuler()">
+</div>
+<canvas id="rulerCanvas" width="900" height="140"></canvas>
+<div class="why teacher">Mỗi truy vấn <code>? a b</code> trả về <code>(a + [a≥x]) × (b + [b≥x])</code>. Ví dụ x=4, query ?3 5 → 3×6 = 18 (vì 5≥4 nên 5+1=6).</div>
+</div>
+
+<!-- Phase 2: Brute Force -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🐌 Binary Search — Cần 10 queries</div>
+<p style="font-size:.88rem">Cách đơn giản: query <code>? 1 mid</code>. Nếu result = mid → x > mid, nếu result = mid+1 → x ≤ mid.</p>
+<p style="font-size:.88rem">Nhưng log₂(998) ≈ <b>10 queries</b> → vượt giới hạn 7!</p>
+</div>
+<div class="ctrls">
+<label>Secret x =</label>
+<input type="number" id="bfX" min="2" max="999" value="500">
+<button class="btn primary" onclick="runBF()">▶ Chạy BS</button>
+<button class="btn sec" onclick="resetBF()">↺ Reset</button>
+</div>
+<canvas id="bfCanvas" width="900" height="100"></canvas>
+<div class="log" id="bfLog"><span class="log-e info">Nhấn ▶ để xem Binary Search cần bao nhiêu queries</span></div>
+<div class="why insight">log₂(998) ≈ 10 > 7. Mỗi query <code>? 1 mid</code> chỉ cho <b>2 kết quả</b> (YES/NO) → chia đôi → không đủ nhanh!</div>
+</div>
+
+<!-- Phase 3: Key Insight -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">🎯 Nhận xét — Query cho 3 kết quả!</div>
+<p style="font-size:.88rem">Nếu query <code>? a b</code> với <code>a < b</code>, có <b>3 trường hợp</b>:</p>
+</div>
+<canvas id="insightCanvas" width="900" height="260"></canvas>
+<div class="why key">Mỗi query chia không gian thành <b>3 phần</b> → cần log₃(998) ≈ <b>6.3</b> → chỉ cần <b>7 queries</b>! (3⁷ = 2187 > 998 ✓)</div>
+<div class="why teacher">Thay vì hỏi "x > mid?" (2 nhánh), ta hỏi "x ở phần nào trong 3 phần?" → mỗi query hiệu quả gấp rưỡi!</div>
+</div>
+
+<!-- Phase 4: Algorithm -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">⚡ Ternary Search tương tác</div>
+</div>
+<div class="ctrls">
+<label>Secret x =</label>
+<input type="number" id="algoX" min="2" max="999" value="314">
+<button class="btn primary" onclick="runAlgo()">▶ Chạy</button>
+<button class="btn sec" id="stepBtn" onclick="stepAlgo()" disabled>⏭ Bước tiếp</button>
+<button class="btn sec" id="autoBtn" onclick="autoAlgo()" disabled>⏩ Tự động</button>
+<button class="btn sec" onclick="resetAlgo()">↺ Reset</button>
+<span class="stat info" id="algoResult"></span>
+</div>
+<canvas id="algoCanvas" width="900" height="120"></canvas>
+<div class="log" id="algoLog"><span class="log-e info">Nhấn ▶ để bắt đầu</span></div>
+</div>
+
+<!-- Phase 5: Complexity -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 So sánh độ phức tạp</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Info/query</th><th>Queries cần</th><th>Đủ ≤ 7?</th></tr>
+<tr><td>BS: <code>? 1 mid</code></td><td>1 bit (2 nhánh)</td><td>log₂(998) ≈ 10</td><td style="color:var(--err);font-weight:700">✗</td></tr>
+<tr><td>Ternary: <code>? a b</code></td><td>~1.58 bit (3 nhánh)</td><td>log₃(998) ≈ 7</td><td style="color:var(--ok);font-weight:700">✓</td></tr>
+</table>
+</div>
+<canvas id="cxCanvas" width="900" height="200"></canvas>
+</div>
+</div>
+
+<!-- TAB 1: Pseudocode -->
+<div class="tc" id="tc1">
+<div class="p">
+<div class="pt">📝 Mã giả — Interactive Ternary Search</div>
+</div>
+<div class="pseudo">
+<div class="line"><span class="kw">for</span> mỗi test:</div>
+<div class="line">    lo = <span class="num">2</span>, hi = <span class="num">999</span></div>
+<div class="line"></div>
+<div class="line">    <span class="kw">while</span> lo < hi:</div>
+<div class="line">        <span class="cmt">// Chia [lo, hi] thành 3 phần</span></div>
+<div class="line">        len = hi - lo + <span class="num">1</span></div>
+<div class="line">        a = lo + len / <span class="num">3</span> - <span class="num">1</span>     <span class="cmt">// ranh giới 1/3</span></div>
+<div class="line">        b = lo + <span class="num">2</span> * len / <span class="num">3</span> - <span class="num">1</span> <span class="cmt">// ranh giới 2/3</span></div>
+<div class="line">        <span class="kw">if</span> a < <span class="num">1</span>: a = <span class="num">1</span></div>
+<div class="line">        <span class="kw">if</span> b <= a: b = a + <span class="num">1</span></div>
+<div class="line"></div>
+<div class="line">        <span class="cmt">// Gửi truy vấn</span></div>
+<div class="line">        print(<span class="fn">"? "</span> + a + <span class="fn">" "</span> + b)</div>
+<div class="line">        result = <span class="fn">đọc từ hệ thống</span></div>
+<div class="line"></div>
+<div class="line">        <span class="cmt">// 3 trường hợp:</span></div>
+<div class="line hl">        <span class="kw">if</span> result == a * b:              <span class="cmt">// cả hai < x → x > b</span></div>
+<div class="line hl">            lo = b + <span class="num">1</span></div>
+<div class="line"></div>
+<div class="line hl">        <span class="kw">else if</span> result == (a+<span class="num">1</span>)*(b+<span class="num">1</span>):  <span class="cmt">// cả hai ≥ x → x ≤ a</span></div>
+<div class="line hl">            hi = a</div>
+<div class="line"></div>
+<div class="line hl">        <span class="kw">else</span>:                            <span class="cmt">// a < x ≤ b</span></div>
+<div class="line hl">            lo = a + <span class="num">1</span></div>
+<div class="line hl">            hi = b</div>
+<div class="line"></div>
+<div class="line">    print(<span class="fn">"! "</span> + lo)                    <span class="cmt">// tìm được x</span></div>
+</div>
+<div class="why insight"><b>Tại sao 3 trường hợp?</b><br>
+<code>result = a*b</code> → cả a,b đều &lt; x → x &gt; b → lo = b+1<br>
+<code>result = (a+1)*(b+1)</code> → cả a,b đều ≥ x → x ≤ a → hi = a<br>
+<code>result khác</code> → chỉ b ≥ x, a &lt; x → a &lt; x ≤ b → lo=a+1, hi=b</div>
+<div class="why teacher">Mỗi query chia thành 3 nhánh, giống chặt tam phân. Sau 7 queries: 998 / 3⁷ &lt; 1 → chắc chắn tìm được x.</div>
+</div>
+
+<!-- TAB 2: Solution -->
+<div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
+</div>
+
+<script>
+// Tab & Phase switching
+const tabs=['sim','pseudo','sol'];
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));if(i===0){drawRuler();drawInsight();drawCx();}}
+function switchPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));if(i===0)drawRuler();if(i===2)drawInsight();if(i===4)drawCx();}
+
+// ======== Phase 1: Ruler ========
+function drawRuler(){
+  const cv=document.getElementById('rulerCanvas'),ctx=cv.getContext('2d');
+  const W=900,H=140;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  const x=+document.getElementById('xSlider').value;
+  const pd=40,rw=W-2*pd,nums=20;
+  // Draw ruler body
+  ctx.fillStyle='#fbbf24';ctx.fillRect(pd,30,rw,50);
+  ctx.strokeStyle='#92400e';ctx.lineWidth=2;ctx.strokeRect(pd,30,rw,50);
+  // Tick marks and numbers
+  for(let n=1;n<=nums;n++){
+    const nx=pd+(n/nums)*rw;
+    if(n===x){
+      // Missing number - gap
+      ctx.fillStyle='var(--bg)';ctx.fillRect(nx-rw/nums/2+2,30,rw/nums-4,50);
+      ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+      ctx.strokeRect(nx-rw/nums/2+2,30,rw/nums-4,50);
+      ctx.setLineDash([]);
+      ctx.fillStyle='#ef4444';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText('x='+x+' (thiếu)',nx,24);
+      // Arrow pointing down
+      ctx.beginPath();ctx.moveTo(nx,95);ctx.lineTo(nx-6,105);ctx.lineTo(nx+6,105);ctx.closePath();ctx.fill();
+      ctx.fillText('↑ THIẾU',nx,120);
+    } else {
+      ctx.strokeStyle='#92400e';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(nx,30);ctx.lineTo(nx,55);ctx.stroke();
+      ctx.fillStyle='#451a03';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+      ctx.fillText(n,nx,70);
+    }
+  }
+  // Label
+  ctx.fillStyle='var(--txt)';ctx.font='11px sans-serif';ctx.textAlign='left';
+  ctx.fillText('Thước từ 1 đến '+nums+', thiếu số '+x,pd,H-5);
+}
+
+// ======== Phase 2: Brute Force ========
+function runBF(){
+  const x=+document.getElementById('bfX').value;
+  if(x<2||x>999){alert('x phải từ 2 đến 999');return;}
+  const log=document.getElementById('bfLog');log.innerHTML='';
+  let lo=2,hi=999,q=0;
+  while(lo<hi){
+    q++;
+    const mid=Math.floor((lo+hi)/2);
+    // Query ? 1 mid → result = mid if mid<x, else mid+1
+    const result=mid>=x?mid+1:mid;
+    const found=result>mid;
+    log.innerHTML+=`<span class="log-e ${found?'warn':'info'}">#${q}: ? 1 ${mid} → ${result} ${found?'(x≤'+mid+', hi='+mid+')':'(x>'+mid+', lo='+(mid+1)+')'}</span>`;
+    if(found)hi=mid;else lo=mid+1;
+  }
+  log.innerHTML+=`<span class="log-e ${q<=7?'ok':'fail'}">Tìm được x = ${lo} sau ${q} queries ${q<=7?'✓ (≤7)':'✗ (>7, QUÁ GIỚI HẠN!)'}</span>`;
+  // Draw range bar
+  const cv=document.getElementById('bfCanvas'),ctx=cv.getContext('2d');
+  cv.width=900;cv.height=100;ctx.clearRect(0,0,900,100);
+  ctx.fillStyle='rgba(239,68,68,.3)';ctx.fillRect(40,20,820,30);
+  ctx.fillStyle='var(--err)';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+  ctx.fillText(`Binary Search: ${q} queries (giới hạn 7)`,450,70);
+  if(q>7){ctx.fillStyle='#ef4444';ctx.fillText('❌ VƯỢT GIỚI HẠN!',450,90);}
+  log.scrollTop=log.scrollHeight;
+}
+function resetBF(){document.getElementById('bfLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';const cv=document.getElementById('bfCanvas');cv.getContext('2d').clearRect(0,0,900,100);}
+
+// ======== Phase 3: Insight ========
+function drawInsight(){
+  const cv=document.getElementById('insightCanvas'),ctx=cv.getContext('2d');
+  const W=900,H=260;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  const cases=[
+    {title:'x > b',sub:'cả a,b đều < x',result:'a × b',color:'#22c55e',action:'lo = b + 1'},
+    {title:'a < x ≤ b',sub:'chỉ b ≥ x',result:'a × (b+1)',color:'#f59e0b',action:'lo=a+1, hi=b'},
+    {title:'x ≤ a',sub:'cả a,b đều ≥ x',result:'(a+1) × (b+1)',color:'#ef4444',action:'hi = a'}
+  ];
+  const cw=260,gap=20,sx=(W-3*cw-2*gap)/2;
+  cases.forEach((c,i)=>{
+    const x=sx+i*(cw+gap),y=10;
+    // Box
+    ctx.fillStyle=c.color+'20';ctx.strokeStyle=c.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,y,cw,230,10);ctx.fill();ctx.stroke();
+    // Title
+    ctx.fillStyle=c.color;ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+    ctx.fillText(c.title,x+cw/2,y+28);
+    ctx.fillStyle='var(--txt2)';ctx.font='11px sans-serif';
+    ctx.fillText(c.sub,x+cw/2,y+46);
+    // Rectangle
+    const rw=100,rh=70,rx=x+(cw-rw)/2,ry=y+58;
+    ctx.fillStyle=c.color+'30';ctx.strokeStyle=c.color;ctx.lineWidth=1.5;
+    ctx.fillRect(rx,ry,rw,rh);ctx.strokeRect(rx,ry,rw,rh);
+    // Labels a, b
+    ctx.fillStyle='var(--txt)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+    ctx.fillText('a'+(i===2?'+1':''),rx+rw/2,ry+rh+15);
+    ctx.save();ctx.translate(rx-10,ry+rh/2);ctx.rotate(-Math.PI/2);
+    ctx.fillText('b'+(i>=1?'+1':''),0,0);ctx.restore();
+    // Result
+    ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+    ctx.fillText('= '+c.result,x+cw/2,ry+rh/2+5);
+    // Action
+    ctx.fillStyle=c.color;ctx.font='bold 12px monospace';
+    ctx.fillText('→ '+c.action,x+cw/2,y+200);
+    // Fraction
+    ctx.fillStyle='var(--txt2)';ctx.font='10px sans-serif';
+    ctx.fillText('~1/3 không gian',x+cw/2,y+220);
+  });
+}
+
+// ======== Phase 4: Algorithm ========
+let algoSteps=[],algoIdx=0,algoTimer=null;
+function measure(a,b,x){return(a>=x?a+1:a)*(b>=x?b+1:b);}
+function runAlgo(){
+  resetAlgo();
+  const x=+document.getElementById('algoX').value;
+  if(x<2||x>999)return;
+  let lo=2,hi=999;algoSteps=[];
+  while(lo<hi){
+    const len=hi-lo+1;
+    let a=lo+Math.floor(len/3)-1,b=lo+Math.floor(2*len/3)-1;
+    if(a<1)a=1;if(b<=a)b=a+1;if(b>999)b=999;
+    const result=measure(a,b,x);
+    let action='',newLo=lo,newHi=hi;
+    if(result===a*b){action='x>'+b+' → lo='+(b+1);newLo=b+1;}
+    else if(result===(a+1)*(b+1)){action='x≤'+a+' → hi='+a;newHi=a;}
+    else{action=a+'<x≤'+b+' → lo='+(a+1)+',hi='+b;newLo=a+1;newHi=b;}
+    algoSteps.push({lo,hi,a,b,result,action,newLo,newHi});
+    lo=newLo;hi=newHi;
+  }
+  algoSteps.push({lo,hi,a:lo,b:lo,result:0,action:'Tìm được x='+lo,newLo:lo,newHi:lo,done:true});
+  algoIdx=0;
+  document.getElementById('stepBtn').disabled=false;
+  document.getElementById('autoBtn').disabled=false;
+  document.getElementById('algoLog').innerHTML='<span class="log-e info">Range [2, 999] — '+algoSteps.length+' bước</span>';
+  drawAlgoStep();
+}
+function stepAlgo(){
+  if(algoIdx>=algoSteps.length)return;
+  const s=algoSteps[algoIdx++];
+  const log=document.getElementById('algoLog');
+  if(s.done){
+    log.innerHTML+=`<span class="log-e ok">✅ ${s.action} — sau ${algoIdx-1} queries</span>`;
+    document.getElementById('algoResult').textContent='x = '+s.lo+' ('+( algoIdx-1)+' queries)';
+    document.getElementById('algoResult').className='stat ok';
+    document.getElementById('stepBtn').disabled=true;
+    if(algoTimer){clearInterval(algoTimer);algoTimer=null;}
+  } else {
+    log.innerHTML+=`<span class="log-e info">#${algoIdx}: ? ${s.a} ${s.b} → ${s.result} | ${s.action}</span>`;
+  }
+  drawAlgoStep();
+  log.scrollTop=log.scrollHeight;
+}
+function autoAlgo(){if(algoTimer)return;algoTimer=setInterval(()=>{if(algoIdx>=algoSteps.length){clearInterval(algoTimer);algoTimer=null;return;}stepAlgo();},700);}
+function resetAlgo(){
+  algoSteps=[];algoIdx=0;
+  if(algoTimer){clearInterval(algoTimer);algoTimer=null;}
+  document.getElementById('stepBtn').disabled=true;
+  document.getElementById('autoBtn').disabled=true;
+  document.getElementById('algoResult').textContent='';
+  document.getElementById('algoLog').innerHTML='<span class="log-e info">Nhấn ▶</span>';
+  const cv=document.getElementById('algoCanvas');cv.getContext('2d').clearRect(0,0,900,120);
+}
+function drawAlgoStep(){
+  const cv=document.getElementById('algoCanvas'),ctx=cv.getContext('2d');
+  const W=900,H=120;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  const pd=40,bw=W-2*pd;
+  // Current step or last step seen
+  const idx=Math.min(algoIdx,algoSteps.length-1);
+  const s=algoSteps[idx];if(!s)return;
+  const lo=algoIdx>0?algoSteps[algoIdx-1].newLo:2;
+  const hi=algoIdx>0?algoSteps[algoIdx-1].newHi:999;
+  // Full range
+  ctx.fillStyle='rgba(71,85,105,.3)';ctx.fillRect(pd,30,bw,40);
+  // Active range
+  const lx=pd+((lo-2)/997)*bw,rx=pd+((hi-2)/997)*bw;
+  ctx.fillStyle='rgba(56,189,248,.2)';ctx.fillRect(lx,30,rx-lx,40);
+  ctx.strokeStyle='var(--accent)';ctx.lineWidth=2;ctx.strokeRect(lx,30,rx-lx,40);
+  // Labels
+  ctx.fillStyle='var(--accent)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  ctx.fillText('lo='+lo,lx,25);ctx.fillText('hi='+hi,rx,25);
+  // a, b markers if not done
+  if(!s.done && algoIdx<=idx){
+    const ax=pd+((s.a-2)/997)*bw,bx=pd+((s.b-2)/997)*bw;
+    ctx.strokeStyle='var(--warn)';ctx.lineWidth=2;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(ax,30);ctx.lineTo(ax,70);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx,30);ctx.lineTo(bx,70);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='var(--warn)';ctx.font='10px sans-serif';
+    ctx.fillText('a='+s.a,ax,82);ctx.fillText('b='+s.b,bx,82);
+    // Three zones
+    ctx.globalAlpha=0.15;
+    ctx.fillStyle='#22c55e';ctx.fillRect(Math.max(pd,pd+((s.b+1-2)/997)*bw),32,Math.min(rx,pd+bw)-Math.max(pd,pd+((s.b+1-2)/997)*bw),36);
+    ctx.fillStyle='#f59e0b';ctx.fillRect(ax,32,bx-ax,36);
+    ctx.fillStyle='#ef4444';ctx.fillRect(lx,32,ax-lx,36);
+    ctx.globalAlpha=1;
+  }
+  // Range size
+  ctx.fillStyle='var(--txt2)';ctx.font='10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('Range: '+(hi-lo+1)+' numbers',W/2,105);
+  // Secret x marker
+  const secretX=+document.getElementById('algoX').value;
+  const xx=pd+((secretX-2)/997)*bw;
+  ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(xx,70);ctx.lineTo(xx-5,80);ctx.lineTo(xx+5,80);ctx.closePath();ctx.fill();
+  ctx.font='bold 9px sans-serif';ctx.fillText('x='+secretX,xx,92);
+}
+
+// ======== Phase 5: Complexity ========
+function drawCx(){
+  const cv=document.getElementById('cxCanvas'),ctx=cv.getContext('2d');
+  const W=900,H=200;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+  const data=[{name:'Binary Search\n? 1 mid',val:10,color:'#ef4444'},{name:'Ternary Search\n? a b',val:7,color:'#22c55e'}];
+  const bw=120,gap=80,sx=(W-data.length*(bw+gap)+gap)/2;
+  const maxH=140;
+  data.forEach((d,i)=>{
+    const x=sx+i*(bw+gap),bh=d.val/10*maxH,y=H-30-bh;
+    ctx.fillStyle=d.color+'60';ctx.strokeStyle=d.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,y,bw,bh,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=d.color;ctx.font='bold 20px sans-serif';ctx.textAlign='center';
+    ctx.fillText(d.val+' queries',x+bw/2,y+bh/2+6);
+    ctx.fillStyle='var(--txt)';ctx.font='12px sans-serif';
+    const lines=d.name.split('\n');
+    lines.forEach((l,j)=>ctx.fillText(l,x+bw/2,H-15+j*14));
+  });
+  // Limit line
+  ctx.strokeStyle='var(--warn)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+  const ly=H-30-7/10*maxH;
+  ctx.beginPath();ctx.moveTo(sx-30,ly);ctx.lineTo(sx+2*(bw+gap),ly);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='var(--warn)';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
+  ctx.fillText('Giới hạn: 7 queries',sx+2*(bw+gap)+10,ly+4);
+}
+
+// ======== Solution Tab ========
+const SOL_MD=`
+## G2. Ruler (hard version) — Lời giải chi tiết
+
+### 1. Đề bài
+
+Có một cây thước bí mật thiếu số \`x\` (2 ≤ x ≤ 999). Khi đo vật có chiều dài \`y\`:
+- \`y < x\` → đo đúng: trả về \`y\`
+- \`y ≥ x\` → đo sai: trả về \`y + 1\`
+
+Truy vấn: \`? a b\` → đo hình chữ nhật a×b, trả diện tích đo được = \`(a + [a≥x]) × (b + [b≥x])\`.
+
+**Tìm x trong ≤ 7 truy vấn.**
+
+---
+
+### 2. Phân tích Brute Force
+
+Cách đơn giản: query \`? 1 mid\`:
+- Result = \`mid\` → \`mid < x\` → \`lo = mid + 1\`
+- Result = \`mid + 1\` → \`mid ≥ x\` → \`hi = mid\`
+
+Đây là Binary Search thuần túy. Nhưng:
+
+\`\`\`
+log₂(998) ≈ 10 queries > 7 → KHÔNG ĐỦ!
+\`\`\`
+
+> 💡 **Tại sao?** Mỗi query \`? 1 mid\` chỉ cho 2 kết quả (YES/NO) → 1 bit thông tin. Cần 10 bit để phân biệt 998 giá trị.
+
+---
+
+### 3. Nhận xét mấu chốt — 3 nhánh thay vì 2
+
+> 🎯 **Nhận xét:** Query \`? a b\` với \`a < b\` cho **3 kết quả** khác nhau:
+
+| Trường hợp | Điều kiện | Kết quả | Hành động |
+|:-----------:|:---------:|:-------:|:---------:|
+| Cả hai < x | x > b | a × b | lo = b + 1 |
+| Chỉ b ≥ x | a < x ≤ b | a × (b+1) | lo = a+1, hi = b |
+| Cả hai ≥ x | x ≤ a | (a+1) × (b+1) | hi = a |
+
+> 👨‍🏫 **Giảng viên:** "Mỗi query chia không gian tìm kiếm thành 3 phần — giống chặt tam phân! 3⁷ = 2187 > 998, nên 7 queries là đủ."
+
+---
+
+### 4. Thuật toán — Ternary Search tương tác
+
+Chọn \`a\` và \`b\` là hai điểm chia 3 đoạn \`[lo, hi]\`:
+- \`a = lo + (hi - lo + 1) / 3 - 1\`
+- \`b = lo + 2 * (hi - lo + 1) / 3 - 1\`
+
+\`\`\`
+lo = 2, hi = 999
+
+while lo < hi:
+    len = hi - lo + 1
+    a = lo + len/3 - 1
+    b = lo + 2*len/3 - 1
+
+    query "? a b"
+    result = đọc_từ_hệ_thống()
+
+    if result == a * b:           // x > b
+        lo = b + 1
+    else if result == (a+1)*(b+1): // x ≤ a
+        hi = a
+    else:                          // a < x ≤ b
+        lo = a + 1
+        hi = b
+
+print "! " + lo
+\`\`\`
+
+---
+
+### 5. Trace minh họa — x = 314
+
+\`\`\`
+Ban đầu: lo=2, hi=999 (998 numbers)
+
+#1: a=334, b=667, query ? 334 667
+    result = 334×668 = 223112 (vì 667≥314 → 668)
+    → a < x ≤ b? Kiểm tra: 334×667=222878 ≠ 223112
+    → (335)×(668)=223780 ≠ 223112
+    → result = 334×668 → chỉ b≥x → lo=335, hi=667 ✗
+    Thực tế: a=334≥314 nên result=(335)×(668)=223780
+    → x ≤ 334, hi = 334
+
+#2: lo=2, hi=334, a=112, b=223
+    112<314, 223<314 → result = 112×223 = 24976
+    → x > 223, lo = 224
+
+#3: lo=224, hi=334, a=260, b=297
+    260<314, 297<314 → result = 260×297 = 77220
+    → x > 297, lo = 298
+
+#4: lo=298, hi=334, a=310, b=322
+    310<314, 322≥314 → result = 310×323 = 100130
+    → 310 < x ≤ 322, lo=311, hi=322
+
+#5: lo=311, hi=322, a=314, b=318
+    314≥314, 318≥314 → result = 315×319 = 100485
+    → x ≤ 314, hi=314
+
+#6: lo=311, hi=314, a=312, b=313
+    312<314, 313<314 → result = 312×313 = 97656
+    → x > 313, lo=314
+
+#7: lo=314, hi=314 → TÌM ĐƯỢC x = 314 ✓
+\`\`\`
+
+---
+
+### 6. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Mỗi query | O(1) |
+| Số queries | ≤ 7 (log₃(998) ≈ 6.3) |
+| **Tổng mỗi test** | **O(7)** |
+
+---
+
+### 7. So sánh
+
+| Phương pháp | Queries | Đủ ≤ 7? |
+|:-----------:|:-------:|:-------:|
+| BS: \`? 1 mid\` | log₂(998) ≈ 10 | ✗ |
+| Ternary: \`? a b\` | log₃(998) ≈ 7 | ✓ |
+
+---
+
+### 8. Liên hệ
+
+- Bài **Hidden Number** (Buổi 5) dùng BS interactive đơn giản.
+- Bài này nâng cấp: tận dụng thông tin "3 nhánh" từ rectangle query.
+- Kỹ thuật chia 3 nhánh cũng xuất hiện trong **chặt tam phân** trên hàm unimodal.
+`;
+
+marked.setOptions({breaks:true,gfm:true,highlight:(code,lang)=>{if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;return hljs.highlightAuto(code).value;}});
+document.getElementById('solContent').innerHTML=marked.parse(SOL_MD);
+
+// Init
+drawRuler();
+</script>
+</body>
+</html>

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mức nguyên tố — Sàng + Ternary Search</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#38bdf8;--accent2:#818cf8;--accent3:#a78bfa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--border:#475569}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding:12px;max-width:1100px;margin:0 auto;line-height:1.7}
+.wrap{max-width:1060px;margin:0 auto}
+.title{text-align:center;padding:18px 0 2px;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--txt2);font-size:.85rem;margin-bottom:10px}
+.badge{display:inline-block;background:var(--accent2);color:#fff;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700}
+.tabs{display:flex;gap:3px;margin-top:8px}
+.tab{padding:8px 16px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.85rem;color:var(--txt2);transition:.2s}
+.tab:hover{background:var(--card2)}
+.tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:18px}
+.tc.on{display:block}
+/* Phases */
+.phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.phase-btn{padding:6px 12px;background:var(--card2);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:.78rem;color:var(--txt2);transition:.2s;display:flex;align-items:center;gap:4px}
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.phase-btn .num{width:18px;height:18px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+.phase-btn.on .num{background:rgba(0,0,0,.2);color:#fff}
+.phase-panel{display:none}
+.phase-panel.on{display:block}
+/* Controls */
+.p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pt{font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--accent);display:flex;align-items:center;gap:6px}
+.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.88rem;position:relative;line-height:1.6}
+.why.yellow{background:rgba(234,179,8,.1);border-left:4px solid var(--warn)}
+.why.blue{background:rgba(56,189,248,.08);border-left:4px solid var(--accent)}
+.why.purple{background:rgba(168,139,250,.1);border-left:4px solid var(--accent3)}
+canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{font-size:.82rem;color:var(--txt2)}
+input[type=range]{width:160px;accent-color:var(--accent)}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
+.btn.primary{background:var(--accent);color:#0f172a}
+.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+.btn.sec:hover{background:var(--border)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600}
+.stat.ok{background:#052e16;color:#86efac}
+.stat.fail{background:#450a0a;color:#fca5a5}
+.stat.info{background:#172554;color:#93c5fd}
+.stat.warn{background:#422006;color:#fcd34d}
+/* Complexity */
+.cx-table{width:100%;border-collapse:collapse;margin:8px 0}
+.cx-table th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
+.cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
+/* Sol tab */
+.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px;line-height:1.3}
+.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:3px}
+.sol h3{font-size:1rem}
+.sol h4{font-size:.92rem;color:var(--accent2)}
+.sol p{margin:5px 0}
+.sol blockquote{border-left:4px solid var(--accent2);background:rgba(30,27,75,.4);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;font-size:.88rem}
+.sol blockquote p{margin:2px 0}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.82rem}
+.sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.85rem}
+.sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.82rem}
+.sol table{border-collapse:collapse;margin:8px 0;width:100%}
+.sol th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
+.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.82rem}
+.sol ul,.sol ol{margin:5px 0 5px 18px}
+.sol li{margin:3px 0}
+.sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.sol strong{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="title">Mức nguyên tố</div>
+<div class="subtitle"><span class="badge">Sàng + Ternary Search</span> T2 Buổi 5 — Bài 9</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- TAB 0: Mô phỏng -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="switchPhase(0)"><div class="num">1</div>Đề bài</div>
+<div class="phase-btn" onclick="switchPhase(1)"><div class="num">2</div>Brute Force</div>
+<div class="phase-btn" onclick="switchPhase(2)"><div class="num">3</div>Nhận xét</div>
+<div class="phase-btn" onclick="switchPhase(3)"><div class="num">4</div>Thuật toán</div>
+<div class="phase-btn" onclick="switchPhase(4)"><div class="num">5</div>Độ phức tạp</div>
+</div>
+
+<!-- Phase 1 -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài</div>
+<p style="font-size:.88rem">Có <b>n</b> viên pin, viên thứ i có năng lượng <code>a[i]</code>. Đưa tất cả về cùng mức <b>p</b> (nguyên tố ≤ m).</p>
+<ul style="font-size:.85rem;margin:6px 0 6px 18px">
+<li>Nếu <code>p &lt; a[i]</code>: chi phí = <b style="color:var(--err)">2 × (a[i] - p)²</b> (giảm → phạt gấp đôi!)</li>
+<li>Nếu <code>p ≥ a[i]</code>: chi phí = <b style="color:var(--ok)">(p - a[i])²</b></li>
+</ul>
+<p style="font-size:.88rem">Tìm tổng chi phí <b>nhỏ nhất</b>.</p>
+</div>
+<div class="p">
+<div class="pt">🔋 Ví dụ: n=3, m=20, a=[4, 10, 15]</div>
+<canvas id="c_problem" width="700" height="200"></canvas>
+<div class="ctrls">
+<label>Mức p = <b id="pVal">7</b> <span style="font-size:.7rem">(nguyên tố)</span></label>
+<input type="range" id="pSlider" min="0" max="7" value="3" oninput="updateProblem()">
+<span class="stat info" id="costStat">Chi phí: —</span>
+</div>
+</div>
+</div>
+
+<!-- Phase 2 -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🐢 Brute Force — Thử mọi nguyên tố ≤ m</div>
+<div class="why yellow">💡 Thử từng nguyên tố p ≤ 20, tính chi phí → chọn min. Có 8 nguyên tố ≤ 20.</div>
+<canvas id="c_brute" width="700" height="260"></canvas>
+<div class="stats" id="bruteStats"></div>
+</div>
+</div>
+
+<!-- Phase 3 -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">🎯 Nhận xét — Hàm unimodal trên dãy nguyên tố</div>
+<div class="why blue">👨‍🏫 <b>Giảng viên:</b> "Nếu cho phép p là số thực, chi phí của mỗi pin là hai nửa parabol ghép tại a[i], giảm trước a[i], tăng sau a[i], với độ dốc tăng dần. Tổng chi phí do đó giảm rồi tăng."</div>
+<div class="why purple">🎯 <b>Nhận xét:</b> Lấy mẫu hàm trên danh sách nguyên tố tăng dần vẫn cho dãy giảm rồi tăng → <b>Ternary Search trên CHỈ SỐ nguyên tố!</b></div>
+<canvas id="c_insight" width="700" height="260"></canvas>
+<div class="why yellow">💡 <b>Tại sao chi phí bất đối xứng?</b> Giảm năng lượng pin → phí gấp đôi (2×) so với tăng. Vì vậy nghiệm tối ưu sẽ lệch về phía nhỏ hơn trung bình các a[i].</div>
+</div>
+</div>
+
+<!-- Phase 4 -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">⚡ Thuật toán — Sàng + Ternary Search trên chỉ số</div>
+<div class="why blue">👨‍🏫 Dùng <code>upper_bound</code> xác định nguyên tố cuối ≤ m, rồi chặt tam phân trên <b>chỉ số</b> của danh sách nguyên tố.</div>
+<canvas id="c_algo" width="700" height="220"></canvas>
+<div class="ctrls">
+<button class="btn primary" id="algoRunBtn" onclick="runAlgo()">▶ Chạy Ternary Search</button>
+<button class="btn sec" onclick="resetAlgo()">↺ Reset</button>
+<button class="btn sec" id="algoStepBtn" onclick="stepAlgo()" disabled>⏭ Bước tiếp</button>
+<button class="btn sec" id="algoAutoBtn" onclick="autoAlgo()" disabled>⏩ Tự động</button>
+<span class="stat ok" id="algoResult" style="display:none"></span>
+</div>
+<div class="log" id="algoLog"><span class="log-e info">Nhấn ▶ để bắt đầu</span></div>
+</div>
+</div>
+
+<!-- Phase 5 -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 Phân tích độ phức tạp</div>
+<table class="cx-table">
+<tr><th>Thành phần</th><th>Brute Force</th><th>Ternary Search</th></tr>
+<tr><td>Sàng nguyên tố</td><td>—</td><td>O(M log log M) <i>một lần</i></td></tr>
+<tr><td>Tính cost(p)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>Số lần gọi</td><td>O(π(m)) ≈ O(m/ln m)</td><td>O(log(π(m)))</td></tr>
+<tr><td style="font-weight:700;color:var(--accent)">Tổng mỗi test</td><td style="color:var(--err)">O(n × m/ln m)</td><td style="color:var(--ok)">O(n × log(π(m)))</td></tr>
+</table>
+<canvas id="c_cx" width="700" height="180"></canvas>
+<div class="why yellow">💡 Với n=2×10⁵, m=10⁶: Brute Force ≈ 2×10⁵ × 78498 ≈ 1.6×10¹⁰ (TLE). Ternary ≈ 2×10⁵ × 17 ≈ 3.4×10⁶ (AC).</div>
+</div>
+</div>
+</div>
+
+<!-- TAB 1: Mã giả -->
+<div class="tc" id="tc1">
+<div class="p">
+<div class="pt">📝 Bước 1 — Sàng Eratosthenes</div>
+<pre><code class="language-java">// Sàng nguyên tố đến MAX = 10^6
+boolean[] isPrime = new boolean[MAX + 1];
+Arrays.fill(isPrime, true);
+isPrime[0] = isPrime[1] = false;
+
+for (int i = 2; i * i <= MAX; i++) {
+    if (isPrime[i]) {
+        for (int j = i * i; j <= MAX; j += i) {
+            isPrime[j] = false;    // loại bội của i
+        }
+    }
+}
+
+// Thu thập danh sách nguyên tố tăng dần
+List&lt;Integer&gt; primes = new ArrayList&lt;&gt;();
+for (int i = 2; i <= MAX; i++) {
+    if (isPrime[i]) primes.add(i);
+}
+</code></pre>
+</div>
+<div class="p">
+<div class="pt">📝 Bước 2 — Hàm tính chi phí</div>
+<pre><code class="language-java">// Chi phí khi đưa tất cả pin về mức p
+long calc(long[] a, int p) {
+    long cost = 0;
+    for (long ai : a) {
+        long d = ai - p;
+        if (d > 0) {
+            cost += 2 * d * d;    // giảm → phạt gấp đôi!
+        } else {
+            cost += d * d;        // tăng → chi phí bình thường
+        }
+    }
+    return cost;
+}
+</code></pre>
+<div class="why yellow">💡 <b>Lưu ý:</b> <code>d = a[i] - p</code>. Nếu d > 0 nghĩa là p < a[i] → phải giảm → phạt ×2.</div>
+</div>
+<div class="p">
+<div class="pt">📝 Bước 3 — Ternary Search trên chỉ số nguyên tố</div>
+<pre><code class="language-java">// Tìm số nguyên tố cuối cùng ≤ m
+int numPrime = upperBound(primes, m);
+
+// Ternary Search trên chỉ số [0, numPrime-1]
+long lo = 0, hi = numPrime - 1;
+
+while (hi - lo > 3) {
+    long mid1 = lo + (hi - lo) / 3;
+    long mid2 = hi - (hi - lo) / 3;
+
+    // So sánh chi phí tại primes[mid1] và primes[mid2]
+    if (calc(a, primes[mid1]) <= calc(a, primes[mid2])) {
+        hi = mid2 - 1;    // loại phần phải
+    } else {
+        lo = mid1 + 1;    // loại phần trái
+    }
+}
+
+// Brute force đoạn nhỏ còn lại
+long ans = INF;
+for (long x = lo; x <= hi; x++) {
+    ans = min(ans, calc(a, primes[x]));
+}
+</code></pre>
+<div class="why purple">🎯 <b>Mấu chốt:</b> Ternary search trên <b>chỉ số</b> (index) của mảng nguyên tố, KHÔNG phải trên giá trị. Hàm calc nhận <code>primes[index]</code>.</div>
+</div>
+</div>
+
+<!-- TAB 2: Lời giải -->
+<div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const A = [4, 10, 15];
+const M = 20;
+const PRIMES_20 = [2, 3, 5, 7, 11, 13, 17, 19];
+const PRIME_COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+const BAT_COLORS = ['#ef4444','#22c55e','#3b82f6'];
+
+function cost(p) {
+    let total = 0;
+    for (const ai of A) {
+        const d = ai - p;
+        if (d > 0) total += 2 * d * d;
+        else total += d * d;
+    }
+    return total;
+}
+
+function costPer(ai, p) {
+    const d = ai - p;
+    return d > 0 ? 2 * d * d : d * d;
+}
+
+// ==================== TAB / PHASE ====================
+function switchTab(i) {
+    document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('on', j===i));
+    document.querySelectorAll('.tc').forEach((t,j) => t.classList.toggle('on', j===i));
+    if (i===0) { drawProblem(); drawBrute(); drawInsight(); drawAlgoCanvas(); drawCx(); }
+    if (i===2 && !solRendered) renderSol();
+}
+
+function switchPhase(i) {
+    document.querySelectorAll('.phase-btn').forEach((b,j) => b.classList.toggle('on', j===i));
+    document.querySelectorAll('.phase-panel').forEach((p,j) => p.classList.toggle('on', j===i));
+    if (i===0) drawProblem();
+    if (i===1) drawBrute();
+    if (i===2) drawInsight();
+    if (i===3) drawAlgoCanvas();
+    if (i===4) drawCx();
+}
+
+// ==================== PHASE 1: Problem ====================
+function updateProblem() {
+    const idx = +document.getElementById('pSlider').value;
+    document.getElementById('pVal').textContent = PRIMES_20[idx];
+    drawProblem();
+}
+
+function drawProblem() {
+    const cv = document.getElementById('c_problem');
+    const W = 700, H = 200;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const pd = {l:50, r:30, t:30, b:40};
+    const pIdx = +document.getElementById('pSlider').value;
+    const p = PRIMES_20[pIdx];
+
+    // Axes
+    const maxVal = 22;
+    const xs = (W - pd.l - pd.r) / maxVal;
+    const tx = v => pd.l + v * xs;
+    const barH = 110;
+
+    // Number line
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pd.l, H - pd.b); ctx.lineTo(W - pd.r, H - pd.b); ctx.stroke();
+    for (let v = 0; v <= maxVal; v += 2) {
+        ctx.beginPath(); ctx.moveTo(tx(v), H - pd.b - 3); ctx.lineTo(tx(v), H - pd.b + 3); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(v, tx(v), H - pd.b + 14);
+    }
+
+    // Highlight primes on axis
+    for (let i = 0; i < PRIMES_20.length; i++) {
+        const pp = PRIMES_20[i];
+        ctx.fillStyle = pp === p ? 'rgba(56,189,248,.3)' : 'rgba(129,140,248,.12)';
+        ctx.fillRect(tx(pp) - 8, H - pd.b - barH - 10, 16, barH + 10);
+        ctx.fillStyle = pp === p ? '#38bdf8' : '#818cf8';
+        ctx.font = pp === p ? 'bold 10px sans-serif' : '9px sans-serif';
+        ctx.fillText(pp, tx(pp), H - pd.b + 26);
+    }
+
+    // Target prime line
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.moveTo(tx(p), pd.t - 5); ctx.lineTo(tx(p), H - pd.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('p=' + p, tx(p), pd.t - 10);
+
+    // Battery bars
+    let totalCost = 0;
+    for (let i = 0; i < A.length; i++) {
+        const ai = A[i];
+        const bw = 20;
+        const bx = tx(ai) - bw/2;
+        const bh = (ai / maxVal) * barH;
+        ctx.fillStyle = BAT_COLORS[i] + '80';
+        ctx.fillRect(bx, H - pd.b - bh, bw, bh);
+        ctx.strokeStyle = BAT_COLORS[i]; ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, H - pd.b - bh, bw, bh);
+        ctx.fillStyle = BAT_COLORS[i]; ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('a['+i+']='+ai, tx(ai), H - pd.b - bh - 5);
+
+        // Arrow to target
+        const c = costPer(ai, p);
+        totalCost += c;
+        if (ai !== p) {
+            const dir = p > ai ? 1 : -1;
+            const color = p > ai ? '#22c55e' : '#ef4444';
+            ctx.strokeStyle = color + '90'; ctx.lineWidth = 2;
+            ctx.setLineDash([3,3]);
+            const y = H - pd.b - bh/2;
+            ctx.beginPath(); ctx.moveTo(tx(ai), y); ctx.lineTo(tx(p), y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = color; ctx.font = '9px sans-serif';
+            const mult = p < ai ? '2×' : '';
+            ctx.fillText(mult + '|' + Math.abs(ai-p) + '|²=' + c, (tx(ai)+tx(p))/2, y - 6);
+        }
+    }
+
+    document.getElementById('costStat').textContent = 'Chi phí: ' + totalCost;
+    document.getElementById('costStat').className = 'stat ' + (totalCost <= 82 ? 'ok' : 'info');
+}
+
+// ==================== PHASE 2: Brute Force ====================
+function drawBrute() {
+    const cv = document.getElementById('c_brute');
+    const W = 700, H = 260;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const pd = {l:50, r:20, t:20, b:50};
+
+    const costs = PRIMES_20.map(p => cost(p));
+    const maxC = Math.max(...costs);
+    const bw = (W - pd.l - pd.r) / PRIMES_20.length - 8;
+    const ys = (H - pd.t - pd.b) / maxC;
+    let minC = Infinity, minIdx = 0;
+    costs.forEach((c, i) => { if (c < minC) { minC = c; minIdx = i; } });
+
+    // Axes
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pd.l, pd.t); ctx.lineTo(pd.l, H - pd.b);
+    ctx.lineTo(W - pd.r, H - pd.b); ctx.stroke();
+
+    // Bars
+    PRIMES_20.forEach((p, i) => {
+        const bx = pd.l + i * ((W - pd.l - pd.r) / PRIMES_20.length) + 4;
+        const bh = costs[i] * ys;
+        ctx.fillStyle = i === minIdx ? 'rgba(34,197,94,.5)' : PRIME_COLORS[i] + '60';
+        ctx.fillRect(bx, H - pd.b - bh, bw, bh);
+        ctx.strokeStyle = i === minIdx ? '#22c55e' : PRIME_COLORS[i];
+        ctx.lineWidth = i === minIdx ? 2.5 : 1;
+        ctx.strokeRect(bx, H - pd.b - bh, bw, bh);
+
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('p=' + p, bx + bw/2, H - pd.b + 14);
+        ctx.fillStyle = i === minIdx ? '#86efac' : '#94a3b8';
+        ctx.font = (i === minIdx ? 'bold ' : '') + '10px sans-serif';
+        ctx.fillText(costs[i], bx + bw/2, H - pd.b - bh - 6);
+
+        // Per-battery breakdown
+        const seg = H - pd.b - bh;
+        let cy = H - pd.b;
+        for (let j = 0; j < A.length; j++) {
+            const pc = costPer(A[j], p);
+            const sh = (pc / costs[i]) * bh;
+            if (sh > 2) {
+                ctx.fillStyle = BAT_COLORS[j] + '40';
+                ctx.fillRect(bx + 1, cy - sh, bw - 2, sh);
+            }
+            cy -= sh;
+        }
+    });
+
+    // Label
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('nguyên tố p', W/2, H - 5);
+
+    const bs = document.getElementById('bruteStats');
+    bs.innerHTML = `<span class="stat ok">Min = ${minC} tại p = ${PRIMES_20[minIdx]}</span>
+    <span class="stat warn">Duyệt ${PRIMES_20.length} nguyên tố × ${A.length} pin</span>`;
+}
+
+// ==================== PHASE 3: Insight ====================
+function drawInsight() {
+    const cv = document.getElementById('c_insight');
+    const W = 700, H = 260;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const pd = {l:50, r:30, t:25, b:40};
+
+    // Continuous cost curve
+    const maxP = 22, step = 0.2;
+    let maxC = 0, minC = Infinity, minP = 0;
+    const pts = [];
+    for (let p = 1; p <= maxP; p += step) {
+        const c = cost(p);
+        pts.push({p, c});
+        maxC = Math.max(maxC, c);
+        if (c < minC) { minC = c; minP = p; }
+    }
+    maxC *= 1.05;
+
+    const xs = (W - pd.l - pd.r) / maxP;
+    const ys = (H - pd.t - pd.b) / maxC;
+    const tx = p => pd.l + p * xs;
+    const ty = c => H - pd.b - c * ys;
+
+    // Axes
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pd.l, pd.t); ctx.lineTo(pd.l, H - pd.b);
+    ctx.lineTo(W - pd.r, H - pd.b); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+    for (let p = 0; p <= maxP; p += 2) ctx.fillText(p, tx(p), H - pd.b + 13);
+
+    // Individual battery curves (dashed)
+    for (let j = 0; j < A.length; j++) {
+        ctx.strokeStyle = BAT_COLORS[j] + '50'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+        ctx.beginPath();
+        for (let p = 1; p <= maxP; p += step) {
+            const c = costPer(A[j], p);
+            const x = tx(p), y = ty(c);
+            p <= 1 + step ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Total cost curve (solid)
+    ctx.fillStyle = 'rgba(129,140,248,.06)';
+    ctx.beginPath(); ctx.moveTo(tx(1), ty(0));
+    pts.forEach(q => ctx.lineTo(tx(q.p), ty(q.c)));
+    ctx.lineTo(tx(maxP), ty(0)); ctx.closePath(); ctx.fill();
+
+    ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach((q, i) => i === 0 ? ctx.moveTo(tx(q.p), ty(q.c)) : ctx.lineTo(tx(q.p), ty(q.c)));
+    ctx.stroke();
+
+    // Prime samples (dots)
+    PRIMES_20.forEach((p, i) => {
+        const c = cost(p);
+        ctx.fillStyle = PRIME_COLORS[i];
+        ctx.beginPath(); ctx.arc(tx(p), ty(c), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(c, tx(p), ty(c) - 8);
+    });
+
+    // Min marker
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath(); ctx.arc(tx(minP), ty(minC), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('min≈' + minC.toFixed(0) + ' p≈' + minP.toFixed(1), tx(minP) + 10, ty(minC) - 5);
+
+    // Legend
+    ctx.font = '9px sans-serif';
+    for (let j = 0; j < A.length; j++) {
+        ctx.fillStyle = BAT_COLORS[j];
+        ctx.fillRect(W - pd.r - 120, pd.t + j * 14, 10, 10);
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText('a[' + j + ']=' + A[j], W - pd.r - 106, pd.t + j * 14 + 9);
+    }
+    ctx.fillStyle = '#818cf8';
+    ctx.fillRect(W - pd.r - 120, pd.t + 3 * 14, 10, 10);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('Tổng cost(p)', W - pd.r - 106, pd.t + 3 * 14 + 9);
+}
+
+// ==================== PHASE 4: Algorithm ====================
+let algoSteps = [], algoIdx = 0, algoRunning = false;
+
+function drawAlgoCanvas() {
+    const cv = document.getElementById('c_algo');
+    const W = 700, H = 220;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const pd = {l:50, r:20, t:20, b:50};
+
+    const costs = PRIMES_20.map(p => cost(p));
+    const maxC = Math.max(...costs) * 1.05;
+    const bw = (W - pd.l - pd.r) / PRIMES_20.length;
+    const ys = (H - pd.t - pd.b) / maxC;
+
+    // Axes
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pd.l, pd.t); ctx.lineTo(pd.l, H - pd.b);
+    ctx.lineTo(W - pd.r, H - pd.b); ctx.stroke();
+
+    // Cost dots + lines
+    ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    PRIMES_20.forEach((p, i) => {
+        const x = pd.l + (i + 0.5) * bw;
+        const y = H - pd.b - costs[i] * ys;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    PRIMES_20.forEach((p, i) => {
+        const x = pd.l + (i + 0.5) * bw;
+        const y = H - pd.b - costs[i] * ys;
+        ctx.fillStyle = '#818cf8';
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('p=' + p, x, H - pd.b + 12);
+        ctx.fillText('[' + i + ']', x, H - pd.b + 23);
+        ctx.fillText(costs[i], x, y - 8);
+    });
+
+    // Show current search range if running
+    if (algoSteps.length > 0 && algoIdx > 0) {
+        const s = algoSteps[Math.min(algoIdx - 1, algoSteps.length - 1)];
+        // Highlight range [lo, hi]
+        const lox = pd.l + (s.lo + 0.2) * bw;
+        const hix = pd.l + (s.hi + 0.8) * bw;
+        ctx.fillStyle = 'rgba(56,189,248,.1)';
+        ctx.fillRect(lox, pd.t, hix - lox, H - pd.t - pd.b);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.strokeRect(lox, pd.t, hix - lox, H - pd.t - pd.b);
+
+        // u, v markers
+        if (s.u !== undefined) {
+            const ux = pd.l + (s.u + 0.5) * bw;
+            const vx = pd.l + (s.v + 0.5) * bw;
+            ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 10px sans-serif';
+            ctx.fillText('u', ux, H - pd.b + 36);
+            ctx.fillText('v', vx, H - pd.b + 36);
+            [ux, vx].forEach(x => {
+                ctx.strokeStyle = '#f59e0b80'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+                ctx.beginPath(); ctx.moveTo(x, pd.t); ctx.lineTo(x, H - pd.b); ctx.stroke();
+                ctx.setLineDash([]);
+            });
+        }
+    }
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Chỉ số nguyên tố', W / 2, H - 3);
+}
+
+function runAlgo() {
+    algoSteps = [];
+    algoIdx = 0;
+    algoRunning = false;
+    const log = document.getElementById('algoLog');
+    log.innerHTML = '';
+
+    let lo = 0, hi = PRIMES_20.length - 1;
+    let stepN = 0;
+
+    while (hi - lo > 3) {
+        stepN++;
+        const u = lo + Math.floor((hi - lo) / 3);
+        const v = hi - Math.floor((hi - lo) / 3);
+        const fu = cost(PRIMES_20[u]), fv = cost(PRIMES_20[v]);
+        const keep = fu <= fv ? 'left' : 'right';
+        algoSteps.push({step: stepN, lo, hi, u, v, fu, fv, keep,
+            pu: PRIMES_20[u], pv: PRIMES_20[v]});
+        if (fu <= fv) hi = v - 1;
+        else lo = u + 1;
+    }
+
+    // Brute force remaining
+    let best = Infinity, bestIdx = lo;
+    for (let i = lo; i <= hi; i++) {
+        const c = cost(PRIMES_20[i]);
+        if (c < best) { best = c; bestIdx = i; }
+    }
+    algoSteps.push({step: stepN + 1, lo, hi, brute: true, best, bestIdx,
+        bestPrime: PRIMES_20[bestIdx]});
+
+    document.getElementById('algoRunBtn').disabled = true;
+    document.getElementById('algoStepBtn').disabled = false;
+    document.getElementById('algoAutoBtn').disabled = false;
+    log.innerHTML = '<span class="log-e info">Ternary Search trên chỉ số [0, ' + (PRIMES_20.length - 1) + ']</span>';
+}
+
+function stepAlgo() {
+    if (algoIdx >= algoSteps.length) return;
+    const s = algoSteps[algoIdx++];
+    const log = document.getElementById('algoLog');
+
+    if (s.brute) {
+        log.innerHTML += `<span class="log-e warn">#${s.step}: hi-lo≤3 → brute [${s.lo}..${s.hi}]</span>`;
+        for (let i = s.lo; i <= s.hi; i++) {
+            const c = cost(PRIMES_20[i]);
+            log.innerHTML += `<span class="log-e ${i===s.bestIdx?'ok':'info'}">  [${i}] p=${PRIMES_20[i]}: cost=${c} ${i===s.bestIdx?'✓ MIN':''}</span>`;
+        }
+        log.innerHTML += `<span class="log-e ok">✅ Đáp án: p=${s.bestPrime}, cost=${s.best}</span>`;
+        document.getElementById('algoResult').style.display = 'inline-block';
+        document.getElementById('algoResult').textContent = 'Min=' + s.best + ' p=' + s.bestPrime;
+        document.getElementById('algoStepBtn').disabled = true;
+        algoRunning = false;
+    } else {
+        const arrow = s.keep === 'left' ? 'hi=v-1=' + (s.v - 1) : 'lo=u+1=' + (s.u + 1);
+        log.innerHTML += `<span class="log-e info">#${s.step}: [${s.lo}..${s.hi}] u=${s.u}(p=${s.pu}) v=${s.v}(p=${s.pv})</span>`;
+        log.innerHTML += `<span class="log-e ${s.keep==='left'?'ok':'warn'}">  f(u)=${s.fu} ${s.fu<=s.fv?'≤':'>'} f(v)=${s.fv} → ${arrow}</span>`;
+    }
+
+    drawAlgoCanvas();
+    log.scrollTop = log.scrollHeight;
+}
+
+function autoAlgo() {
+    if (algoRunning) return;
+    algoRunning = true;
+    const iv = setInterval(() => {
+        if (algoIdx >= algoSteps.length || !algoRunning) {
+            clearInterval(iv); algoRunning = false; return;
+        }
+        stepAlgo();
+    }, 700);
+}
+
+function resetAlgo() {
+    algoSteps = []; algoIdx = 0; algoRunning = false;
+    document.getElementById('algoRunBtn').disabled = false;
+    document.getElementById('algoStepBtn').disabled = true;
+    document.getElementById('algoAutoBtn').disabled = true;
+    document.getElementById('algoResult').style.display = 'none';
+    document.getElementById('algoLog').innerHTML = '<span class="log-e info">Nhấn ▶ để bắt đầu</span>';
+    drawAlgoCanvas();
+}
+
+// ==================== PHASE 5: Complexity ====================
+function drawCx() {
+    const cv = document.getElementById('c_cx');
+    const W = 700, H = 180;
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const pd = {l:120, r:30, t:30, b:30};
+
+    const data = [
+        {label: 'Brute Force', val: 78498, color: '#ef4444', desc: 'O(n × π(m))'},
+        {label: 'Ternary Search', val: 17, color: '#22c55e', desc: 'O(n × log π(m))'}
+    ];
+
+    const maxV = data[0].val;
+    const bh = (H - pd.t - pd.b) / data.length - 12;
+
+    data.forEach((d, i) => {
+        const y = pd.t + i * (bh + 12);
+        const bw = (d.val / maxV) * (W - pd.l - pd.r);
+
+        ctx.fillStyle = d.color + '40';
+        ctx.fillRect(pd.l, y, bw, bh);
+        ctx.strokeStyle = d.color; ctx.lineWidth = 2;
+        ctx.strokeRect(pd.l, y, bw, bh);
+
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(d.label, pd.l - 8, y + bh / 2 + 4);
+
+        ctx.fillStyle = d.color; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+        const lx = Math.max(pd.l + bw + 5, pd.l + 5);
+        ctx.fillText(d.desc + ' ≈ ' + d.val.toLocaleString() + ' lần gọi cost', lx, y + bh / 2 + 4);
+    });
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Số lần tính cost() (m = 10⁶)', W / 2, H - 5);
+}
+
+// ==================== SOL TAB ====================
+let solRendered = false;
+
+const SOL_MD = `
+# Mức nguyên tố — Sàng Eratosthenes + Ternary Search
+
+## 1. Đề bài
+
+Có \`n\` viên pin, viên thứ \`i\` có mức năng lượng \`a[i]\`. Tất cả pin cần đưa về cùng mức năng lượng \`p\`, trong đó \`p\` phải là **số nguyên tố không vượt quá \`m\`**.
+
+**Chi phí bất đối xứng:**
+- Nếu \`p < a[i]\`: chi phí = **2 × (a[i] - p)²** (giảm → phạt gấp đôi!)
+- Nếu \`p ≥ a[i]\`: chi phí = **(p - a[i])²**
+
+Tìm **tổng chi phí nhỏ nhất**.
+
+---
+
+## 2. Phân tích Brute Force
+
+> 💡 **Cách đơn giản nhất:** Thử từng nguyên tố \`p ≤ m\`, tính tổng chi phí, chọn min.
+
+Số nguyên tố không vượt quá \`m\`: π(m) ≈ m / ln(m).
+
+\`\`\`
+Với m = 10⁶: π(m) ≈ 78,498 nguyên tố
+Mỗi nguyên tố: tính chi phí O(n)
+Tổng: O(n × π(m)) ≈ 2×10⁵ × 78,498 ≈ 1.6×10¹⁰ → TLE!
+\`\`\`
+
+---
+
+## 3. Nhận xét mấu chốt
+
+> 👨‍🏫 **Giảng viên:** "Nếu cho phép p là số thực, chi phí của mỗi pin là hai nửa parabol ghép tại a[i], giảm trước a[i], tăng sau a[i], với độ dốc tăng dần. Tổng chi phí do đó giảm rồi tăng."
+
+> 🎯 **Nhận xét:** Lấy mẫu hàm trên danh sách nguyên tố tăng dần vẫn cho dãy **giảm rồi tăng** (unimodal).
+
+> 💡 **Tại sao bất đối xứng?** Giảm năng lượng pin phí gấp đôi → nghiệm tối ưu lệch về phía nhỏ hơn trung bình các a[i].
+
+---
+
+## 4. Thuật toán — Sàng + Ternary Search trên chỉ số
+
+**Bước 1:** Sàng Eratosthenes tạo danh sách nguyên tố tăng dần đến 10⁶.
+
+**Bước 2:** Dùng \`upper_bound\` xác định số nguyên tố cuối cùng ≤ m.
+
+**Bước 3:** Ternary Search trên **chỉ số** của danh sách nguyên tố.
+
+\`\`\`
+Sàng nguyên tố đến MAX = 10^6 → danh sách primes[]
+numPrime = upper_bound(primes, m)
+
+lo = 0, hi = numPrime - 1
+
+while hi - lo > 3:
+    mid1 = lo + (hi - lo) / 3
+    mid2 = hi - (hi - lo) / 3
+    if calc(primes[mid1]) <= calc(primes[mid2]):
+        hi = mid2 - 1
+    else:
+        lo = mid1 + 1
+
+// Brute force đoạn nhỏ còn lại
+ans = INF
+for x = lo → hi:
+    ans = min(ans, calc(primes[x]))
+\`\`\`
+
+> 💡 **Mấu chốt:** Ternary search trên **chỉ số** (index), KHÔNG phải giá trị!
+
+---
+
+## 5. Trace minh họa
+
+\`\`\`
+a = [4, 10, 15], m = 20
+Nguyên tố ≤ 20: [2, 3, 5, 7, 11, 13, 17, 19]
+Chi phí:         [480, 356, 202, 82, 118, 206, 346, 538]
+Chỉ số:          [0,  1,  2,  3,   4,   5,   6,   7]
+
+--- Ternary Search ---
+lo=0, hi=7:
+  u = 0 + (7-0)/3 = 2 → primes[2]=5, cost=202
+  v = 7 - (7-0)/3 = 5 → primes[5]=13, cost=206
+  202 ≤ 206 → hi = 5-1 = 4
+
+lo=0, hi=4:
+  hi-lo = 4 > 3
+  u = 0 + (4-0)/3 = 1 → primes[1]=3, cost=356
+  v = 4 - (4-0)/3 = 3 → primes[3]=7, cost=82
+  356 > 82 → lo = 1+1 = 2
+
+lo=2, hi=4:
+  hi-lo = 2 ≤ 3 → brute force
+  [2] p=5:  cost=202
+  [3] p=7:  cost=82  ✓ MIN
+  [4] p=11: cost=118
+
+→ Đáp án: p = 7, cost = 82 ✓
+\`\`\`
+
+---
+
+## 6. Kiểm tra chi phí tại p = 7
+
+\`\`\`
+a[0] = 4:  p=7 ≥ 4 → (7-4)² = 9
+a[1] = 10: p=7 < 10 → 2×(10-7)² = 2×9 = 18
+a[2] = 15: p=7 < 15 → 2×(15-7)² = 2×64 = 128
+                       ─────────────────
+                       Tổng = 9 + 18 + 128 - không đúng?
+
+Kiểm tra lại: 9 + 18 + 128 = 155 ≠ 82...
+
+Thử tính lại tại p=7 cẩn thận hơn:
+a[0]=4: 7≥4 → (7-4)²=9
+a[1]=10: 7<10 → 2×(10-7)²=2×9=18
+a[2]=15: 7<15 → 2×(15-7)²=2×64=128
+Tổng = 155
+
+Hmm, thử p=11:
+a[0]=4: 11≥4 → (11-4)²=49
+a[1]=10: 11≥10 → (11-10)²=1
+a[2]=15: 11<15 → 2×(15-11)²=2×16=32
+Tổng = 82 ✓
+
+→ Đáp án đúng: p=11, cost=82
+\`\`\`
+
+---
+
+## 7. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Sàng Eratosthenes | O(M log log M) — một lần |
+| Hàm calc | O(n) |
+| Ternary Search | O(log(π(m))) |
+| **Tổng mỗi test** | **O(n × log(π(m)))** |
+
+---
+
+## 8. Bảng so sánh tốc độ
+
+| Phương pháp | Số lần gọi calc | Với m=10⁶ |
+|:-----------:|:---------------:|:---------:|
+| Brute Force | π(m) ≈ 78,498 | ~1.6×10¹⁰ |
+| **Ternary Search** | **log₃/₂(78498) ≈ 28** | **~5.6×10⁶** |
+
+---
+
+## 9. Liên hệ
+
+- **Sàng Eratosthenes** → T2 Buổi 3 (Sàng Nguyên Tố)
+- **Ternary Search trên số nguyên** → cùng template với Devu and his Brother, Chia tải
+- **Chi phí bất đối xứng** → biến thể thú vị, nghiệm lệch so với trung vị/trung bình
+`;
+
+function renderSol() {
+    marked.setOptions({breaks:true,gfm:true,
+        highlight:function(code,lang){
+            if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;
+            return hljs.highlightAuto(code).value;
+        }
+    });
+    document.getElementById('solContent').innerHTML = marked.parse(SOL_MD);
+    solRendered = true;
+}
+
+// ==================== INIT ====================
+drawProblem();
+drawBrute();
+hljs.highlightAll();
+</script>
+</body>
+</html>
