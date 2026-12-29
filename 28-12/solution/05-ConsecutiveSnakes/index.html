@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consecutive Snakes — Ternary Search</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#38bdf8;--accent2:#818cf8;--accent3:#a78bfa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--border:#475569}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding:12px;max-width:1100px;margin:0 auto;line-height:1.7}
+.title{text-align:center;padding:18px 0 2px;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--txt2);font-size:.85rem;margin-bottom:12px}
+.badge{display:inline-block;background:var(--accent2);color:#fff;font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:700;margin:0 2px}
+.tabs{display:flex;gap:3px}
+.tab{padding:8px 16px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.85rem;color:var(--txt2);transition:.2s}
+.tab:hover{background:var(--card2)}
+.tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:18px}
+.tc.on{display:block}
+/* Phases */
+.phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s}
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.phase-btn .num{display:inline-block;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.15);text-align:center;line-height:18px;font-size:.7rem;margin-right:4px;font-weight:700}
+.phase-btn.on .num{background:rgba(0,0,0,.2);color:#fff}
+.phase-panel{display:none}
+.phase-panel.on{display:block}
+/* Viz */
+.p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pt{font-weight:700;font-size:.9rem;margin-bottom:6px;color:var(--accent);display:flex;align-items:center;gap:6px}
+canvas{border-radius:8px;display:block;margin:4px auto;max-width:100%}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{font-size:.82rem;color:var(--txt2)}
+input[type=range]{width:200px;accent-color:var(--accent)}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
+.btn.primary{background:var(--accent);color:#0f172a}
+.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+.btn.sec:hover{background:var(--border)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
+.log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600}
+.stat.ok{background:#052e16;color:#86efac}
+.stat.fail{background:#450a0a;color:#fca5a5}
+.stat.info{background:#172554;color:#93c5fd}
+.stat.warn{background:#422006;color:#fcd34d}
+/* Why boxes */
+.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.85rem;position:relative;padding-left:36px}
+.why::before{position:absolute;left:10px;top:10px;font-size:1rem}
+.why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
+.why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
+.why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
+/* Complexity */
+.cx-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.82rem}
+.cx-table th{background:var(--card);padding:6px 10px;border:1px solid var(--border);color:var(--accent)}
+.cx-table td{padding:6px 10px;border:1px solid var(--border)}
+/* Pseudocode */
+.pseudo{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;line-height:1.8;overflow-x:auto}
+.pseudo .line{padding:1px 6px;border-radius:3px;display:block}
+.pseudo .line.hl{background:rgba(56,189,248,.15);border-left:3px solid var(--accent)}
+.pseudo .kw{color:var(--accent2)}
+.pseudo .cm{color:var(--txt2);font-style:italic}
+.pseudo .fn{color:var(--warn)}
+.pseudo .num{color:var(--ok)}
+/* Solution markdown */
+.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px;line-height:1.3}
+.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:3px}
+.sol h3{font-size:1rem}
+.sol h4{font-size:.92rem;color:var(--accent2)}
+.sol p{margin:5px 0}
+.sol blockquote{border-left:4px solid var(--accent2);background:rgba(30,27,75,.4);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;font-size:.88rem}
+.sol blockquote p{margin:2px 0}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem;line-height:1.6}
+.sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
+.sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
+.sol table{border-collapse:collapse;margin:8px 0;width:100%}
+.sol th{background:var(--card2);padding:6px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
+.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.82rem}
+.sol ul,.sol ol{margin:5px 0 5px 18px}
+.sol li{margin:2px 0}
+.sol strong{color:var(--warn)}
+.sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+</style>
+</head>
+<body>
+<div class="title">Consecutive Snakes</div>
+<div class="subtitle"><span class="badge">Ternary Search</span> <span class="badge">Convex</span> T2 · Buổi 5 · Bài 5</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- Tab 0: Simulation -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="switchPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="switchPhase(1)"><span class="num">2</span>Brute Force</div>
+<div class="phase-btn" onclick="switchPhase(2)"><span class="num">3</span>Nhận xét</div>
+<div class="phase-btn" onclick="switchPhase(3)"><span class="num">4</span>Thuật toán</div>
+<div class="phase-btn" onclick="switchPhase(4)"><span class="num">5</span>Độ phức tạp</div>
+</div>
+
+<!-- Phase 0: Đề bài -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — Consecutive Snakes</div>
+<p style="font-size:.88rem;margin:6px 0">Có <b>N</b> con rắn, mỗi con dài <b>L</b>. Con rắn thứ i ở vị trí <b>[S[i], S[i]+L]</b>. Di chuyển để xếp liên tiếp không khoảng trống trong đoạn nhìn thấy <b>[A, B]</b>. Tìm <b>tổng khoảng cách di chuyển nhỏ nhất</b>.</p>
+<div class="why teacher">Mỗi con rắn chiếm 1 đoạn dài L. Sau khi xếp xong, chúng nằm liên tiếp: [X, X+L], [X+L, X+2L], …, [X+(N-1)L, X+NL] trong [A,B].</div>
+</div>
+<div class="p">
+<div class="pt">🎨 Minh họa ban đầu</div>
+<canvas id="c0" width="700" height="180"></canvas>
+<div class="stats">
+<span class="stat info">N=3, L=4, A=11, B=23</span>
+<span class="stat warn">S = [10, 11, 30]</span>
+</div>
+</div>
+</div>
+
+<!-- Phase 1: Brute Force -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🐢 Brute Force — Thử mọi X</div>
+<div class="why insight">Thử tất cả vị trí X hợp lệ: X ∈ [A, B-N*L] = [11, 11]. Với mỗi X, tính tổng khoảng cách di chuyển.</div>
+<div class="ctrls">
+<label>X = <b id="bfXVal">11</b></label>
+<input type="range" id="bfSlider" min="11" max="11" value="11" oninput="updateBF()">
+<button class="btn primary" onclick="animBF()">▶ Duyệt tất cả</button>
+<button class="btn sec" onclick="resetBF()">↺ Reset</button>
+</div>
+<canvas id="c1" width="700" height="200"></canvas>
+<div class="log" id="bfLog"><span class="log-e info">Nhấn ▶ hoặc kéo thanh X</span></div>
+<div class="why key">Với ví dụ này [A,B]=[11,23], N*L=12 → chỉ có DUY NHẤT 1 vị trí X=11 hợp lệ! Nhưng nếu B lớn hơn, ta cần thử nhiều X → O(N × range).</div>
+</div>
+</div>
+
+<!-- Phase 2: Nhận xét -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">🔍 Nhận xét — Chuyển đổi & Hàm lồi</div>
+<div class="why teacher">Sau khi sort S tăng dần, con rắn thứ i (0-indexed) đến vị trí X + i*L. Tổng di chuyển = Σ|S[i] - (X + i*L)|. Đặt c[i] = S[i] - i*L → bài toán trở thành: tìm X sao cho Σ|c[i] - X| nhỏ nhất.</div>
+<div class="why insight">Hàm f(X) = Σ|c[i] - X| là tổng các hàm giá trị tuyệt đối — mỗi hàm hình chữ V. Tổng hàm V vẫn là hàm lồi (convex) → unimodal → Ternary Search!</div>
+</div>
+<div class="p">
+<div class="pt">📊 Đồ thị f(X) = Σ|c[i] - X|</div>
+<canvas id="c2" width="700" height="250"></canvas>
+<div class="ctrls">
+<label>Ví dụ mở rộng: A=11, B=<b id="bExtVal">40</b></label>
+<input type="range" id="bExtSlider" min="23" max="80" value="40" oninput="updateExt()">
+</div>
+<div class="stats" id="extStats"></div>
+</div>
+</div>
+
+<!-- Phase 3: Thuật toán -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">⚡ Ternary Search — Tìm cực tiểu hàm lồi</div>
+<div class="why key">Chia [lo, hi] thành 3 phần. So sánh f(u) và f(v): loại 1/3 phía có giá trị lớn hơn. Khi hi-lo nhỏ, brute force phần còn lại.</div>
+<div class="ctrls">
+<label>B = <b id="tsB">40</b></label>
+<input type="range" id="tsBSlider" min="24" max="80" value="40" oninput="resetTS()">
+<button class="btn primary" id="tsRunBtn" onclick="runTS()">▶ Chạy Ternary Search</button>
+<button class="btn sec" id="tsStepBtn" onclick="stepTS()" disabled>⏭ Bước tiếp</button>
+<button class="btn sec" onclick="resetTS()">↺ Reset</button>
+</div>
+<canvas id="c3" width="700" height="250"></canvas>
+<div class="log" id="tsLog"><span class="log-e info">Nhấn ▶ để bắt đầu</span></div>
+<div class="stats"><span class="stat info" id="tsResult"></span></div>
+</div>
+</div>
+
+<!-- Phase 4: Độ phức tạp -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 So sánh độ phức tạp</div>
+<table class="cx-table">
+<tr><th>Thành phần</th><th>Brute Force</th><th>Ternary Search</th></tr>
+<tr><td>Sắp xếp</td><td>O(N log N)</td><td>O(N log N)</td></tr>
+<tr><td>Tìm X tối ưu</td><td>O(N × range)</td><td>O(N × log(range))</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(N × range)</b></td><td><b>O(N log N + N log(range))</b></td></tr>
+</table>
+<canvas id="c4" width="700" height="200"></canvas>
+<div class="why insight">Với N = 10⁵ và range = 10⁹, Brute Force cần 10¹⁴ phép tính (TLE). Ternary Search chỉ cần ~10⁵ × 30 ≈ 3 × 10⁶ → chạy thoải mái.</div>
+</div>
+</div>
+</div>
+
+<!-- Tab 1: Pseudocode -->
+<div class="tc" id="tc1">
+<div class="p">
+<div class="pt">📝 Mã giả — Consecutive Snakes</div>
+<div class="pseudo">
+<span class="line"><span class="cm">// Đọc input</span></span>
+<span class="line"><span class="kw">đọc</span> N, L, A, B</span>
+<span class="line"><span class="kw">đọc</span> mảng S[1..N]</span>
+<span class="line"></span>
+<span class="line"><span class="cm">// Bước 1: Sắp xếp vị trí ban đầu</span></span>
+<span class="line hl"><span class="fn">sort</span>(S)   <span class="cm">// tăng dần</span></span>
+<span class="line"></span>
+<span class="line"><span class="cm">// Bước 2: Hàm tính tổng khoảng cách</span></span>
+<span class="line"><span class="kw">function</span> <span class="fn">f</span>(X):</span>
+<span class="line">    ret = <span class="num">0</span></span>
+<span class="line">    pos = X     <span class="cm">// vị trí đích của con rắn đầu tiên</span></span>
+<span class="line">    <span class="kw">for</span> i: <span class="num">1</span> → N:</span>
+<span class="line">        ret += |S[i] - pos|</span>
+<span class="line">        pos += L    <span class="cm">// con rắn tiếp theo cách L đơn vị</span></span>
+<span class="line">    <span class="kw">return</span> ret</span>
+<span class="line"></span>
+<span class="line"><span class="cm">// Bước 3: Ternary Search trên số nguyên</span></span>
+<span class="line hl">lo = A</span>
+<span class="line hl">hi = B - N * L   <span class="cm">// X tối đa để vừa đoạn [A,B]</span></span>
+<span class="line">ans = +INF</span>
+<span class="line"></span>
+<span class="line"><span class="kw">while</span> lo ≤ hi:</span>
+<span class="line">    u = lo + (hi - lo) / <span class="num">3</span></span>
+<span class="line">    v = hi - (hi - lo) / <span class="num">3</span></span>
+<span class="line">    fu = <span class="fn">f</span>(u)</span>
+<span class="line">    fv = <span class="fn">f</span>(v)</span>
+<span class="line"></span>
+<span class="line">    <span class="kw">if</span> fu > fv:            <span class="cm">// cực tiểu ở [u+1, hi]</span></span>
+<span class="line">        ans = <span class="fn">min</span>(ans, fv)</span>
+<span class="line">        lo = u + <span class="num">1</span></span>
+<span class="line">    <span class="kw">else</span>:                  <span class="cm">// cực tiểu ở [lo, v-1]</span></span>
+<span class="line">        ans = <span class="fn">min</span>(ans, fu)</span>
+<span class="line">        hi = v - <span class="num">1</span></span>
+<span class="line"></span>
+<span class="line"><span class="kw">print</span> ans</span>
+</div>
+</div>
+<div class="p">
+<div class="pt">💡 Điểm mấu chốt trong mã giả</div>
+<div class="why teacher"><b>Tại sao sort?</b> Sau khi sort, con rắn nhỏ nhất đến slot đầu tiên, lớn nhất đến slot cuối. Thứ tự này tối ưu vì giữ nguyên hướng di chuyển — không có 2 con rắn "vượt" nhau.</div>
+<div class="why insight"><b>Tại sao hi = B - N*L?</b> Nếu X lớn hơn B-N*L, con rắn cuối cùng ở vị trí X+(N-1)*L+L = X+N*L > B → vượt ra ngoài đoạn nhìn thấy.</div>
+<div class="why key"><b>Ternary Search trên số nguyên:</b> Dùng lo=u+1, hi=v-1 (không phải lo=u, hi=v như số thực) vì mỗi giá trị nguyên là rời rạc. Luôn ghi nhận ans=min(ans, fu/fv) trước khi thu hẹp.</div>
+</div>
+</div>
+
+<!-- Tab 2: Solution -->
+<div class="tc" id="tc2"><div class="sol" id="solContent"></div></div>
+
+<script>
+// ===================== DATA =====================
+const N=3, L=4, A=11, B_ORIG=23;
+const S_ORIG=[10,11,30];
+const snakeColors=['#ef4444','#3b82f6','#22c55e'];
+
+function costF(S,X,n,l){let r=0,p=X;for(let i=0;i<n;i++){r+=Math.abs(S[i]-p);p+=l;}return r;}
+
+// ===================== TAB SWITCH =====================
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));
+  if(i===2&&!solRendered)renderSol();
+}
+function switchPhase(i){
+  document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));
+  document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
+  if(i===0)drawP0();
+  if(i===1)updateBF();
+  if(i===2)updateExt();
+  if(i===3)resetTS();
+  if(i===4)drawCX();
+}
+
+// ===================== PHASE 0: Đề bài =====================
+function drawP0(){
+  const cv=document.getElementById('c0'),ctx=cv.getContext('2d');
+  const W=700,H=180;cv.width=W;cv.height=H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:40,r:30,t:30,b:40};
+  const mn=0,mx=40;
+  const sc=(W-pad.l-pad.r)/(mx-mn);
+  const tx=v=>pad.l+(v-mn)*sc;
+  const ly=H/2;
+
+  // Number line
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad.l,ly);ctx.lineTo(W-pad.r,ly);ctx.stroke();
+  for(let v=0;v<=mx;v+=5){
+    ctx.beginPath();ctx.moveTo(tx(v),ly-4);ctx.lineTo(tx(v),ly+4);ctx.stroke();
+    ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText(v,tx(v),ly+16);
+  }
+
+  // Visible segment [A,B]
+  ctx.fillStyle='rgba(56,189,248,.1)';
+  ctx.fillRect(tx(A),pad.t,tx(B_ORIG)-tx(A),H-pad.t-pad.b);
+  ctx.strokeStyle='var(--accent)';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+  ctx.strokeRect(tx(A),pad.t,tx(B_ORIG)-tx(A),H-pad.t-pad.b);
+  ctx.setLineDash([]);
+  ctx.fillStyle='#38bdf8';ctx.font='bold 10px sans-serif';
+  ctx.fillText('A='+A,tx(A),pad.t-5);ctx.fillText('B='+B_ORIG,tx(B_ORIG),pad.t-5);
+
+  // Snakes
+  const sorted=[...S_ORIG].sort((a,b)=>a-b);
+  sorted.forEach((s,i)=>{
+    const y=ly-30+i*22;
+    ctx.fillStyle=snakeColors[i];ctx.globalAlpha=.7;
+    ctx.fillRect(tx(s),y-6,tx(s+L)-tx(s),12);
+    ctx.globalAlpha=1;ctx.strokeStyle=snakeColors[i];ctx.lineWidth=1.5;
+    ctx.strokeRect(tx(s),y-6,tx(s+L)-tx(s),12);
+    ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+    ctx.fillText('S='+s,tx(s)+((tx(s+L)-tx(s))/2),y+3);
+  });
+
+  ctx.fillStyle='#e2e8f0';ctx.font='10px sans-serif';ctx.textAlign='left';
+  ctx.fillText('L = '+L,pad.l,H-5);
+}
+
+// ===================== PHASE 1: Brute Force =====================
+function updateBF(){
+  const X=+document.getElementById('bfSlider').value;
+  document.getElementById('bfXVal').textContent=X;
+  drawBFCanvas(X);
+}
+function drawBFCanvas(X){
+  const cv=document.getElementById('c1'),ctx=cv.getContext('2d');
+  const W=700,H=200;cv.width=W;cv.height=H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:40,r:30,t:20,b:30};
+  const mn=0,mx=40;
+  const sc=(W-pad.l-pad.r)/(mx-mn);
+  const tx=v=>pad.l+(v-mn)*sc;
+  const ly=50;
+
+  // Number line
+  ctx.strokeStyle='#475569';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,ly);ctx.lineTo(W-pad.r,ly);ctx.stroke();
+
+  // Visible segment
+  ctx.fillStyle='rgba(56,189,248,.08)';
+  ctx.fillRect(tx(A),pad.t,tx(B_ORIG)-tx(A),H-pad.t-pad.b);
+
+  const sorted=[...S_ORIG].sort((a,b)=>a-b);
+  // Draw initial positions (faded)
+  sorted.forEach((s,i)=>{
+    ctx.fillStyle=snakeColors[i];ctx.globalAlpha=.25;
+    ctx.fillRect(tx(s),ly-20+i*14,tx(s+L)-tx(s),10);
+    ctx.globalAlpha=1;
+  });
+
+  // Draw target positions
+  let totalDist=0;
+  sorted.forEach((s,i)=>{
+    const target=X+i*L;
+    const dist=Math.abs(s-target);
+    totalDist+=dist;
+    const y=ly+30+i*25;
+    // Arrow from initial to target
+    if(dist>0){
+      ctx.strokeStyle=snakeColors[i];ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+      ctx.beginPath();ctx.moveTo(tx(s)+((tx(s+L)-tx(s))/2),ly-15+i*14);
+      ctx.lineTo(tx(target)+((tx(target+L)-tx(target))/2),y-2);
+      ctx.stroke();ctx.setLineDash([]);
+    }
+    // Target bar
+    ctx.fillStyle=snakeColors[i];ctx.globalAlpha=.7;
+    ctx.fillRect(tx(target),y-5,tx(target+L)-tx(target),10);
+    ctx.globalAlpha=1;ctx.strokeStyle=snakeColors[i];ctx.lineWidth=1;
+    ctx.strokeRect(tx(target),y-5,tx(target+L)-tx(target),10);
+    ctx.fillStyle='#fff';ctx.font='8px sans-serif';ctx.textAlign='center';
+    ctx.fillText(target+'→'+(target+L),tx(target)+((tx(target+L)-tx(target))/2),y+3);
+    ctx.fillStyle='#fcd34d';ctx.font='bold 9px sans-serif';
+    ctx.fillText('d='+dist,tx(target)+((tx(target+L)-tx(target))/2),y+16);
+  });
+
+  ctx.fillStyle='#22c55e';ctx.font='bold 12px sans-serif';ctx.textAlign='right';
+  ctx.fillText('Total = '+totalDist,W-pad.r,H-8);
+
+  const log=document.getElementById('bfLog');
+  log.innerHTML=`<span class="log-e ok">X=${X}: rắn → [${X},${X+L}],[${X+L},${X+2*L}],[${X+2*L},${X+3*L}] → tổng = ${totalDist}</span>`;
+}
+function animBF(){updateBF();}
+function resetBF(){document.getElementById('bfSlider').value=11;updateBF();}
+
+// ===================== PHASE 2: Nhận xét =====================
+function updateExt(){
+  const bExt=+document.getElementById('bExtSlider').value;
+  document.getElementById('bExtVal').textContent=bExt;
+  drawCostCurve(bExt);
+}
+function drawCostCurve(bVal){
+  const cv=document.getElementById('c2'),ctx=cv.getContext('2d');
+  const W=700,H=250;cv.width=W;cv.height=H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:50,r:20,t:20,b:40};
+
+  const sorted=[...S_ORIG].sort((a,b)=>a-b);
+  const lo=A,hi=bVal-N*L;
+  if(hi<lo){
+    ctx.fillStyle='#fca5a5';ctx.font='14px sans-serif';ctx.textAlign='center';
+    ctx.fillText('B quá nhỏ: B-N*L < A → không có X hợp lệ',W/2,H/2);
+    return;
+  }
+
+  // Compute cost for all X in [lo-2, hi+2]
+  const pts=[];
+  let mxC=0,mnC=1e18,mnX=lo;
+  for(let x=lo;x<=hi;x++){
+    const c=costF(sorted,x,N,L);
+    pts.push({x,c});
+    mxC=Math.max(mxC,c);
+    if(c<mnC){mnC=c;mnX=x;}
+  }
+  if(!pts.length)return;
+  mxC=Math.max(mxC,1);
+
+  const xs=(W-pad.l-pad.r)/(hi-lo||1);
+  const ys=(H-pad.t-pad.b)/mxC;
+  const tx=x=>pad.l+(x-lo)*xs;
+  const ty=c=>H-pad.b-c*ys;
+
+  // Axes
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.textAlign='center';
+  const step=Math.max(1,Math.floor((hi-lo)/10));
+  for(let x=lo;x<=hi;x+=step){
+    ctx.fillText(x,tx(x),H-pad.b+13);
+  }
+  ctx.textAlign='right';ctx.fillText('f(X)',pad.l-5,pad.t+10);
+
+  // Fill area
+  ctx.fillStyle='rgba(129,140,248,.08)';
+  ctx.beginPath();ctx.moveTo(tx(lo),ty(0));
+  pts.forEach(p=>ctx.lineTo(tx(p.x),ty(p.c)));
+  ctx.lineTo(tx(hi),ty(0));ctx.closePath();ctx.fill();
+
+  // Curve
+  ctx.strokeStyle='#818cf8';ctx.lineWidth=3;
+  ctx.beginPath();
+  pts.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.c)):ctx.lineTo(tx(p.x),ty(p.c)));
+  ctx.stroke();
+
+  // c[i] vertical lines
+  sorted.forEach((s,i)=>{
+    const ci=s-i*L;
+    if(ci>=lo&&ci<=hi){
+      ctx.strokeStyle=snakeColors[i];ctx.lineWidth=1;ctx.setLineDash([3,3]);
+      ctx.beginPath();ctx.moveTo(tx(ci),pad.t);ctx.lineTo(tx(ci),H-pad.b);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle=snakeColors[i];ctx.font='9px sans-serif';ctx.textAlign='center';
+      ctx.fillText('c['+i+']='+ci,tx(ci),pad.t-3);
+    }
+  });
+
+  // Min point
+  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(tx(mnX),ty(mnC),5,0,Math.PI*2);ctx.fill();
+  ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('min='+mnC+' X='+mnX,tx(mnX),ty(mnC)-10);
+
+  document.getElementById('extStats').innerHTML=
+    `<span class="stat ok">min f(X) = ${mnC} tại X = ${mnX}</span>
+     <span class="stat info">range = [${lo}, ${hi}] (${hi-lo+1} giá trị)</span>`;
+}
+
+// ===================== PHASE 3: Ternary Search =====================
+let tsState=null;
+function resetTS(){
+  const bVal=+document.getElementById('tsBSlider').value;
+  document.getElementById('tsB').textContent=bVal;
+  tsState=null;
+  document.getElementById('tsStepBtn').disabled=true;
+  document.getElementById('tsRunBtn').disabled=false;
+  document.getElementById('tsLog').innerHTML='<span class="log-e info">Nhấn ▶ để bắt đầu</span>';
+  document.getElementById('tsResult').textContent='';
+  drawTSCanvas(bVal,null);
+}
+function drawTSCanvas(bVal,state){
+  const cv=document.getElementById('c3'),ctx=cv.getContext('2d');
+  const W=700,H=250;cv.width=W;cv.height=H;
+  ctx.clearRect(0,0,W,H);
+  const pad={l:50,r:20,t:20,b:40};
+
+  const sorted=[...S_ORIG].sort((a,b)=>a-b);
+  const loR=A,hiR=bVal-N*L;
+  if(hiR<loR)return;
+
+  const pts=[];let mxC=0;
+  for(let x=loR;x<=hiR;x++){const c=costF(sorted,x,N,L);pts.push({x,c});mxC=Math.max(mxC,c);}
+  if(!pts.length)return;
+  mxC=Math.max(mxC,1);
+
+  const xs=(W-pad.l-pad.r)/(hiR-loR||1);
+  const ys=(H-pad.t-pad.b)/mxC;
+  const tx=x=>pad.l+(x-loR)*xs;
+  const ty=c=>H-pad.b-c*ys;
+
+  // Axes
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+
+  // Curve
+  ctx.fillStyle='rgba(129,140,248,.06)';
+  ctx.beginPath();ctx.moveTo(tx(loR),ty(0));
+  pts.forEach(p=>ctx.lineTo(tx(p.x),ty(p.c)));
+  ctx.lineTo(tx(hiR),ty(0));ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#818cf8';ctx.lineWidth=2;
+  ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(tx(p.x),ty(p.c)):ctx.lineTo(tx(p.x),ty(p.c)));
+  ctx.stroke();
+
+  if(state){
+    // lo/hi range highlight
+    ctx.fillStyle='rgba(56,189,248,.12)';
+    ctx.fillRect(tx(state.lo),pad.t,tx(state.hi)-tx(state.lo),H-pad.t-pad.b);
+
+    // lo, hi markers
+    [[state.lo,'lo','#38bdf8'],[state.hi,'hi','#38bdf8']].forEach(([v,lbl,c])=>{
+      ctx.strokeStyle=c;ctx.lineWidth=2;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(tx(v),pad.t);ctx.lineTo(tx(v),H-pad.b);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle=c;ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+      ctx.fillText(lbl+'='+v,tx(v),H-pad.b+13);
+    });
+
+    // u, v markers
+    if(state.u!==undefined){
+      [[state.u,'u','#f59e0b'],[state.v,'v','#a855f7']].forEach(([v,lbl,c])=>{
+        const fv=costF(sorted,v,N,L);
+        ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(tx(v),pad.t);ctx.lineTo(tx(v),H-pad.b);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=c;ctx.beginPath();ctx.arc(tx(v),ty(fv),4,0,Math.PI*2);ctx.fill();
+        ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+        ctx.fillText(lbl+'='+v+' f='+fv,tx(v),ty(fv)-8);
+      });
+    }
+
+    // Best so far
+    if(state.bestX!==undefined){
+      ctx.fillStyle='#22c55e';ctx.beginPath();
+      ctx.arc(tx(state.bestX),ty(state.bestC),6,0,Math.PI*2);ctx.fill();
+      ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+      ctx.fillText('best='+state.bestC,tx(state.bestX),ty(state.bestC)-12);
+    }
+  }
+}
+function runTS(){
+  const bVal=+document.getElementById('tsBSlider').value;
+  const sorted=[...S_ORIG].sort((a,b)=>a-b);
+  tsState={lo:A,hi:bVal-N*L,step:0,ans:1e18,bestX:A,bestC:costF(sorted,A,N,L),done:false,sorted};
+  document.getElementById('tsStepBtn').disabled=false;
+  document.getElementById('tsRunBtn').disabled=true;
+  document.getElementById('tsLog').innerHTML='<span class="log-e info">Ternary Search: lo='+tsState.lo+', hi='+tsState.hi+'</span>';
+  drawTSCanvas(bVal,tsState);
+}
+function stepTS(){
+  if(!tsState||tsState.done)return;
+  const s=tsState,sorted=s.sorted,log=document.getElementById('tsLog');
+  const bVal=+document.getElementById('tsBSlider').value;
+
+  if(s.lo>s.hi){
+    s.done=true;
+    log.innerHTML+=`<span class="log-e ok">✅ Kết quả: min = ${s.ans} tại X = ${s.bestX}</span>`;
+    document.getElementById('tsResult').textContent='min = '+s.ans+' tại X = '+s.bestX;
+    document.getElementById('tsStepBtn').disabled=true;
+    drawTSCanvas(bVal,s);return;
+  }
+
+  s.step++;
+  const u=s.lo+Math.floor((s.hi-s.lo)/3);
+  const v=s.hi-Math.floor((s.hi-s.lo)/3);
+  const fu=costF(sorted,u,N,L);
+  const fv=costF(sorted,v,N,L);
+  s.u=u;s.v=v;
+
+  let action='';
+  if(fu>fv){
+    if(fv<s.ans){s.ans=fv;s.bestX=v;s.bestC=fv;}
+    action=`f(u)=${fu} > f(v)=${fv} → lo = u+1 = ${u+1}`;
+    s.lo=u+1;
+  }else{
+    if(fu<s.ans){s.ans=fu;s.bestX=u;s.bestC=fu;}
+    action=`f(u)=${fu} ≤ f(v)=${fv} → hi = v-1 = ${v-1}`;
+    s.hi=v-1;
+  }
+
+  log.innerHTML+=`<span class="log-e ${fu>fv?'warn':'info'}">#${s.step}: u=${u} v=${v} | ${action}</span>`;
+  log.scrollTop=log.scrollHeight;
+  drawTSCanvas(bVal,s);
+
+  if(s.lo>s.hi){
+    s.done=true;
+    log.innerHTML+=`<span class="log-e ok">✅ Kết quả: min = ${s.ans} tại X = ${s.bestX}</span>`;
+    document.getElementById('tsResult').textContent='min = '+s.ans+' tại X = '+s.bestX;
+    document.getElementById('tsStepBtn').disabled=true;
+  }
+}
+
+// ===================== PHASE 4: Complexity =====================
+function drawCX(){
+  const cv=document.getElementById('c4'),ctx=cv.getContext('2d');
+  const W=700,H=200;cv.width=W;cv.height=H;
+  ctx.clearRect(0,0,W,H);
+
+  const data=[
+    {label:'Brute Force',val:1e14,color:'#ef4444',text:'10¹⁴'},
+    {label:'Ternary Search',val:3e6,color:'#22c55e',text:'3×10⁶'}
+  ];
+  const maxLog=Math.log10(data[0].val);
+  const pad={l:140,r:40,t:30,b:40};
+  const bh=50;
+
+  data.forEach((d,i)=>{
+    const y=pad.t+i*(bh+20);
+    const logVal=Math.log10(d.val);
+    const w=(W-pad.l-pad.r)*(logVal/maxLog);
+
+    ctx.fillStyle=d.color;ctx.globalAlpha=.3;
+    ctx.fillRect(pad.l,y,w,bh);
+    ctx.globalAlpha=1;ctx.strokeStyle=d.color;ctx.lineWidth=2;
+    ctx.strokeRect(pad.l,y,w,bh);
+
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 12px sans-serif';ctx.textAlign='right';
+    ctx.fillText(d.label,pad.l-10,y+bh/2+4);
+
+    ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='left';
+    ctx.fillText(d.text,pad.l+10,y+bh/2+5);
+
+    if(i===1){
+      ctx.fillStyle='#22c55e';ctx.font='bold 11px sans-serif';
+      ctx.fillText('✅ Nhanh hơn ~33 triệu lần!',pad.l+w+10,y+bh/2+4);
+    }else{
+      ctx.fillStyle='#fca5a5';ctx.font='bold 11px sans-serif';
+      ctx.fillText('❌ TLE',pad.l+w+10,y+bh/2+4);
+    }
+  });
+}
+
+// ===================== TAB 2: Solution =====================
+let solRendered=false;
+const SOL_MD=`
+# Consecutive Snakes
+
+## 1. Đề bài
+
+Có **N** con rắn, mỗi con dài **L**. Con rắn thứ i ở vị trí \\[S[i], S[i]+L\\].
+
+Di chuyển để xếp liên tiếp không khoảng trống: \\[X, X+L\\], \\[X+L, X+2L\\], ..., \\[X+(N-1)L, X+NL\\] trong đoạn nhìn thấy \\[A, B\\].
+
+**Tìm tổng khoảng cách di chuyển nhỏ nhất.**
+
+---
+
+## 2. Phân tích Brute Force
+
+Thử tất cả X hợp lệ: X ∈ \\[A, B-N*L\\].
+
+Với mỗi X, sort S rồi gán con rắn thứ i (sau sort) đến vị trí X + i*L.
+
+\`\`\`
+Tổng = Σ |S[i] - (X + i*L)|
+\`\`\`
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Sort | O(N log N) |
+| Duyệt X | O(range) |
+| Tính f(X) | O(N) |
+| **Tổng** | **O(N × range)** |
+
+> 💡 **Tại sao sort?** Để con rắn không "vượt" nhau — rắn ở vị trí nhỏ nhất đến slot đầu tiên, rắn lớn nhất đến slot cuối.
+
+---
+
+## 3. Nhận xét mấu chốt
+
+> 🎯 **Chuyển đổi:** Đặt c\\[i\\] = S\\[i\\] - i*L. Bài toán trở thành: **tìm X sao cho Σ|c\\[i\\] - X| nhỏ nhất**.
+
+Mỗi hàm |c\\[i\\] - X| là hàm chữ V (lồi). Tổng các hàm lồi vẫn là **hàm lồi** → unimodal (giảm rồi tăng).
+
+> 👨‍🏫 **Giảng viên:** "Khi thấy hàm mục tiêu có dạng tổng giá trị tuyệt đối — đó chính là dạng kinh điển của hàm lồi. Áp dụng Ternary Search ngay!"
+
+> 💡 **Tại sao hàm lồi?** Mỗi |c\\[i\\] - X| giảm khi X tiến đến c\\[i\\], tăng khi X đi xa c\\[i\\]. Tổng N hàm chữ V cho ra một "thung lũng" duy nhất — đó là điểm cực tiểu.
+
+---
+
+## 4. Thuật toán — Ternary Search trên số nguyên
+
+\`\`\`
+sort(S)
+lo = A
+hi = B - N * L
+
+ans = INF
+while lo <= hi:
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+    fu = f(u), fv = f(v)
+
+    if fu > fv:
+        ans = min(ans, fv)
+        lo = u + 1
+    else:
+        ans = min(ans, fu)
+        hi = v - 1
+\`\`\`
+
+---
+
+## 5. Trace minh họa
+
+\`\`\`
+S = [10, 11, 30], N=3, L=4, A=11, B=40
+Sort: S = [10, 11, 30]
+hi = 40 - 3*4 = 28
+
+#1: lo=11 hi=28 | u=11+5=16  v=28-5=23
+    f(16) = |10-16|+|11-20|+|30-24| = 6+9+6 = 21
+    f(23) = |10-23|+|11-27|+|30-31| = 13+16+1 = 30
+    f(u)=21 ≤ f(v)=30 → hi=22
+
+#2: lo=11 hi=22 | u=11+3=14  v=22-3=19
+    f(14) = |10-14|+|11-18|+|30-22| = 4+7+8 = 19
+    f(19) = |10-19|+|11-23|+|30-27| = 9+12+3 = 24
+    f(u)=19 ≤ f(v)=24 → hi=18
+
+#3: lo=11 hi=18 | u=11+2=13  v=18-2=16
+    f(13) = |10-13|+|11-17|+|30-21| = 3+6+9 = 18
+    f(16) = |10-16|+|11-20|+|30-24| = 6+9+6 = 21
+    f(u)=18 ≤ f(v)=21 → hi=15
+
+#4: lo=11 hi=15 | u=11+1=12  v=15-1=14
+    f(12) = |10-12|+|11-16|+|30-20| = 2+5+10 = 17
+    f(14) = |10-14|+|11-18|+|30-22| = 4+7+8 = 19
+    f(u)=17 ≤ f(v)=19 → hi=13
+
+#5: lo=11 hi=13 | u=11  v=13
+    f(11) = |10-11|+|11-15|+|30-19| = 1+4+11 = 16
+    f(13) = 18
+    f(u)=16 ≤ f(v)=18 → hi=12
+
+#6: lo=11 hi=12 | u=11  v=12
+    f(11)=16, f(12)=17 → hi=11
+
+#7: lo=11 hi=11 → ans = min(16, f(11)) = 16
+
+→ Kết quả: 16 ✓
+\`\`\`
+
+---
+
+## 6. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Sort | O(N log N) |
+| Ternary Search | O(log(B-A)) bước |
+| Mỗi bước: tính f | O(N) |
+| **Tổng** | **O(N log N + N log(B-A))** |
+
+---
+
+## 7. So sánh tốc độ
+
+| | Brute Force | Ternary Search |
+|--|:-----------:|:--------------:|
+| Thời gian | O(N × range) | O(N log(range)) |
+| N=10⁵, range=10⁹ | ~10¹⁴ ❌ TLE | ~3×10⁶ ✅ |
+
+---
+
+## 8. Liên hệ
+
+- **Devu and his Brother**: Cùng dạng tổng giá trị tuyệt đối → hàm lồi → Ternary Search
+- **Chia tải**: Cùng pattern tìm cực tiểu hàm lồi trên số nguyên
+- **Median trick**: Bài toán Σ|c\\[i\\] - X| đạt cực tiểu tại trung vị (median) của c\\[i\\]. Nhưng vì X bị giới hạn trong \\[A, B-NL\\], trung vị có thể nằm ngoài → vẫn cần Ternary Search.
+`;
+
+function renderSol(){
+  marked.setOptions({breaks:true,gfm:true,highlight:function(code,lang){
+    if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;
+    return hljs.highlightAuto(code).value;
+  }});
+  document.getElementById('solContent').innerHTML=marked.parse(SOL_MD);
+  solRendered=true;
+}
+
+// ===================== INIT =====================
+drawP0();
+</script>
+</body>
+</html>

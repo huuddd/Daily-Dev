@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Vùng phủ sóng — Ternary Search + Two Pointers</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#38bdf8;--accent2:#818cf8;--accent3:#a78bfa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--border:#475569}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.title{text-align:center;padding:18px 0 2px;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:var(--txt2);font-size:.85rem;margin-bottom:12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:700;background:var(--accent);color:#0f172a;margin:0 3px}
+.tabs{display:flex;gap:3px}
+.tab{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;text-align:center;font-size:.85rem;color:var(--txt2);transition:.2s;font-weight:600}
+.tab:hover{background:var(--card2)}
+.tab.on{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 0 10px 10px;padding:18px}
+.tc.on{display:block}
+/* Phases */
+.phases{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.phase-btn{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card2);color:var(--txt2);cursor:pointer;font-size:.78rem;transition:.2s;display:flex;align-items:center;gap:5px}
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on{background:var(--accent);color:#0f172a;border-color:var(--accent);font-weight:700}
+.phase-btn .num{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800}
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+/* Controls */
+.p{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pt{font-weight:700;font-size:.9rem;color:var(--accent);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.why{padding:10px 14px;border-radius:8px;margin:8px 0;font-size:.85rem;line-height:1.6;position:relative;padding-left:36px}
+.why::before{position:absolute;left:10px;top:10px;font-size:1rem}
+.why.insight{background:rgba(234,179,8,.08);border-left:3px solid var(--warn)}.why.insight::before{content:'💡'}
+.why.teacher{background:rgba(99,102,241,.08);border-left:3px solid var(--accent2)}.why.teacher::before{content:'👨‍🏫'}
+.why.key{background:rgba(168,85,247,.08);border-left:3px solid var(--accent3)}.why.key::before{content:'🎯'}
+canvas{display:block;margin:6px auto;border-radius:8px;max-width:100%}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{font-size:.82rem;color:var(--txt2)}
+input[type=range]{width:160px;accent-color:var(--accent)}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
+.btn.primary{background:var(--accent);color:#0f172a}
+.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+.btn.sec:hover{background:var(--border)}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.6}
+.log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.stat{display:inline-block;padding:3px 10px;border-radius:6px;font-size:.8rem;font-weight:600;margin:2px}
+.stat.ok{background:#052e16;color:#86efac}
+.stat.info{background:#172554;color:#93c5fd}
+.stat.warn{background:#422006;color:#fcd34d}
+/* Complexity table */
+.cx-table{width:100%;border-collapse:collapse;margin:8px 0}
+.cx-table th{background:var(--card2);color:var(--accent);padding:8px;border:1px solid var(--border);font-size:.82rem}
+.cx-table td{padding:6px 10px;border:1px solid var(--border);font-size:.82rem;text-align:center}
+/* Sol tab markdown */
+.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px}
+.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:4px}
+.sol h3{font-size:1rem}
+.sol h4{font-size:.92rem;color:var(--accent2)}
+.sol p{margin:5px 0}
+.sol blockquote{border-left:4px solid var(--accent2);background:rgba(30,27,75,.4);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;font-size:.88rem}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem}
+.sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
+.sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
+.sol table{border-collapse:collapse;margin:8px 0;width:100%}
+.sol th{background:var(--card2);padding:7px 10px;border:1px solid var(--border);font-size:.82rem;color:var(--accent)}
+.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.82rem}
+.sol ul,.sol ol{margin:5px 0 5px 18px}
+.sol li{margin:2px 0}
+.sol strong{color:var(--warn)}
+.sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+/* Pseudo tab */
+.pseudo-line{padding:3px 8px;font-family:'Cascadia Code','Fira Code',monospace;font-size:.82rem;border-radius:4px;margin:1px 0;transition:.2s;display:flex;gap:8px}
+.pseudo-line .ln{color:var(--txt2);min-width:22px;text-align:right;user-select:none}
+.pseudo-line.hl{background:rgba(56,189,248,.12);border-left:3px solid var(--accent)}
+.pseudo-line .cmt{color:#6b7280;font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="title">Vùng phủ sóng</div>
+<div class="subtitle"><span class="badge">Ternary Search</span> <span class="badge">Two Pointers</span> Chặt tam phân + Hai con trỏ</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- ============ TAB 0: Simulation ============ -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Brute Force</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Thuật toán</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Độ phức tạp</div>
+</div>
+
+<!-- Phase 1: Problem -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài</div>
+<p style="font-size:.88rem">Có <b>n</b> thiết bị tại tọa độ <code>a[i]</code> trên đường thẳng. Đặt trạm phát sóng ở tọa độ nguyên <code>x</code>.</p>
+<p style="font-size:.88rem">Sắp xếp khoảng cách từ trạm đến thiết bị giảm dần. <b>Chi phí</b> = tổng <b>k</b> khoảng cách lớn nhất.</p>
+<p style="font-size:.88rem">Tìm chi phí nhỏ nhất.</p>
+</div>
+<div class="why teacher">Bài này kết hợp Ternary Search (tìm vị trí tối ưu) với Two Pointers (tính k khoảng cách lớn nhất nhanh).</div>
+<div class="ctrls">
+<label>Vị trí trạm x = <b id="xVal1">5</b></label>
+<input type="range" id="xSlider1" min="0" max="10" value="5" oninput="drawPhase1()">
+</div>
+<canvas id="c1" width="880" height="200"></canvas>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+<span class="stat info" id="costStat1">Chi phí = ?</span>
+<span class="stat warn" id="kStat1">k=2 khoảng cách lớn nhất</span>
+</div>
+</div>
+
+<!-- Phase 2: Brute Force -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🐢 Brute Force — Thử mọi vị trí</div>
+<p style="font-size:.88rem">Duyệt mọi <code>x</code> từ <code>min(a)</code> đến <code>max(a)</code>, với mỗi <code>x</code> tính tổng k khoảng cách lớn nhất.</p>
+</div>
+<div class="why insight">Với mỗi x, sắp xếp khoảng cách tốn O(N log N). Tổng: O(range × N log N) — rất chậm!</div>
+<div class="ctrls">
+<button class="btn primary" onclick="runBrute()">▶ Chạy Brute Force</button>
+<button class="btn sec" onclick="resetBrute()">↺ Reset</button>
+</div>
+<canvas id="c2" width="880" height="260"></canvas>
+<div class="log" id="bruteLog"><span class="log-e info">Nhấn ▶ để chạy</span></div>
+</div>
+
+<!-- Phase 3: Observation -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">🎯 Nhận xét — Hàm unimodal</div>
+</div>
+<div class="why key">Khi x di chuyển từ trái sang phải, f(x) = tổng k khoảng cách lớn nhất sẽ <b>giảm xuống</b> rồi <b>tăng lên</b> → hàm <b>unimodal</b> → dùng <b>Ternary Search</b>!</div>
+<div class="why teacher">Với mảng đã sort, k khoảng cách lớn nhất luôn nằm ở 2 đầu mảng. Dùng <b>two pointers</b>: so sánh khoảng cách từ đầu trái và đầu phải, chọn thằng xa hơn.</div>
+<canvas id="c3" width="880" height="280"></canvas>
+<div class="ctrls">
+<label>x = <b id="xVal3">5</b></label>
+<input type="range" id="xSlider3" min="-2" max="12" value="5" step="0.1" oninput="drawPhase3()">
+</div>
+</div>
+
+<!-- Phase 4: Algorithm -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">⚡ Thuật toán — Ternary Search + Two Pointers</div>
+</div>
+<div class="why insight">Mỗi lần chặt: tính f(u) và f(v) bằng two pointers O(k). Loại 1/3 đoạn. Lặp cho đến khi hi - lo ≤ 4, brute force phần còn lại.</div>
+<div class="ctrls">
+<button class="btn primary" id="tsRunBtn" onclick="runTS()">▶ Ternary Search</button>
+<button class="btn sec" onclick="stepTS()">⏭ Bước tiếp</button>
+<button class="btn sec" onclick="autoTS()">⏩ Tự động</button>
+<button class="btn sec" onclick="resetTS()">↺ Reset</button>
+<span class="stat info" id="tsResult"></span>
+</div>
+<canvas id="c4" width="880" height="280"></canvas>
+<div class="log" id="tsLog"><span class="log-e info">Nhấn ▶ để khởi tạo</span></div>
+</div>
+
+<!-- Phase 5: Complexity -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 So sánh độ phức tạp</div>
+</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>Thời gian</th><th>N=200000, range=2×10⁹</th></tr>
+<tr><td>Brute Force</td><td>O(range × N log N)</td><td style="color:var(--err)">≈ 10¹⁵ ✗ TLE</td></tr>
+<tr><td>Ternary Search + sort + pick k</td><td>O(N log N + k × log(range))</td><td style="color:var(--ok)">≈ 10⁶ ✓</td></tr>
+</table>
+<canvas id="c5" width="880" height="180"></canvas>
+<div class="why key">Mấu chốt: sort mảng 1 lần, dùng two pointers O(k) cho mỗi lần tính f(x) thay vì sort lại O(N log N).</div>
+</div>
+</div>
+
+<!-- ============ TAB 1: Pseudocode ============ -->
+<div class="tc" id="tc1">
+<div class="p">
+<div class="pt">📝 Mã giả — Ternary Search + Two Pointers</div>
+</div>
+<div id="pseudoCode" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0"></div>
+</div>
+
+<!-- ============ TAB 2: Solution ============ -->
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+</div>
+
+<script>
+// ===== DATA =====
+const A = [0, 2, 7, 10];
+const K = 2;
+const N = A.length;
+const colors = ['#ef4444','#f59e0b','#22c55e','#3b82f6'];
+const mn = -2, mx = 12;
+
+function costAt(x) {
+  const dists = A.map(a => Math.abs(a - x));
+  dists.sort((a,b) => b - a);
+  let s = 0;
+  for (let i = 0; i < K; i++) s += dists[i];
+  return s;
+}
+
+function costTP(x) {
+  // Two-pointer approach on sorted array
+  let lo = 0, hi = N - 1, s = 0, cnt = 0;
+  while (cnt < K) {
+    const dLo = Math.abs(A[lo] - x);
+    const dHi = Math.abs(A[hi] - x);
+    if (dHi >= dLo) { s += dHi; hi--; }
+    else { s += dLo; lo++; }
+    cnt++;
+  }
+  return s;
+}
+
+// ===== TABS =====
+function switchTab(i) {
+  const tabs = ['tc0','tc1','tc2'];
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('on', j===i));
+  tabs.forEach((id,j) => document.getElementById(id).classList.toggle('on', j===i));
+  if (i === 2 && !solRendered) renderSol();
+}
+
+// ===== PHASES =====
+let curPhase = 0;
+function setPhase(p) {
+  curPhase = p;
+  document.querySelectorAll('.phase-btn').forEach((b,j) => b.classList.toggle('on', j===p));
+  document.querySelectorAll('.phase-panel').forEach((b,j) => b.classList.toggle('on', j===p));
+  if (p === 0) drawPhase1();
+  if (p === 2) drawPhase3();
+  if (p === 4) drawCX();
+}
+
+// ===== UTILS =====
+function tx(cv, v) { return 50 + (v - mn) / (mx - mn) * (cv.width - 70); }
+
+function drawNumberLine(ctx, W, H, y, label) {
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 20, y); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  for (let v = 0; v <= 10; v++) {
+    const px = tx({width:W}, v);
+    ctx.beginPath(); ctx.moveTo(px, y-4); ctx.lineTo(px, y+4); ctx.stroke();
+    ctx.fillText(v, px, y + 16);
+  }
+}
+
+function drawDevices(ctx, W, y) {
+  A.forEach((a, i) => {
+    const px = tx({width:W}, a);
+    ctx.fillStyle = colors[i];
+    ctx.beginPath(); ctx.arc(px, y, 8, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(a, px, y + 3);
+  });
+}
+
+// ===== PHASE 1 =====
+function drawPhase1() {
+  const x = +document.getElementById('xSlider1').value;
+  document.getElementById('xVal1').textContent = x;
+  const cv = document.getElementById('c1'), W = cv.width, H = cv.height;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const y = 90;
+  drawNumberLine(ctx, W, H, y, '');
+  drawDevices(ctx, W, y);
+
+  // Station
+  const sx = tx(cv, x);
+  ctx.fillStyle = '#a78bfa';
+  ctx.beginPath(); ctx.moveTo(sx, y-30); ctx.lineTo(sx-8, y-15); ctx.lineTo(sx+8, y-15); ctx.closePath(); ctx.fill();
+  ctx.fillRect(sx-2, y-15, 4, 15);
+  ctx.fillStyle = '#a78bfa'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('x='+x, sx, y-34);
+
+  // Distances
+  const dists = A.map((a,i) => ({d: Math.abs(a-x), i}));
+  dists.sort((a,b) => b.d - a.d);
+  let cost = 0;
+  dists.forEach((dd, idx) => {
+    const a = A[dd.i];
+    const ax = tx(cv, a);
+    const isTop = idx < K;
+    ctx.strokeStyle = isTop ? '#f59e0b' : 'rgba(148,163,184,.3)';
+    ctx.lineWidth = isTop ? 2.5 : 1;
+    ctx.setLineDash(isTop ? [] : [4,4]);
+    const dy = y + 30 + idx * 18;
+    ctx.beginPath(); ctx.moveTo(sx, dy); ctx.lineTo(ax, dy); ctx.stroke();
+    ctx.setLineDash([]);
+    if (isTop) {
+      cost += dd.d;
+      ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(dd.d, (sx+ax)/2, dy - 4);
+    }
+  });
+
+  document.getElementById('costStat1').textContent = 'Chi phí = ' + cost;
+  document.getElementById('costStat1').className = 'stat ' + (cost <= 10 ? 'ok' : 'info');
+}
+
+// ===== PHASE 2: BRUTE FORCE =====
+let bruteData = [];
+function runBrute() {
+  bruteData = [];
+  const log = document.getElementById('bruteLog');
+  log.innerHTML = '';
+  let best = Infinity, bestX = 0;
+  for (let x = A[0]; x <= A[N-1]; x++) {
+    const c = costAt(x);
+    bruteData.push({x, c});
+    if (c < best) { best = c; bestX = x; }
+    const cl = c === best ? 'ok' : 'info';
+    log.innerHTML += `<span class="log-e ${cl}">x=${x}: cost=${c}${c===best?' ← min':''}</span>`;
+  }
+  log.innerHTML += `<span class="log-e ok">✅ Min = ${best} tại x = ${bestX}</span>`;
+  log.scrollTop = log.scrollHeight;
+  drawBruteChart();
+}
+function resetBrute() {
+  bruteData = [];
+  document.getElementById('bruteLog').innerHTML = '<span class="log-e info">Nhấn ▶ để chạy</span>';
+  const ctx = document.getElementById('c2').getContext('2d');
+  ctx.clearRect(0, 0, 880, 260);
+}
+function drawBruteChart() {
+  if (!bruteData.length) return;
+  const cv = document.getElementById('c2'), W = cv.width, H = cv.height;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  const pd = {l:50,r:20,t:20,b:35};
+  const maxC = Math.max(...bruteData.map(d=>d.c));
+  const minC = Math.min(...bruteData.map(d=>d.c));
+  const bw = (W-pd.l-pd.r)/bruteData.length - 2;
+  const ys = (H-pd.t-pd.b)/(maxC+2);
+
+  ctx.strokeStyle='#475569'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pd.l,pd.t); ctx.lineTo(pd.l,H-pd.b); ctx.lineTo(W-pd.r,H-pd.b); ctx.stroke();
+
+  bruteData.forEach((d,i) => {
+    const bx = pd.l + i*(bw+2);
+    const bh = d.c * ys;
+    const isMin = d.c === minC;
+    ctx.fillStyle = isMin ? 'rgba(34,197,94,.6)' : 'rgba(56,189,248,.3)';
+    ctx.fillRect(bx, H-pd.b-bh, bw, bh);
+    if (isMin) {
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+      ctx.strokeRect(bx, H-pd.b-bh, bw, bh);
+    }
+    ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(d.x, bx+bw/2, H-pd.b+12);
+    if (isMin || i%2===0) {
+      ctx.fillStyle = isMin ? '#86efac' : '#94a3b8'; ctx.font = isMin ? 'bold 10px sans-serif' : '9px sans-serif';
+      ctx.fillText(d.c, bx+bw/2, H-pd.b-bh-4);
+    }
+  });
+  ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('x',W/2,H-5);
+  ctx.save();ctx.translate(14,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('cost(x)',0,0);ctx.restore();
+}
+
+// ===== PHASE 3: OBSERVATION =====
+function drawPhase3() {
+  const curX = +document.getElementById('xSlider3').value;
+  document.getElementById('xVal3').textContent = curX.toFixed(1);
+  const cv = document.getElementById('c3'), W = cv.width, H = cv.height;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const pd = {l:50,r:20,t:20,b:35};
+
+  // Compute cost curve
+  const pts = [];
+  let maxC = 0;
+  for (let x = mn; x <= mx; x += 0.1) {
+    const c = costAt(x);
+    pts.push({x, c});
+    maxC = Math.max(maxC, c);
+  }
+  maxC += 2;
+
+  const xs = (W-pd.l-pd.r)/(mx-mn);
+  const ys = (H-pd.t-pd.b)/maxC;
+  const px = v => pd.l + (v-mn)*xs;
+  const py = c => H-pd.b - c*ys;
+
+  // Axes
+  ctx.strokeStyle='#475569'; ctx.lineWidth=1;
+  for (let x=0;x<=10;x++){ctx.beginPath();ctx.moveTo(px(x),pd.t);ctx.lineTo(px(x),H-pd.b);ctx.stroke();}
+  ctx.strokeStyle='#475569'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pd.l,pd.t);ctx.lineTo(pd.l,H-pd.b);ctx.lineTo(W-pd.r,H-pd.b);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
+  for(let x=0;x<=10;x++) ctx.fillText(x,px(x),H-pd.b+13);
+
+  // Fill under curve
+  ctx.fillStyle='rgba(56,189,248,.06)';
+  ctx.beginPath(); ctx.moveTo(px(mn),py(0));
+  pts.forEach(p=>ctx.lineTo(px(p.x),py(p.c)));
+  ctx.lineTo(px(mx),py(0)); ctx.closePath(); ctx.fill();
+
+  // Curve
+  ctx.strokeStyle='#38bdf8'; ctx.lineWidth=3;
+  ctx.beginPath();
+  pts.forEach((p,i)=>i===0?ctx.moveTo(px(p.x),py(p.c)):ctx.lineTo(px(p.x),py(p.c)));
+  ctx.stroke();
+
+  // Min point
+  let minC = Infinity, minX = 0;
+  pts.forEach(p => { if(p.c < minC){ minC=p.c; minX=p.x; }});
+  ctx.fillStyle='#22c55e'; ctx.beginPath(); ctx.arc(px(minX),py(minC),6,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 11px sans-serif'; ctx.fillText(`min=${Math.round(minC)} x≈${minX.toFixed(1)}`,px(minX),py(minC)-12);
+
+  // Current x marker
+  const cc = costAt(curX);
+  ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(px(curX),pd.t);ctx.lineTo(px(curX),H-pd.b);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(px(curX),py(cc),5,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 10px sans-serif'; ctx.fillText(`cost(${curX.toFixed(1)})=${Math.round(cc)}`,px(curX)+40,py(cc));
+
+  // Device markers on x-axis
+  drawDevices(ctx, W, H-pd.b);
+
+  // Labels
+  ctx.fillStyle='#38bdf8';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
+  ctx.fillText('f(x) = tổng k khoảng cách lớn nhất',pd.l+5,pd.t+14);
+}
+
+// ===== PHASE 4: TERNARY SEARCH =====
+let tsSteps=[], tsIdx=0, tsRunning=false, tsInit=false;
+
+function runTS() {
+  tsSteps = [];
+  tsIdx = 0;
+  tsInit = true;
+  let lo = A[0], hi = A[N-1];
+  while (lo <= hi) {
+    if (hi - lo < 5) {
+      let best = Infinity, bx = lo;
+      for (let x = lo; x <= hi; x++) {
+        const c = costTP(x);
+        if (c < best) { best = c; bx = x; }
+      }
+      tsSteps.push({type:'brute', lo, hi, best, bx});
+      break;
+    }
+    const u = lo + Math.floor((hi-lo)/3);
+    const v = hi - Math.floor((hi-lo)/3);
+    const fu = costTP(u), fv = costTP(v);
+    tsSteps.push({type:'step', lo, hi, u, v, fu, fv});
+    if (fu > fv) { lo = u + 1; }
+    else { hi = v - 1; }
+  }
+  document.getElementById('tsLog').innerHTML = '<span class="log-e info">Khởi tạo: lo='+A[0]+' hi='+A[N-1]+'</span>';
+  drawTS();
+}
+
+function stepTS() {
+  if (!tsInit) runTS();
+  if (tsIdx >= tsSteps.length) return;
+  const s = tsSteps[tsIdx++];
+  const log = document.getElementById('tsLog');
+  if (s.type === 'step') {
+    const winner = s.fu > s.fv ? 'f(u)>f(v) → lo=u+1' : 'f(u)≤f(v) → hi=v-1';
+    log.innerHTML += `<span class="log-e info">#${tsIdx}: [${s.lo},${s.hi}] u=${s.u} v=${s.v}</span>`;
+    log.innerHTML += `<span class="log-e ${s.fu>s.fv?'warn':'ok'}">  f(${s.u})=${s.fu} f(${s.v})=${s.fv} → ${winner}</span>`;
+  } else {
+    log.innerHTML += `<span class="log-e ok">Brute [${s.lo},${s.hi}]: min=${s.best} tại x=${s.bx}</span>`;
+    document.getElementById('tsResult').textContent = `Min = ${s.best} tại x = ${s.bx}`;
+  }
+  log.scrollTop = log.scrollHeight;
+  drawTS();
+}
+
+function autoTS() {
+  if (!tsInit) runTS();
+  if (tsRunning) return;
+  tsRunning = true;
+  const iv = setInterval(() => {
+    if (tsIdx >= tsSteps.length) { clearInterval(iv); tsRunning = false; return; }
+    stepTS();
+  }, 600);
+}
+
+function resetTS() {
+  tsSteps=[]; tsIdx=0; tsInit=false; tsRunning=false;
+  document.getElementById('tsLog').innerHTML='<span class="log-e info">Nhấn ▶ để khởi tạo</span>';
+  document.getElementById('tsResult').textContent='';
+  const ctx = document.getElementById('c4').getContext('2d');
+  ctx.clearRect(0,0,880,280);
+}
+
+function drawTS() {
+  const cv=document.getElementById('c4'),W=cv.width,H=cv.height;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const pd={l:50,r:20,t:20,b:35};
+
+  // cost curve
+  const pts=[];let maxC=0;
+  for(let x=mn;x<=mx;x+=0.1){const c=costAt(x);pts.push({x,c});maxC=Math.max(maxC,c);}
+  maxC+=2;
+  const xs=(W-pd.l-pd.r)/(mx-mn),ys=(H-pd.t-pd.b)/maxC;
+  const px=v=>pd.l+(v-mn)*xs, py=c=>H-pd.b-c*ys;
+
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pd.l,pd.t);ctx.lineTo(pd.l,H-pd.b);ctx.lineTo(W-pd.r,H-pd.b);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='10px sans-serif';ctx.textAlign='center';
+  for(let x=0;x<=10;x++) ctx.fillText(x,px(x),H-pd.b+13);
+
+  ctx.fillStyle='rgba(56,189,248,.06)';
+  ctx.beginPath();ctx.moveTo(px(mn),py(0));pts.forEach(p=>ctx.lineTo(px(p.x),py(p.c)));ctx.lineTo(px(mx),py(0));ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.5;ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(px(p.x),py(p.c)):ctx.lineTo(px(p.x),py(p.c)));ctx.stroke();
+
+  // Show current step
+  const si = Math.min(tsIdx, tsSteps.length) - 1;
+  if (si >= 0) {
+    const s = tsSteps[si];
+    // Range bar
+    ctx.fillStyle='rgba(129,140,248,.15)';
+    ctx.fillRect(px(s.lo),pd.t,px(s.hi)-px(s.lo),H-pd.t-pd.b);
+
+    // lo/hi lines
+    ctx.strokeStyle='#818cf8';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(px(s.lo),pd.t);ctx.lineTo(px(s.lo),H-pd.b);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px(s.hi),pd.t);ctx.lineTo(px(s.hi),H-pd.b);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#818cf8';ctx.font='bold 10px sans-serif';
+    ctx.fillText('lo='+s.lo,px(s.lo),pd.t-4);
+    ctx.fillText('hi='+s.hi,px(s.hi),pd.t-4);
+
+    if (s.type === 'step') {
+      // u, v markers
+      ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(px(s.u),py(s.fu),6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#a78bfa';ctx.beginPath();ctx.arc(px(s.v),py(s.fv),6,0,Math.PI*2);ctx.fill();
+      ctx.font='bold 10px sans-serif';
+      ctx.fillStyle='#f59e0b';ctx.fillText(`u=${s.u} f=${s.fu}`,px(s.u)-25,py(s.fu)-10);
+      ctx.fillStyle='#a78bfa';ctx.fillText(`v=${s.v} f=${s.fv}`,px(s.v)+5,py(s.fv)-10);
+    } else {
+      ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(px(s.bx),py(s.best),7,0,Math.PI*2);ctx.fill();
+      ctx.font='bold 11px sans-serif';ctx.fillText(`✓ min=${s.best} x=${s.bx}`,px(s.bx)+10,py(s.best)-8);
+    }
+  }
+
+  drawDevices(ctx, W, H-pd.b);
+}
+
+// ===== PHASE 5: COMPLEXITY =====
+function drawCX() {
+  const cv=document.getElementById('c5'),W=cv.width,H=cv.height;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const bars=[
+    {label:'Brute Force\nO(range×N log N)',val:1e15,c:'#ef4444'},
+    {label:'Ternary + TP\nO(N log N + k log range)',val:1e6,c:'#22c55e'}
+  ];
+  const maxV=Math.log10(bars[0].val);
+  const bw=200,gap=120;
+  const startX=(W-bars.length*bw-(bars.length-1)*gap)/2;
+  bars.forEach((b,i)=>{
+    const x=startX+i*(bw+gap);
+    const h=(Math.log10(b.val)/maxV)*(H-70);
+    ctx.fillStyle=b.c+'88';
+    ctx.fillRect(x,H-40-h,bw,h);
+    ctx.strokeStyle=b.c;ctx.lineWidth=2;ctx.strokeRect(x,H-40-h,bw,h);
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+    ctx.fillText(b.val>=1e10?'~10¹⁵':'~10⁶',x+bw/2,H-40-h-8);
+    const lines=b.label.split('\n');
+    ctx.font='11px sans-serif';ctx.fillStyle='#94a3b8';
+    lines.forEach((l,li)=>ctx.fillText(l,x+bw/2,H-25+li*14));
+  });
+}
+
+// ===== PSEUDOCODE =====
+const pseudoLines = [
+  {code:'sort(a)', cmt:'// Sắp xếp mảng thiết bị tăng dần'},
+  {code:''},
+  {code:'function f(x):', cmt:'// Tính tổng k khoảng cách lớn nhất'},
+  {code:'    lo_ptr = 0, hi_ptr = n-1', cmt:'// Two pointers từ 2 đầu'},
+  {code:'    total = 0, count = 0'},
+  {code:'    while count < k:', cmt:'// Chọn k khoảng cách lớn nhất'},
+  {code:'        d_lo = |a[lo_ptr] - x|'},
+  {code:'        d_hi = |a[hi_ptr] - x|'},
+  {code:'        if d_hi >= d_lo:', cmt:'// Đầu phải xa hơn → chọn'},
+  {code:'            total += d_hi'},
+  {code:'            hi_ptr--'},
+  {code:'        else:', cmt:'// Đầu trái xa hơn → chọn'},
+  {code:'            total += d_lo'},
+  {code:'            lo_ptr++'},
+  {code:'        count++'},
+  {code:'    return total'},
+  {code:''},
+  {code:'// === Ternary Search trên số nguyên ==='},
+  {code:'lo = a[0], hi = a[n-1]'},
+  {code:'ans = INF'},
+  {code:''},
+  {code:'while lo <= hi:'},
+  {code:'    if hi - lo < 5:', cmt:'// Đoạn nhỏ → brute force'},
+  {code:'        for x = lo → hi:'},
+  {code:'            ans = min(ans, f(x))'},
+  {code:'        break'},
+  {code:''},
+  {code:'    u = lo + (hi - lo) / 3'},
+  {code:'    v = hi - (hi - lo) / 3'},
+  {code:'    fu = f(u), fv = f(v)'},
+  {code:''},
+  {code:'    if fu > fv:', cmt:'// Cực tiểu ở [u+1, hi]'},
+  {code:'        ans = min(ans, fv)'},
+  {code:'        lo = u + 1'},
+  {code:'    else:', cmt:'// Cực tiểu ở [lo, v-1]'},
+  {code:'        ans = min(ans, fu)'},
+  {code:'        hi = v - 1'},
+  {code:''},
+  {code:'print(ans)'},
+];
+
+function renderPseudo() {
+  const el = document.getElementById('pseudoCode');
+  el.innerHTML = pseudoLines.map((l,i) => {
+    const cm = l.cmt ? `<span class="cmt">${l.cmt}</span>` : '';
+    return `<div class="pseudo-line"><span class="ln">${i+1}</span><span>${l.code||'&nbsp;'}</span>${cm}</div>`;
+  }).join('');
+}
+
+// ===== SOLUTION MARKDOWN =====
+let solRendered = false;
+const SOL_MD = `
+# Vùng phủ sóng
+
+## 1. Đề bài
+
+Có \`n\` thiết bị tại tọa độ nguyên \`a[i]\` trên đường thẳng. Đặt trạm phát sóng ở tọa độ nguyên \`x\`.
+
+Sắp xếp khoảng cách từ trạm đến các thiết bị theo thứ tự **không tăng**. Chi phí = tổng **k** khoảng cách đầu tiên (k khoảng cách lớn nhất).
+
+**Tìm chi phí nhỏ nhất.**
+
+---
+
+## 2. Phân tích Brute Force
+
+**Cách đơn giản nhất:** Thử mọi \`x\` từ \`min(a)\` đến \`max(a)\`:
+- Với mỗi \`x\`, sắp xếp khoảng cách, lấy tổng k phần tử đầu.
+
+\`\`\`
+for x: min(a) → max(a):
+    dists = sort(|a[i] - x|, giảm dần)
+    cost = dists[0] + dists[1] + ... + dists[k-1]
+    ans = min(ans, cost)
+\`\`\`
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Duyệt x | O(range) |
+| Mỗi lần sort | O(N log N) |
+| **Tổng** | **O(range × N log N)** |
+
+> 💡 **Tại sao chậm?** Với \`range = 2×10⁹\` và \`N = 2×10⁵\`, tổng ≈ 10¹⁵ → TLE!
+
+---
+
+## 3. Nhận xét mấu chốt
+
+> 🎯 **Nhận xét:** Khi \`x\` di chuyển từ trái sang phải:
+> - Các thiết bị bên trái ngày càng xa → khoảng cách tăng
+> - Các thiết bị bên phải ngày càng gần → khoảng cách giảm
+>
+> Tổng k khoảng cách lớn nhất **giảm xuống** rồi **tăng lên** → hàm **unimodal**!
+
+> 👨‍🏫 **Giảng viên:** "Mảng đã sort thì k khoảng cách lớn nhất luôn nằm ở 2 đầu mảng. Dùng two pointers: so sánh đầu trái và đầu phải, chọn thằng xa hơn."
+
+### Tính f(x) bằng Two Pointers
+
+Sau khi sort \`a[]\` tăng dần, k khoảng cách lớn nhất chắc chắn từ 2 đầu:
+
+\`\`\`
+lo_ptr = 0, hi_ptr = n - 1
+total = 0
+for count: 1 → k:
+    if |a[hi_ptr] - x| >= |a[lo_ptr] - x|:
+        total += |a[hi_ptr] - x|
+        hi_ptr--
+    else:
+        total += |a[lo_ptr] - x|
+        lo_ptr++
+\`\`\`
+
+→ Mỗi lần tính f(x) chỉ **O(k)** thay vì O(N log N)!
+
+---
+
+## 4. Thuật toán — Ternary Search trên số nguyên
+
+\`\`\`
+sort(a)
+lo = a[0], hi = a[n-1]
+ans = INF
+
+while lo <= hi:
+    if hi - lo < 5:
+        brute force x từ lo đến hi
+        break
+
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+    fu = f(u), fv = f(v)
+
+    if fu > fv:
+        ans = min(ans, fv)
+        lo = u + 1
+    else:
+        ans = min(ans, fu)
+        hi = v - 1
+\`\`\`
+
+---
+
+## 5. Trace minh họa
+
+\`\`\`
+a = [0, 2, 7, 10], k = 2
+
+--- Ternary Search ---
+lo=0 hi=10
+  u=3 v=7: f(3)=7+4=11, f(7)=7+3=10 → f(u)>f(v) → lo=4
+lo=4 hi=10
+  u=6 v=8: f(6)=6+4=10, f(8)=8+2=10 → f(u)<=f(v) → hi=7
+lo=4 hi=7
+  u=5 v=6: f(5)=5+5=10, f(6)=6+4=10 → f(u)<=f(v) → hi=5
+lo=4 hi=5 → brute: f(4)=4+6=10, f(5)=5+5=10
+
+→ ans = 10 ✓
+\`\`\`
+
+---
+
+## 6. Phân tích độ phức tạp
+
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Sort mảng | O(N log N) |
+| Ternary Search | O(log(range)) lần lặp |
+| Mỗi lần tính f(x) | O(k) (two pointers) |
+| **Tổng** | **O(N log N + k × log(range))** |
+
+---
+
+## 7. So sánh tốc độ
+
+| Phương pháp | Độ phức tạp | N=2×10⁵, range=2×10⁹ |
+|------------|:----------:|:--------------------:|
+| Brute Force | O(range × N log N) | ≈ 10¹⁵ ✗ |
+| **Ternary + TP** | **O(N log N + k log range)** | **≈ 10⁶ ✓** |
+
+---
+
+## 8. Liên hệ
+
+- **Ternary Search** trên hàm unimodal — giống bài Race Time, Devu, Chia tải
+- **Two Pointers** — kỹ thuật từ Buổi 2, áp dụng trên mảng đã sort để lấy k phần tử lớn nhất
+- Kết hợp 2 kỹ thuật: TS xác định vị trí tối ưu, TP tính chi phí nhanh
+`;
+
+function renderSol() {
+  marked.setOptions({breaks:true,gfm:true,highlight:function(code,lang){
+    if(lang&&hljs.getLanguage(lang))return hljs.highlight(code,{language:lang}).value;
+    return hljs.highlightAuto(code).value;
+  }});
+  document.getElementById('solContent').innerHTML = marked.parse(SOL_MD);
+  solRendered = true;
+}
+
+// ===== INIT =====
+drawPhase1();
+renderPseudo();
+</script>
+</body>
+</html>
