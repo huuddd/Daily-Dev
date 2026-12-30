@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Buổi 6 — Tham lam (Greedy) & Sửa bài Ternary Search</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#38bdf8;--accent2:#818cf8;--accent3:#a78bfa;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--txt:#e2e8f0;--txt2:#94a3b8;--border:#475569}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding:12px;max-width:1100px;margin:0 auto;line-height:1.7}
+.hdr{text-align:center;padding:20px 0 4px;font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{text-align:center;color:var(--txt2);font-size:.88rem;margin-bottom:14px}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tab{padding:8px 12px;background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:.8rem;color:var(--txt2);transition:.2s;white-space:nowrap}
+.tab:hover{background:var(--card2)}
+.tab.on{background:var(--accent);color:#0f172a;font-weight:700;border-color:var(--accent)}
+.tc{display:none;background:var(--card);border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:20px}
+.tc.on{display:block}
+.md h1,.md h2,.md h3,.md h4{color:var(--accent);margin:18px 0 8px;line-height:1.3}
+.md h1{font-size:1.4rem;border-bottom:2px solid var(--accent);padding-bottom:6px}
+.md h2{font-size:1.2rem;border-bottom:1px solid var(--border);padding-bottom:4px}
+.md h3{font-size:1.05rem}
+.md h4{font-size:.95rem;color:var(--accent2)}
+.md p{margin:6px 0}
+.md blockquote{border-left:4px solid var(--accent2);padding:10px 16px;margin:10px 0;border-radius:0 8px 8px 0;font-size:.9rem;background:rgba(30,27,75,.4)}
+.md blockquote p{margin:3px 0}
+.md pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.82rem;line-height:1.6}
+.md code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.85rem}
+.md p>code,.md li>code,.md td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.82rem}
+.md table{border-collapse:collapse;margin:10px 0;width:100%}
+.md th{background:var(--card2);padding:8px 12px;border:1px solid var(--border);font-size:.85rem;color:var(--accent)}
+.md td{padding:6px 12px;border:1px solid var(--border);font-size:.85rem}
+.md hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+.md ul,.md ol{margin:6px 0 6px 20px}
+.md li{margin:3px 0}
+.md strong{color:var(--warn)}
+.viz{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+.viz-title{font-weight:700;font-size:.92rem;margin-bottom:8px;color:var(--accent);display:flex;align-items:center;gap:6px}
+canvas{border-radius:8px;display:block;margin:6px auto;max-width:100%}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+label{font-size:.82rem;color:var(--txt2)}
+input[type=range]{width:180px;accent-color:var(--accent)}
+.btn{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:.2s}
+.btn.primary{background:var(--accent);color:#0f172a}
+.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+.btn.sec:hover{background:var(--border)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;max-height:260px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:.78rem;line-height:1.65}
+.log-e{padding:2px 5px;border-radius:4px;margin:1px 0;display:block}
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.stat{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:600;margin:2px}
+.stat.ok{background:#052e16;color:#86efac}
+.stat.fail{background:#450a0a;color:#fca5a5}
+.stat.info{background:#172554;color:#93c5fd}
+.arr-vis{display:flex;gap:4px;flex-wrap:wrap;min-height:40px;padding:8px;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin:6px 0;align-items:flex-end;justify-content:center}
+.arr-item{padding:6px 10px;border-radius:6px;font-weight:700;font-size:.82rem;text-align:center;transition:.3s;position:relative;min-width:36px}
+.arr-item.hl{box-shadow:0 0 0 2px var(--warn)}
+.arr-item.paired{opacity:.4}
+.ptr-label{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:.65rem;font-weight:700;white-space:nowrap}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.flex-row{display:flex;gap:12px;flex-wrap:wrap}.flex-row>*{flex:1;min-width:260px}
+</style>
+</head>
+<body>
+<div class="hdr">Buổi 6 — Tham lam (Greedy) & Sửa bài Chặt tam phân</div>
+<div class="sub">Tháng 2 — Basic Technique · Giảng viên: Đinh Nguyên Khôi</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🧑‍💻 1. Martian Programmer</div>
+<div class="tab" onclick="switchTab(1)">📏 2. Ruler</div>
+<div class="tab" onclick="switchTab(2)">🐍 3. Consecutive Snakes</div>
+<div class="tab" onclick="switchTab(3)">🎡 4. Ferris Wheel</div>
+<div class="tab" onclick="switchTab(4)">🍽️ 5. Friend & Restaurant</div>
+<div class="tab" onclick="switchTab(5)">⚫⚪ 6. BWPoints</div>
+</div>
+
+<!-- Tab 0: Martian Programmer -->
+<div class="tc on" id="tc0">
+<div class="md" id="md0"></div>
+<div class="viz">
+  <div class="viz-title">🎮 Mô phỏng — Chặt tam phân tìm CỰC ĐẠI</div>
+  <div class="ctrls">
+    <label>H = <b id="mpH">24</b></label>
+    <input type="range" id="mpHSlider" min="6" max="48" value="24" step="6" oninput="document.getElementById('mpH').textContent=this.value;mpReset()">
+    <label>A = <b id="mpA">75</b></label>
+    <input type="range" id="mpASlider" min="10" max="95" value="75" step="5" oninput="document.getElementById('mpA').textContent=this.value;mpReset()">
+    <button class="btn primary" onclick="mpStep()">▶ Step</button>
+    <button class="btn sec" onclick="mpAuto()">⏩ Auto</button>
+    <button class="btn sec" onclick="mpReset()">↺ Reset</button>
+  </div>
+  <canvas id="mpCanvas" width="900" height="340"></canvas>
+  <div class="log" id="mpLog"><span class="log-e info">Nhấn ▶ Step để bắt đầu chặt tam phân tìm MAX</span></div>
+</div>
+</div>
+
+<!-- Tab 1: Ruler -->
+<div class="tc" id="tc1">
+<div class="md" id="md1"></div>
+<div class="viz">
+  <div class="viz-title">🎮 Mô phỏng — Tìm vạch bị mất (Interactive Ternary)</div>
+  <div class="ctrls">
+    <label>Vạch bị mất x = <b id="rulerX">???</b></label>
+    <button class="btn primary" onclick="rulerNewGame()">🎲 Trò mới</button>
+    <button class="btn primary" onclick="rulerStep()">▶ Query</button>
+    <button class="btn sec" onclick="rulerAuto()">⏩ Auto</button>
+  </div>
+  <div style="position:relative;height:60px;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin:8px 0;overflow:hidden" id="rulerBar"></div>
+  <div class="flex-row">
+    <div>
+      <div class="log" id="rulerLog"><span class="log-e info">Nhấn 🎲 Trò mới để bắt đầu</span></div>
+    </div>
+    <div>
+      <h4 style="color:var(--accent);margin-bottom:6px">Trạng thái</h4>
+      <div><span class="stat info" id="rulerRange">lo=2, hi=999</span></div>
+      <div><span class="stat info" id="rulerQueries">Queries: 0/7</span></div>
+      <div><span class="stat info" id="rulerAns">ans = chưa có</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Tab 2: Consecutive Snakes -->
+<div class="tc" id="tc2">
+<div class="md" id="md2"></div>
+<div class="viz">
+  <div class="viz-title">🎮 Mô phỏng — Sort + Ternary Search trên vị trí</div>
+  <div class="ctrls">
+    <button class="btn primary" onclick="snakeStep()">▶ Step</button>
+    <button class="btn sec" onclick="snakeAuto()">⏩ Auto</button>
+    <button class="btn sec" onclick="snakeReset()">↺ Reset</button>
+  </div>
+  <canvas id="snakeCanvas" width="900" height="300"></canvas>
+  <div class="log" id="snakeLog"><span class="log-e info">Nhấn ▶ Step — Sort rồi chặt tam phân tìm vị trí y tối ưu</span></div>
+</div>
+</div>
+
+<!-- Tab 3: Ferris Wheel -->
+<div class="tc" id="tc3">
+<div class="md" id="md3"></div>
+<div class="viz">
+  <div class="viz-title">🎮 Mô phỏng — Ghép cặp Tham lam (Hai con trỏ)</div>
+  <div class="ctrls">
+    <label>X (tải trọng) = <b id="fwX">10</b></label>
+    <input type="range" id="fwXSlider" min="5" max="20" value="10" oninput="document.getElementById('fwX').textContent=this.value;fwReset()">
+    <button class="btn primary" onclick="fwStep()">▶ Step</button>
+    <button class="btn sec" onclick="fwAuto()">⏩ Auto</button>
+    <button class="btn sec" onclick="fwReset()">↺ Reset</button>
+  </div>
+  <div class="arr-vis" id="fwArr"></div>
+  <div class="flex-row">
+    <div>
+      <h4 style="color:var(--accent);margin-bottom:4px">Kết quả ghép</h4>
+      <div id="fwPairs" style="min-height:40px"></div>
+    </div>
+    <div>
+      <div class="log" id="fwLog"><span class="log-e info">Nhấn ▶ Step — Xét mập nhất + ốm nhất</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Tab 4: Friend and Restaurant -->
+<div class="tc" id="tc4">
+<div class="md" id="md4"></div>
+<div class="viz">
+  <div class="viz-title">🎮 Mô phỏng — Tham lam ghép nhóm đi ăn</div>
+  <div class="ctrls">
+    <button class="btn primary" onclick="frStep()">▶ Step</button>
+    <button class="btn sec" onclick="frAuto()">⏩ Auto</button>
+    <button class="btn sec" onclick="frReset()">↺ Reset</button>
+  </div>
+  <div>
+    <h4 style="color:var(--accent);margin-bottom:4px">d[i] = y[i] - x[i] (sắp xếp tăng dần)</h4>
+    <div class="arr-vis" id="frArr"></div>
+  </div>
+  <div class="flex-row">
+    <div>
+      <h4 style="color:var(--accent);margin-bottom:4px">Kết quả ghép nhóm</h4>
+      <div id="frPairs" style="min-height:40px"></div>
+    </div>
+    <div>
+      <div class="log" id="frLog"><span class="log-e info">Nhấn ▶ Step — Giàu nhất bao nghèo nhất</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Tab 5: BWPoints -->
+<div class="tc" id="tc5">
+<div class="md" id="md5"></div>
+<div class="viz">
+  <div class="viz-title">🎮 Mô phỏng — Nối điểm đen trắng (Quét trái sang phải)</div>
+  <div class="ctrls">
+    <button class="btn primary" onclick="bwStep()">▶ Step</button>
+    <button class="btn sec" onclick="bwAuto()">⏩ Auto</button>
+    <button class="btn sec" onclick="bwReset()">↺ Reset</button>
+  </div>
+  <canvas id="bwCanvas" width="900" height="200"></canvas>
+  <div class="log" id="bwLog"><span class="log-e info">Nhấn ▶ Step — Sort theo tọa độ rồi quét ghép kề nhau khác màu</span></div>
+</div>
+</div>
+
+<script>
+// ======= TAB SWITCHING =======
+const tabs=['tc0','tc1','tc2','tc3','tc4','tc5'];
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  tabs.forEach((id,j)=>document.getElementById(id).classList.toggle('on',j===i));
+  if(i===0&&!mpInited){mpReset();mpInited=true}
+  if(i===2&&!snakeInited){snakeReset();snakeInited=true}
+  if(i===3&&!fwInited){fwReset();fwInited=true}
+  if(i===4&&!frInited){frReset();frInited=true}
+  if(i===5&&!bwInited){bwReset();bwInited=true}
+}
+
+// ======= MARKDOWN CONTENT =======
+const contents = [
+// Tab 0: Martian Programmer
+`# Martian Programmer — Chặt tam phân tìm CỰC ĐẠI
+
+## Đề bài
+
+Có một công nhân, tổng thời gian trong ngày là **H** giờ. Chọn thời gian ngủ **t** (0 ≤ t ≤ H).
+
+**Quy tắc năng suất:**
+- Ngủ \`0 → H/6\`: năng suất tăng đều từ \`0 → A\`
+- Ngủ \`H/6 → H/3\`: năng suất tăng đều từ \`A → 100\`
+- Ngủ \`H/3 → H\`: năng suất giữ nguyên \`= 100\`
+
+**Độ hiệu quả** = năng suất × số giờ thức = \`f(t) × (H - t)\`
+
+> 👨‍🏫 **Giảng viên:** "Ban đầu khi t bằng 0 tức là anh này không ngủ được thì năng suất bằng 0. Nếu được ngủ nhiều hơn thì độ hiệu quả tăng lên. Nhưng nếu ngủ nhiều quá thì khoảng thời gian thức bị ít lại, dẫn tới hiệu quả giảm."
+
+## Nhận xét — Hàm unimodal ngược (tăng rồi giảm)
+
+Khi t tăng từ 0 → H: **hiệu quả tăng đến cực đại rồi giảm** → dùng **Chặt tam phân tìm MAX**.
+
+> 💡 **Khác biệt duy nhất vs tìm MIN:** Đảo dấu so sánh — nếu \`work(u) < work(v)\` thì cực đại ở phía v → \`lo = u\`.
+
+## Tính hàm f(t) — Tương tự bài chạy bộ
+
+> 👨‍🏫 **Giảng viên:** "Mọi người coi việc tăng năng suất giống như chạy bộ. Chạy 10km trong 2 giờ → vận tốc 5km/h. Nếu chỉ chạy 1 giờ thì được 5km."
+
+| Đoạn | Điều kiện | Vận tốc tăng | Năng suất f(t) |
+|:----:|:---------:|:------------:|:--------------:|
+| 1 | t ≤ H/6 | 6A/H | t × 6A/H |
+| 2 | H/6 < t ≤ H/3 | 6(100-A)/H | A + (t-H/6) × 6(100-A)/H |
+| 3 | t > H/3 | 0 | 100 |
+
+## Mã giả
+
+\`\`\`
+lo = 0, hi = H
+for i = 1 to 200:
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+    if work(u) < work(v):  // TÌM MAX → đảo dấu
+        lo = u
+    else:
+        hi = v
+answer = work((lo + hi) / 2)
+\`\`\`
+
+## Độ phức tạp
+
+O(200) — mỗi lần tính f(t) chỉ O(1).
+`,
+
+// Tab 1: Ruler
+`# Ruler (G2 — Hard Version) — Lập trình tương tác ternary
+
+## Đề bài
+
+Cây thước có vạch \`1 → 1000\`, bị mất vạch **x** (2 ≤ x ≤ 999).
+
+Khi đo chiều dài y: nếu \`y < x\` → đo đúng y; nếu \`y ≥ x\` → đo thành \`y + 1\`.
+
+**Query:** \`? a b\` → diện tích = measure(a) × measure(b).
+
+> 👨‍🏫 **Giảng viên:** "Ví dụ hỏi hình chữ nhật 3×7 mà vạch x = 4. Chiều dài 3 đo đúng (3 < 4). Chiều rộng 7 đo thành 8 (7 ≥ 4). Hệ thống trả về 3×8 = 24."
+
+## Phân tích — Binary Search không đủ
+
+Binary Search: mỗi query → 1 bit → cần \`log₂(998) ≈ 10\` query > 7. **Không đủ!**
+
+Nhưng mỗi query cho **3 kết quả phân biệt**:
+
+| Trường hợp | Diện tích | Ý nghĩa |
+|:----------:|:---------:|:-------:|
+| Cả a,b < x | a × b | x > b |
+| Chỉ b ≥ x | a × (b+1) | a < x ≤ b |
+| Cả a,b ≥ x | (a+1)(b+1) | x ≤ a |
+
+> 🎯 3 kết quả → ~1.58 bit/query → \`3⁷ = 2187 > 998\` → **7 query đủ!**
+
+## Thuật toán
+
+\`\`\`
+lo = 2, hi = 999
+while lo < hi:
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+    a = u, b = v
+    Hỏi ? a b → S
+
+    if S == (a+1)*(b+1):  // x ≤ a
+        ans = a, hi = u - 1
+    elif S == a*b:        // x > b
+        lo = v + 1
+    else:                 // a < x ≤ b
+        ans = b, lo = u + 1, hi = v - 1
+\`\`\`
+
+## Thu hẹp: 998 → 333 → 111 → 37 → 12 → 4 → 1
+
+> 👨‍🏫 **Giảng viên:** "Mỗi lần hỏi, đoạn thu hẹp chỉ còn 1/3. Hỏi 6 câu là ra kết quả."
+`,
+
+// Tab 2: Consecutive Snakes
+`# Consecutive Snakes — Chặt tam phân trên tổng trị tuyệt đối
+
+## Đề bài
+
+N con rắn, mỗi con dài L, hiện ở vị trí S[i]. Chọn vị trí **y** trong [A, B] để xếp rắn liên tiếp bắt đầu từ y. Tổng quãng đường di chuyển nhỏ nhất?
+
+> 👨‍🏫 **Giảng viên:** "Mình vẽ vậy thôi chứ hổng lẽ bắt mấy con rắn đi chéo chéo chéo? Mọi người đang muốn tổng quãng đường nhỏ nhất — thì phải xếp theo thứ tự!"
+
+## Bước 1: Sort rắn theo vị trí
+
+Rắn thứ i (sau sort) vào slot \`y + i × L\`. Chi phí = \`Σ|S[i] - (y + i×L)|\`.
+
+## Bước 2: Biến đổi đại số
+
+Đặt \`c[i] = S[i] - i × L\` → chi phí = \`Σ|c[i] - y|\`
+
+> 💡 Đây là **tổng khoảng cách tuyệt đối** — hàm **lồi** → Chặt tam phân!
+
+## Bước 3: Ternary Search trên y ∈ [A, B - N×L]
+
+\`\`\`
+Sort S tăng dần
+c[i] = S[i] - i * L
+
+lo = A, hi = B - N*L
+for iter = 1 to 60:
+    u = lo + (hi - lo) / 3
+    v = hi - (hi - lo) / 3
+    cost_u = sum |c[i] - u|
+    cost_v = sum |c[i] - v|
+    if cost_u > cost_v: lo = u
+    else: hi = v
+\`\`\`
+
+> 👨‍🏫 **Giảng viên:** "Khi y ở xa thì quãng đường xa. Khi chạy tới chỗ tối ưu thì gần lại. Nhưng y chạy ra xa nữa thì lại xa trở lại. Nó đi xuống xong đi lên!"
+
+## Độ phức tạp: O(N log N) sort + O(60 × N) ternary search
+`,
+
+// Tab 3: Ferris Wheel
+`# Ferris Wheel — Tham lam ghép cặp cơ bản
+
+## Đề bài
+
+Đu quay có tải trọng **X**, chứa **tối đa 2 người**. Có N bạn, bạn thứ i nặng W[i].
+
+**Hỏi:** Dùng **tối thiểu bao nhiêu đu quay** để chứa hết N bạn?
+
+## Giới thiệu Tham lam (Greedy)
+
+> 👨‍🏫 **Giảng viên:** "Kỹ thuật tham lam dựa trên nguyên tắc: **cứ thấy lợi là lấy**. Đơn giản như vậy thôi. Nhưng sẽ có một số bài toán mà áp dụng tham lam nó không ra lời giải đúng."
+
+> ⚠️ Tham lam **không đúng cho mọi bài toán**. Giống cuộc sống — nhiều khi phải hi sinh lợi trước mắt.
+
+## Ý tưởng — Mập nhất ghép ốm nhất
+
+> 👨‍🏫 **Giảng viên:** "Quyết định ở trong đây hay không là **những đứa mập** chứ không phải đứa ốm! Đứa 10 — xem coi ghép với đứa nào. Đứa ốm nhất là đứa 1: 1+10=11 > X=10 → thằng 10 ở riêng."
+
+> 💡 **Tại sao ghép ốm nhất?** "Nếu để dành thằng 1 cho mấy thằng kia thì cũng ghép với mấy thằng nhỏ hơn 8 thôi — để dành cũng như không! Cứ mạnh dạn ghép ốm nhất với mập nhất."
+
+## Thuật toán — Hai con trỏ
+
+\`\`\`
+Sort W tăng dần
+l = 0, r = N-1, ans = 0
+
+while l <= r:
+    if W[l] + W[r] > X:  // ghép không được
+        ans++; r--        // mập nhất ở riêng
+    else:                 // ghép được!
+        ans++; l++; r--   // hai đứa chung đu quay
+
+Kết quả: ans
+\`\`\`
+
+## Ví dụ: N=7, X=10, W = [4,8,2,10,4,2,3]
+
+Sort: \`1 2 2 3 4 8 10\`
+
+| Bước | l | r | W[l]+W[r] | So sánh | Hành động |
+|:----:|:-:|:-:|:---------:|:-------:|:---------:|
+| 1 | 0 | 6 | 1+10=11 | >10 | 10 ở riêng, r-- |
+| 2 | 0 | 5 | 1+8=9 | ≤10 | ghép 1+8, l++,r-- |
+| 3 | 1 | 4 | 2+4=6 | ≤10 | ghép 2+4, l++,r-- |
+| 4 | 2 | 3 | 2+3=5 | ≤10 | ghép 2+3, l++,r-- |
+
+**Tổng: 4 đu quay** (1 riêng + 3 đôi)
+
+## Độ phức tạp: O(N log N) sort + O(N) hai con trỏ
+`,
+
+// Tab 4: Friend and Restaurant
+`# Friend and Restaurant — Tham lam ghép nhóm đi ăn
+
+## Đề bài
+
+N người bạn. Người thứ i muốn ăn món giá **x[i]**, trong túi có **y[i]** đồng.
+
+Lập nhóm (≥ 2 người), nhóm hợp lệ nếu **tổng tiền có ≥ tổng tiền ăn**. Cho phép đứa nào đó ở nhà.
+
+**Hỏi:** Lập tối đa bao nhiêu nhóm?
+
+## Nhận xét 1: Mỗi nhóm chỉ cần 2 người
+
+> 👨‍🏫 **Giảng viên:** "Có nhất thiết phải lập nhóm 3-4-5 người không? Không! Nếu nhóm 3 người thì đuổi đứa nghèo nhất ở nhà — nhóm 2 người vẫn đi ăn được mà số nhóm không giảm."
+
+## Nhận xét 2: Phân định giàu nghèo
+
+> 👨‍🏫 **Giảng viên:** "Đứa nghèo chưa chắc là đứa có ít tiền! Nó có 100 đồng nhưng muốn ăn 200 đồng — bản chất vẫn làm lỗ nhóm 100 đồng."
+
+Đặt **d[i] = y[i] - x[i]**: dương = giàu (dư tiền), âm = nghèo (thiếu tiền).
+
+Hai người ghép được ⟺ \`d[i] + d[j] ≥ 0\`
+
+## Thuật toán — Giàu bao nghèo
+
+> 👨‍🏫 **Giảng viên:** "Đứa giàu nhất xem có ghép được với đứa nghèo nhất hay không — chỉ đơn giản như vậy thôi. Bao được thì đi ăn, bao không được thì đuổi đứa nghèo ở nhà."
+
+\`\`\`
+d[i] = y[i] - x[i]
+Sort d tăng dần
+l = 0, r = N-1, ans = 0
+
+while l < r:
+    if d[l] + d[r] >= 0:   // ghép được
+        ans++; l++; r--
+    else:                   // nghèo quá, đuổi ở nhà
+        l++
+\`\`\`
+
+> 💡 **Tại sao chỉ đuổi đứa nghèo?** Nếu đứa giàu nhất còn không bao nổi đứa nghèo nhất → không ai bao nổi nó → phải ở nhà.
+
+## Độ phức tạp: O(N log N)
+`,
+
+// Tab 5: BWPoints
+`# BWPoints — Nối điểm đen trắng (HSG Quốc Gia 2011)
+
+## Đề bài
+
+> 👨‍🏫 **Giảng viên:** "Đây là bài số 4 trong đề thi học sinh giỏi quốc gia 2011 — đây là bài dễ nhất của kỳ thi năm đó."
+
+Cho N điểm đen và N điểm trắng trên trục số. Nối **đen với trắng**, mỗi điểm nối 1 lần, **các đoạn không giao nhau**.
+
+**Hỏi:** Ghép tối đa bao nhiêu cặp?
+
+## Ý tưởng — Sort rồi quét
+
+> 👨‍🏫 **Giảng viên:** "Tọa độ điểm cho lộn xộn — đầu tiên phải sắp xếp tăng dần. Sau đó duyệt từ trái sang phải: trắng-trắng bỏ qua, trắng-đen nối lại — đơn giản vậy thôi!"
+
+## Thuật toán
+
+\`\`\`
+Sort tất cả 2N điểm theo tọa độ tăng dần
+i = 0, ans = 0
+
+while i < 2N - 1:
+    if color[i] != color[i+1]:   // khác màu
+        ans++                     // nối!
+        i += 2                    // nhảy cốc 2 điểm
+    else:                         // cùng màu
+        i += 1                    // bỏ qua
+\`\`\`
+
+> 💡 **Tại sao không giao?** Ghép kề nhau → cặp sau nằm hoàn toàn sau cặp trước → chắc chắn không giao.
+
+> 💡 **Tại sao tham lam đúng?** Thấy 2 điểm kề nhau khác màu, nối ngay. Bỏ qua thì cũng không ghép được tốt hơn — vì ghép kề nhau đã tối ưu.
+
+## Độ phức tạp: O(N log N) sort + O(N) quét
+`
+];
+
+// Render markdown
+marked.setOptions({highlight:(c,l)=>{try{return hljs.highlight(c,{language:l||'plaintext'}).value}catch(e){return c}}});
+contents.forEach((c,i)=>{
+  const el=document.getElementById('md'+i);
+  if(el) el.innerHTML=marked.parse(c);
+});
+
+// ============================================================
+// Tab 0: MARTIAN PROGRAMMER — Ternary Search for MAX
+// ============================================================
+let mpInited=false,mpLo,mpHi,mpIter,mpTimer;
+function mpPerf(t,H,A){
+  if(t>=H/3) return 100;
+  if(t<=H/6) return t*6*A/H;
+  return A+(t-H/6)*6*(100-A)/H;
+}
+function mpWork(t,H,A){ return mpPerf(t,H,A)*(H-t)/100; }
+
+function mpDraw(uMark,vMark){
+  const cv=document.getElementById('mpCanvas'),cx=cv.getContext('2d');
+  const H=+document.getElementById('mpHSlider').value;
+  const A=+document.getElementById('mpASlider').value;
+  const W=cv.width, Ht=cv.height, pad=50, pw=W-2*pad, ph=Ht-2*pad;
+  cx.clearRect(0,0,W,Ht);
+  cx.fillStyle='#0f172a';cx.fillRect(0,0,W,Ht);
+
+  // axes
+  cx.strokeStyle='#475569';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(pad,pad);cx.lineTo(pad,Ht-pad);cx.lineTo(W-pad,Ht-pad);cx.stroke();
+  cx.fillStyle='#94a3b8';cx.font='11px sans-serif';
+  cx.fillText('t (giờ ngủ)',W/2,Ht-8);
+  cx.save();cx.translate(12,Ht/2);cx.rotate(-Math.PI/2);cx.fillText('work(t)',0,0);cx.restore();
+
+  // find max work for scaling
+  let maxW=0;
+  for(let t=0;t<=H;t+=0.1) maxW=Math.max(maxW,mpWork(t,H,A));
+  maxW*=1.1;
+
+  // draw perf curve (dashed)
+  cx.strokeStyle='#818cf8';cx.lineWidth=1.5;cx.setLineDash([4,4]);
+  cx.beginPath();
+  for(let i=0;i<=200;i++){
+    const t=H*i/200, x=pad+t/H*pw, y=Ht-pad-mpPerf(t,H,A)/110*ph;
+    i===0?cx.moveTo(x,y):cx.lineTo(x,y);
+  }
+  cx.stroke();cx.setLineDash([]);
+
+  // draw work curve
+  cx.strokeStyle='#38bdf8';cx.lineWidth=2.5;
+  cx.beginPath();
+  for(let i=0;i<=200;i++){
+    const t=H*i/200, x=pad+t/H*pw, y=Ht-pad-mpWork(t,H,A)/maxW*ph;
+    i===0?cx.moveTo(x,y):cx.lineTo(x,y);
+  }
+  cx.stroke();
+
+  // lo/hi region
+  if(mpLo!==undefined){
+    const xl=pad+mpLo/H*pw, xr=pad+mpHi/H*pw;
+    cx.fillStyle='rgba(56,189,248,0.08)';
+    cx.fillRect(xl,pad,xr-xl,ph);
+    cx.strokeStyle='#22c55e';cx.lineWidth=1;cx.setLineDash([3,3]);
+    cx.beginPath();cx.moveTo(xl,pad);cx.lineTo(xl,Ht-pad);cx.stroke();
+    cx.beginPath();cx.moveTo(xr,pad);cx.lineTo(xr,Ht-pad);cx.stroke();
+    cx.setLineDash([]);
+    cx.fillStyle='#22c55e';cx.font='bold 11px sans-serif';
+    cx.fillText('lo='+mpLo.toFixed(1),xl-10,Ht-pad+14);
+    cx.fillText('hi='+mpHi.toFixed(1),xr-10,Ht-pad+14);
+  }
+
+  // u, v marks
+  if(uMark!==undefined){
+    const xu=pad+uMark/H*pw, yu=Ht-pad-mpWork(uMark,H,A)/maxW*ph;
+    cx.fillStyle='#f59e0b';cx.beginPath();cx.arc(xu,yu,5,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#f59e0b';cx.font='bold 10px sans-serif';cx.fillText('u',xu-4,yu-10);
+  }
+  if(vMark!==undefined){
+    const xv=pad+vMark/H*pw, yv=Ht-pad-mpWork(vMark,H,A)/maxW*ph;
+    cx.fillStyle='#ef4444';cx.beginPath();cx.arc(xv,yv,5,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#ef4444';cx.font='bold 10px sans-serif';cx.fillText('v',xv-4,yv-10);
+  }
+
+  // legend
+  cx.font='11px sans-serif';
+  cx.fillStyle='#38bdf8';cx.fillText('━ work(t) = perf(t)×(H-t)/100',pad+10,pad+16);
+  cx.fillStyle='#818cf8';cx.fillText('╌ perf(t)',pad+10,pad+32);
+
+  // tick marks
+  cx.fillStyle='#94a3b8';cx.font='10px sans-serif';
+  for(let i=0;i<=6;i++){
+    const t=H*i/6, x=pad+t/H*pw;
+    cx.fillText(t.toFixed(0),x-6,Ht-pad+14);
+  }
+}
+
+function mpReset(){
+  clearInterval(mpTimer);
+  const H=+document.getElementById('mpHSlider').value;
+  mpLo=0;mpHi=H;mpIter=0;
+  mpDraw();
+  document.getElementById('mpLog').innerHTML='<span class="log-e info">lo=0, hi='+H+' — Nhấn ▶ Step</span>';
+}
+
+function mpStep(){
+  if(mpIter>=30||mpHi-mpLo<0.001){
+    const H=+document.getElementById('mpHSlider').value, A=+document.getElementById('mpASlider').value;
+    const best=(mpLo+mpHi)/2;
+    addLog('mpLog','ok','✅ Kết quả: t* = '+best.toFixed(4)+', work = '+mpWork(best,H,A).toFixed(4));
+    return;
+  }
+  const H=+document.getElementById('mpHSlider').value, A=+document.getElementById('mpASlider').value;
+  const u=mpLo+(mpHi-mpLo)/3, v=mpHi-(mpHi-mpLo)/3;
+  const wu=mpWork(u,H,A), wv=mpWork(v,H,A);
+  mpIter++;
+  if(wu<wv){ mpLo=u; addLog('mpLog','info','Lần '+mpIter+': u='+u.toFixed(2)+' work='+wu.toFixed(3)+' < v='+v.toFixed(2)+' work='+wv.toFixed(3)+' → lo=u'); }
+  else{ mpHi=v; addLog('mpLog','warn','Lần '+mpIter+': u='+u.toFixed(2)+' work='+wu.toFixed(3)+' ≥ v='+v.toFixed(2)+' work='+wv.toFixed(3)+' → hi=v'); }
+  mpDraw(u,v);
+}
+
+function mpAuto(){ clearInterval(mpTimer); mpTimer=setInterval(()=>{ if(mpIter>=20){clearInterval(mpTimer);mpStep();return;} mpStep(); },400); }
+
+// ============================================================
+// Tab 1: RULER — Interactive Ternary
+// ============================================================
+let rlX,rlLo,rlHi,rlAns,rlQ,rlDone,rlTimer;
+function rulerNewGame(){
+  clearInterval(rlTimer);
+  rlX=Math.floor(Math.random()*998)+2;
+  rlLo=2;rlHi=999;rlAns=-1;rlQ=0;rlDone=false;
+  document.getElementById('rulerX').textContent='???';
+  document.getElementById('rulerLog').innerHTML='<span class="log-e info">Vạch bí mật đã được chọn. Nhấn ▶ Query!</span>';
+  rulerDrawBar();rulerUpdateStats();
+}
+function rulerDrawBar(){
+  const bar=document.getElementById('rulerBar');
+  const w=bar.clientWidth;
+  let html='';
+  const loP=(rlLo-1)/999*100, hiP=(rlHi)/999*100;
+  html+='<div style="position:absolute;left:'+loP+'%;right:'+(100-hiP)+'%;top:0;bottom:0;background:rgba(56,189,248,.15);border-left:2px solid var(--accent);border-right:2px solid var(--accent)"></div>';
+  if(rlDone){
+    const xP=(rlX-1)/999*100;
+    html+='<div style="position:absolute;left:'+xP+'%;top:10px;width:2px;height:40px;background:var(--err)"></div>';
+    html+='<div style="position:absolute;left:calc('+xP+'% - 10px);top:2px;color:var(--err);font-size:11px;font-weight:700">x='+rlX+'</div>';
+  }
+  html+='<div style="position:absolute;left:4px;bottom:4px;font-size:10px;color:var(--txt2)">['+rlLo+' ... '+rlHi+']</div>';
+  bar.innerHTML=html;
+}
+function rulerUpdateStats(){
+  document.getElementById('rulerRange').textContent='lo='+rlLo+', hi='+rlHi+' (size='+(rlHi-rlLo+1)+')';
+  document.getElementById('rulerQueries').textContent='Queries: '+rlQ+'/7';
+  document.getElementById('rulerAns').textContent='ans = '+(rlAns>0?rlAns:'chưa có');
+}
+function measure(y){ return y<rlX?y:y+1; }
+function rulerStep(){
+  if(rlDone||rlX===undefined) return;
+  if(rlLo>=rlHi){ rlDone=true; rlAns=rlLo; document.getElementById('rulerX').textContent=rlX; addLog('rulerLog','ok','✅ Tìm thấy x = '+rlAns+(rlAns===rlX?' ✓':' ✗')); rulerDrawBar();rulerUpdateStats();return; }
+  const u=rlLo+Math.floor((rlHi-rlLo)/3), v=rlHi-Math.floor((rlHi-rlLo)/3);
+  const a=u, b=v;
+  const S=measure(a)*measure(b);
+  rlQ++;
+  if(S===(a+1)*(b+1)){ rlAns=a; rlHi=u-1; addLog('rulerLog','warn','Q'+rlQ+': ?'+a+' '+b+' → '+(a+1)+'×'+(b+1)+'='+S+' → x≤'+a+' → hi='+(u-1)); }
+  else if(S===a*b){ rlLo=v+1; addLog('rulerLog','info','Q'+rlQ+': ?'+a+' '+b+' → '+a+'×'+b+'='+S+' → x>'+b+' → lo='+(v+1)); }
+  else{ rlAns=b; rlLo=u+1; rlHi=v-1; addLog('rulerLog','ok','Q'+rlQ+': ?'+a+' '+b+' → '+S+' → '+a+'<x≤'+b+' → ['+( u+1)+','+(v-1)+']'); }
+  if(rlLo>rlHi&&rlAns>0){ rlDone=true; document.getElementById('rulerX').textContent=rlX; addLog('rulerLog','ok','✅ x = '+rlAns+(rlAns===rlX?' ✓':' ✗')); }
+  rulerDrawBar();rulerUpdateStats();
+}
+function rulerAuto(){ clearInterval(rlTimer); rlTimer=setInterval(()=>{ if(rlDone){clearInterval(rlTimer);return;} rulerStep(); },600); }
+
+// ============================================================
+// Tab 2: CONSECUTIVE SNAKES
+// ============================================================
+let snakeInited=false,snakeData,snakeLo,snakeHi,snakeIter,snakePhase,snakeTimer;
+const snakeN=6,snakeL=3,snakeA=0,snakeB=50;
+const snakeOrigS=[5,30,12,42,20,8];
+function snakeReset(){
+  clearInterval(snakeTimer);
+  snakeData=[...snakeOrigS];snakePhase=0;snakeIter=0;
+  snakeLo=snakeA;snakeHi=snakeB-snakeN*snakeL;
+  document.getElementById('snakeLog').innerHTML='<span class="log-e info">S = ['+snakeOrigS.join(', ')+'], L='+snakeL+', [A,B]=['+snakeA+','+snakeB+']</span>';
+  snakeDraw();
+}
+function snakeCost(y,sorted,c){
+  let s=0;for(let i=0;i<sorted.length;i++) s+=Math.abs(c[i]-y);return s;
+}
+function snakeDraw(u,v){
+  const cv=document.getElementById('snakeCanvas'),cx=cv.getContext('2d');
+  const W=cv.width,Ht=cv.height,pad=40,pw=W-2*pad,ph=Ht-2*pad;
+  cx.clearRect(0,0,W,Ht);cx.fillStyle='#0f172a';cx.fillRect(0,0,W,Ht);
+
+  // number line
+  const y0=Ht-pad-30;
+  cx.strokeStyle='#475569';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(pad,y0);cx.lineTo(W-pad,y0);cx.stroke();
+
+  const toX=v=>pad+(v-snakeA)/(snakeB-snakeA)*pw;
+
+  // draw snakes
+  const sorted=[...snakeData].sort((a,b)=>a-b);
+  const colors=['#38bdf8','#818cf8','#a78bfa','#22c55e','#f59e0b','#ef4444'];
+  for(let i=0;i<snakeData.length;i++){
+    const x=toX(snakeData[i]);
+    cx.fillStyle=colors[i%6];cx.fillRect(x,y0-14-i*4,toX(snakeData[i]+snakeL)-x,3);
+    cx.fillStyle=colors[i%6];cx.font='bold 10px sans-serif';
+    cx.fillText(snakeData[i],x,y0-18-i*4);
+  }
+
+  // lo/hi range
+  if(snakePhase>=1){
+    cx.fillStyle='rgba(56,189,248,.08)';
+    cx.fillRect(toX(snakeLo),pad,toX(snakeHi)-toX(snakeLo),y0-pad-20);
+    cx.fillStyle='#22c55e';cx.font='10px sans-serif';
+    cx.fillText('lo='+snakeLo.toFixed(1),toX(snakeLo),pad+12);
+    cx.fillText('hi='+snakeHi.toFixed(1),toX(snakeHi)-30,pad+12);
+  }
+
+  // cost curve
+  if(snakePhase>=1){
+    const c=sorted.map((s,i)=>s-i*snakeL);
+    let maxC=0;
+    for(let yy=snakeLo;yy<=snakeHi;yy+=0.5) maxC=Math.max(maxC,snakeCost(yy,sorted,c));
+    maxC*=1.2;if(maxC===0)maxC=1;
+    cx.strokeStyle='#38bdf8';cx.lineWidth=2;cx.beginPath();
+    for(let j=0;j<=100;j++){
+      const yy=snakeLo+(snakeHi-snakeLo)*j/100;
+      const cost=snakeCost(yy,sorted,c);
+      const px=toX(yy), py=pad+20+(1-cost/maxC)*(y0-pad-50);
+      j===0?cx.moveTo(px,py):cx.lineTo(px,py);
+    }
+    cx.stroke();
+  }
+
+  // tick marks
+  cx.fillStyle='#94a3b8';cx.font='10px sans-serif';
+  for(let v=0;v<=50;v+=10) cx.fillText(v,toX(v)-4,y0+14);
+}
+function snakeStep(){
+  if(snakePhase===0){
+    snakeData.sort((a,b)=>a-b);
+    const c=snakeData.map((s,i)=>s-i*snakeL);
+    addLog('snakeLog','info','Sort: ['+snakeData.join(', ')+']');
+    addLog('snakeLog','info','c[i] = S[i]-i×L = ['+c.map(v=>v.toFixed(0)).join(', ')+']');
+    snakePhase=1;snakeDraw();return;
+  }
+  if(snakeHi-snakeLo<0.5||snakeIter>=20){
+    const best=(snakeLo+snakeHi)/2;
+    const sorted=[...snakeData];const c=sorted.map((s,i)=>s-i*snakeL);
+    addLog('snakeLog','ok','✅ y* = '+best.toFixed(2)+', cost = '+snakeCost(best,sorted,c).toFixed(2));
+    return;
+  }
+  const u=snakeLo+(snakeHi-snakeLo)/3, v=snakeHi-(snakeHi-snakeLo)/3;
+  const sorted=[...snakeData];const c=sorted.map((s,i)=>s-i*snakeL);
+  const cu=snakeCost(u,sorted,c), cv=snakeCost(v,sorted,c);
+  snakeIter++;
+  if(cu>cv){snakeLo=u;addLog('snakeLog','info','Lần '+snakeIter+': cost('+u.toFixed(1)+')='+cu.toFixed(1)+' > cost('+v.toFixed(1)+')='+cv.toFixed(1)+' → lo=u');}
+  else{snakeHi=v;addLog('snakeLog','warn','Lần '+snakeIter+': cost('+u.toFixed(1)+')='+cu.toFixed(1)+' ≤ cost('+v.toFixed(1)+')='+cv.toFixed(1)+' → hi=v');}
+  snakeDraw(u,v);
+}
+function snakeAuto(){ clearInterval(snakeTimer); snakeTimer=setInterval(()=>{if(snakeIter>=15||snakeHi-snakeLo<0.5){clearInterval(snakeTimer);snakeStep();return;}snakeStep();},500); }
+
+// ============================================================
+// Tab 3: FERRIS WHEEL — Greedy two pointers
+// ============================================================
+let fwInited=false,fwArr2,fwL,fwR,fwDone,fwPairsList,fwTimer;
+const fwOrigW=[4,8,2,10,4,2,3];
+function fwReset(){
+  clearInterval(fwTimer);
+  const X=+document.getElementById('fwXSlider').value;
+  fwArr2=[...fwOrigW].sort((a,b)=>a-b);
+  fwL=0;fwR=fwArr2.length-1;fwDone=false;fwPairsList=[];
+  fwRender();
+  document.getElementById('fwLog').innerHTML='<span class="log-e info">Sort: ['+fwArr2.join(', ')+'], X='+X+'</span>';
+  document.getElementById('fwPairs').innerHTML='';
+}
+function fwRender(){
+  const el=document.getElementById('fwArr');
+  el.innerHTML=fwArr2.map((w,i)=>{
+    const isPaired=fwPairsList.some(p=>p.includes(i));
+    const isL=i===fwL&&!fwDone&&!isPaired;
+    const isR=i===fwR&&!fwDone&&!isPaired;
+    const bg=isPaired?'#334155':isL?'#22c55e':isR?'#ef4444':'#475569';
+    let ptr='';
+    if(isL) ptr='<div class="ptr-label" style="color:#22c55e">L↓</div>';
+    if(isR) ptr='<div class="ptr-label" style="color:#ef4444">R↓</div>';
+    return '<div class="arr-item'+(isPaired?' paired':'')+'" style="background:'+bg+';color:#fff">'+ptr+w+'</div>';
+  }).join('');
+}
+function fwStep(){
+  if(fwDone||fwL>fwR) { addLog('fwLog','ok','✅ Tổng: '+fwPairsList.length+' đu quay'); fwDone=true; return; }
+  const X=+document.getElementById('fwXSlider').value;
+  if(fwL===fwR){ fwPairsList.push([fwR]); addLog('fwLog','warn','W['+fwL+']='+fwArr2[fwL]+' — ở riêng'); addPairVis('fwPairs',[fwArr2[fwL]],'#f59e0b'); fwR--;fwDone=true;fwRender();fwStep();return; }
+  const sum=fwArr2[fwL]+fwArr2[fwR];
+  if(sum>X){
+    fwPairsList.push([fwR]);
+    addLog('fwLog','fail','W['+fwL+']+W['+fwR+'] = '+fwArr2[fwL]+'+'+fwArr2[fwR]+' = '+sum+' > '+X+' → '+fwArr2[fwR]+' ở riêng');
+    addPairVis('fwPairs',[fwArr2[fwR]],'#ef4444');
+    fwR--;
+  } else {
+    fwPairsList.push([fwL,fwR]);
+    addLog('fwLog','ok','W['+fwL+']+W['+fwR+'] = '+fwArr2[fwL]+'+'+fwArr2[fwR]+' = '+sum+' ≤ '+X+' → ghép!');
+    addPairVis('fwPairs',[fwArr2[fwL],fwArr2[fwR]],'#22c55e');
+    fwL++;fwR--;
+  }
+  fwRender();
+  if(fwL>fwR) fwStep();
+}
+function fwAuto(){ clearInterval(fwTimer); fwTimer=setInterval(()=>{if(fwDone){clearInterval(fwTimer);return;}fwStep();},600); }
+
+// ============================================================
+// Tab 4: FRIEND AND RESTAURANT
+// ============================================================
+let frInited=false,frD,frL2,frR2,frDone2,frPairs2,frTimer2;
+const frX=[10,2,5,8,15,3,12], frY=[5,8,3,12,5,10,20];
+function frReset(){
+  clearInterval(frTimer2);
+  frD=frX.map((x,i)=>frY[i]-x).sort((a,b)=>a-b);
+  frL2=0;frR2=frD.length-1;frDone2=false;frPairs2=[];
+  frRender2();
+  document.getElementById('frLog').innerHTML='<span class="log-e info">d[i] sắp xếp: ['+frD.join(', ')+']</span>';
+  document.getElementById('frPairs').innerHTML='';
+}
+function frRender2(){
+  const el=document.getElementById('frArr');
+  el.innerHTML=frD.map((d,i)=>{
+    const isPaired=frPairs2.some(p=>p.includes(i));
+    const isL=i===frL2&&!frDone2&&!isPaired;
+    const isR=i===frR2&&!frDone2&&!isPaired;
+    const bg=isPaired?'#334155':isL?'#ef4444':isR?'#22c55e':d<0?'#7f1d1d':'#052e16';
+    let ptr='';
+    if(isL) ptr='<div class="ptr-label" style="color:#ef4444">L↓ nghèo</div>';
+    if(isR) ptr='<div class="ptr-label" style="color:#22c55e">R↓ giàu</div>';
+    return '<div class="arr-item'+(isPaired?' paired':'')+'" style="background:'+bg+';color:#fff">'+ptr+d+'</div>';
+  }).join('');
+}
+function frStep(){
+  if(frDone2||frL2>=frR2){ addLog('frLog','ok','✅ Tổng: '+frPairs2.filter(p=>p.length===2).length+' nhóm'); frDone2=true; return; }
+  const sum=frD[frL2]+frD[frR2];
+  if(sum>=0){
+    frPairs2.push([frL2,frR2]);
+    addLog('frLog','ok','d['+frL2+']+d['+frR2+'] = '+frD[frL2]+'+'+frD[frR2]+' = '+sum+' ≥ 0 → ghép!');
+    addPairVis('frPairs',[frD[frL2],frD[frR2]],'#22c55e');
+    frL2++;frR2--;
+  } else {
+    frPairs2.push([frL2]);
+    addLog('frLog','fail','d['+frL2+']+d['+frR2+'] = '+frD[frL2]+'+'+frD[frR2]+' = '+sum+' < 0 → đuổi '+frD[frL2]+' ở nhà');
+    frL2++;
+  }
+  frRender2();
+  if(frL2>=frR2&&!frDone2) frStep();
+}
+function frAuto(){ clearInterval(frTimer2); frTimer2=setInterval(()=>{if(frDone2){clearInterval(frTimer2);return;}frStep();},600); }
+
+// ============================================================
+// Tab 5: BWPOINTS
+// ============================================================
+let bwInited=false,bwPts,bwI,bwPairs3,bwDone3,bwTimer3;
+function bwGenerate(){
+  const pts=[];
+  const positions=new Set();
+  while(positions.size<12){positions.add(Math.floor(Math.random()*90)+5);}
+  const posArr=[...positions].sort((a,b)=>a-b);
+  posArr.forEach((p,i)=>pts.push({pos:p,color:i<6?'B':'W'}));
+  // shuffle colors
+  for(let i=pts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pts[i].color,pts[j].color]=[pts[j].color,pts[i].color];}
+  pts.sort((a,b)=>a.pos-b.pos);
+  return pts;
+}
+function bwReset(){
+  clearInterval(bwTimer3);
+  bwPts=bwGenerate();bwI=0;bwPairs3=[];bwDone3=false;
+  bwDraw();
+  document.getElementById('bwLog').innerHTML='<span class="log-e info">Đã sort '+bwPts.length+' điểm theo tọa độ. Nhấn ▶ Step để quét.</span>';
+}
+function bwDraw(){
+  const cv=document.getElementById('bwCanvas'),cx=cv.getContext('2d');
+  const W=cv.width,Ht=cv.height,pad=40,pw=W-2*pad;
+  cx.clearRect(0,0,W,Ht);cx.fillStyle='#0f172a';cx.fillRect(0,0,W,Ht);
+
+  const minP=Math.min(...bwPts.map(p=>p.pos))-5, maxP=Math.max(...bwPts.map(p=>p.pos))+5;
+  const toX=v=>pad+(v-minP)/(maxP-minP)*pw;
+
+  // number line
+  cx.strokeStyle='#475569';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(pad,Ht/2+30);cx.lineTo(W-pad,Ht/2+30);cx.stroke();
+
+  // draw pairs (arcs)
+  bwPairs3.forEach(([a,b])=>{
+    const x1=toX(bwPts[a].pos),x2=toX(bwPts[b].pos);
+    cx.strokeStyle='#22c55e';cx.lineWidth=2;
+    cx.beginPath();
+    const mx=(x1+x2)/2, r=(x2-x1)/2;
+    cx.arc(mx,Ht/2+30,r,Math.PI,0);
+    cx.stroke();
+  });
+
+  // draw points
+  bwPts.forEach((p,i)=>{
+    const x=toX(p.pos);
+    const isPaired=bwPairs3.some(pr=>pr.includes(i));
+    const isCurrent=i===bwI&&!bwDone3;
+    const isNext=i===bwI+1&&!bwDone3;
+
+    cx.fillStyle=p.color==='B'?'#1e293b':'#e2e8f0';
+    cx.strokeStyle=isCurrent||isNext?'#f59e0b':'#475569';
+    cx.lineWidth=isCurrent||isNext?3:1;
+    cx.beginPath();cx.arc(x,Ht/2+30,10,0,Math.PI*2);cx.fill();cx.stroke();
+
+    cx.fillStyle=p.color==='B'?'#e2e8f0':'#1e293b';
+    cx.font='bold 9px sans-serif';cx.textAlign='center';
+    cx.fillText(p.color,x,Ht/2+34);
+
+    cx.fillStyle='#94a3b8';cx.font='10px sans-serif';
+    cx.fillText(p.pos,x,Ht/2+54);
+
+    if(isCurrent){cx.fillStyle='#f59e0b';cx.font='bold 10px sans-serif';cx.fillText('i↓',x,Ht/2+10);}
+    cx.textAlign='start';
+  });
+}
+function bwStep(){
+  if(bwDone3||bwI>=bwPts.length-1){ bwDone3=true; addLog('bwLog','ok','✅ Ghép được '+bwPairs3.length+' cặp'); bwDraw(); return; }
+  if(bwPts[bwI].color!==bwPts[bwI+1].color){
+    bwPairs3.push([bwI,bwI+1]);
+    addLog('bwLog','ok','i='+bwI+': '+bwPts[bwI].color+'('+bwPts[bwI].pos+') ↔ '+bwPts[bwI+1].color+'('+bwPts[bwI+1].pos+') → khác màu → NỐI! Nhảy 2');
+    bwI+=2;
+  } else {
+    addLog('bwLog','info','i='+bwI+': '+bwPts[bwI].color+'('+bwPts[bwI].pos+') — '+bwPts[bwI+1].color+'('+bwPts[bwI+1].pos+') → cùng màu → bỏ qua');
+    bwI++;
+  }
+  bwDraw();
+  if(bwI>=bwPts.length-1&&!bwDone3) bwStep();
+}
+function bwAuto(){ clearInterval(bwTimer3); bwTimer3=setInterval(()=>{if(bwDone3){clearInterval(bwTimer3);return;}bwStep();},500); }
+
+// ============================================================
+// HELPERS
+// ============================================================
+function addLog(id,cls,msg){
+  const el=document.getElementById(id);
+  el.innerHTML+='<span class="log-e '+cls+'">'+msg+'</span>';
+  el.scrollTop=el.scrollHeight;
+}
+function addPairVis(id,vals,color){
+  const el=document.getElementById(id);
+  const div=document.createElement('span');
+  div.className='stat';
+  div.style.background=color+'22';div.style.color=color;div.style.border='1px solid '+color;
+  div.textContent=vals.length===1?'['+vals[0]+']':'('+vals.join(', ')+')';
+  el.appendChild(div);
+}
+
+// Init first tab
+mpReset();mpInited=true;
+</script>
+</body>
+</html>
