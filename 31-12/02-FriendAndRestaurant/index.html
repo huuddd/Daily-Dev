@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Friend and Restaurant — Greedy Two Pointers</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --accent:#38bdf8;
+  --accent2:#818cf8;
+  --accent3:#a78bfa;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ef4444;
+  --txt:#e2e8f0;
+  --txt2:#94a3b8;
+  --border:#475569;
+  --rich:#10b981;
+  --poor:#f43f5e;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  padding:12px;
+  max-width:960px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.title {
+  text-align:center;
+  padding:18px 0 2px;
+  font-size:1.5rem;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--rich),var(--accent2),var(--accent));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--txt2);
+  font-size:.85rem;
+  margin-bottom:12px;
+}
+
+.badge {
+  display:inline-block;
+  padding:2px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  background:rgba(56,189,248,.15);
+  color:var(--accent);
+  border:1px solid rgba(56,189,248,.3);
+}
+
+.tabs {
+  display:flex;
+  gap:3px;
+}
+
+.tab {
+  flex:1;
+  padding:10px 0;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:8px 8px 0 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--txt2);
+  transition:.2s;
+}
+
+.tab:hover{background:var(--card2)}
+.tab.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.tc {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px;
+  min-height:400px;
+}
+
+.tc.on{display:block}
+.phases {
+  display:flex;
+  gap:4px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.phase-btn {
+  padding:6px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.phase-btn .num {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  text-align:center;
+  line-height:18px;
+  font-size:.7rem;
+  margin-right:4px;
+}
+
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+.p {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin:8px 0;
+}
+
+.pt {
+  font-weight:700;
+  font-size:.92rem;
+  margin-bottom:8px;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.why {
+  padding:10px 14px;
+  border-radius:8px;
+  margin:8px 0;
+  font-size:.88rem;
+  line-height:1.6;
+  position:relative;
+  padding-left:36px;
+}
+
+.why::before {
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:1rem;
+}
+
+.why.insight {
+  background:rgba(234,179,8,.08);
+  border-left:3px solid var(--warn);
+}
+
+.why.insight::before {
+  content:'💡';
+}
+
+.why.teacher {
+  background:rgba(99,102,241,.08);
+  border-left:3px solid var(--accent2);
+}
+
+.why.teacher::before {
+  content:'👨‍🏫';
+}
+
+.why.key {
+  background:rgba(168,85,247,.08);
+  border-left:3px solid var(--accent3);
+}
+
+.why.key::before {
+  content:'🎯';
+}
+
+.why.warn {
+  background:rgba(239,68,68,.08);
+  border-left:3px solid var(--err);
+}
+
+.why.warn::before {
+  content:'⚠️';
+}
+
+canvas {
+  border-radius:8px;
+  display:block;
+  margin:6px auto;
+  max-width:100%;
+}
+
+.ctrls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.btn {
+  padding:7px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary {
+  background:var(--accent);
+  color:#0f172a;
+}
+
+.btn.primary:hover {
+  opacity:.85;
+}
+
+.btn.sec {
+  background:var(--card2);
+  color:var(--txt);
+  border:1px solid var(--border);
+}
+
+.btn.sec:hover {
+  background:var(--border);
+}
+
+.btn:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+label {
+  font-size:.82rem;
+  color:var(--txt2);
+}
+
+input[type=range] {
+  width:120px;
+  accent-color:var(--accent);
+}
+
+.log {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  max-height:260px;
+  overflow-y:auto;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.log-e {
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 0;
+  display:block;
+}
+
+.log-e.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.log-e.fail {
+  background:#450a0a;
+  color:#fca5a5;
+}
+
+.log-e.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.log-e.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+.stat {
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  margin:2px;
+}
+
+.stat.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.stat.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.stat.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+.pseudo {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.82rem;
+  line-height:2;
+  counter-reset:line;
+}
+
+.pseudo .line {
+  padding:2px 8px;
+  border-radius:4px;
+  transition:.2s;
+  display:flex;
+  gap:10px;
+}
+
+.pseudo .line:hover{background:rgba(56,189,248,.05)}
+.pseudo .line.hl {
+  background:rgba(56,189,248,.15);
+  border-left:3px solid var(--accent);
+}
+
+.pseudo .ln {
+  color:var(--txt2);
+  min-width:24px;
+  text-align:right;
+  user-select:none;
+}
+
+.pseudo .code{flex:1}
+.pseudo .cmt {
+  color:var(--ok);
+  font-style:italic;
+}
+
+.sol h1,.sol h2,.sol h3,.sol h4 {
+  color:var(--accent);
+  margin:16px 0 6px;
+  line-height:1.3;
+}
+
+.sol h1 {
+  font-size:1.3rem;
+  border-bottom:2px solid var(--accent);
+  padding-bottom:5px;
+}
+
+.sol h2 {
+  font-size:1.15rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:4px;
+}
+
+.sol h3 {
+  font-size:1rem;
+}
+
+.sol h4 {
+  font-size:.92rem;
+  color:var(--accent2);
+}
+
+.sol p {
+  margin:5px 0;
+}
+
+.sol blockquote {
+  border-left:4px solid var(--accent2);
+  padding:8px 14px;
+  margin:8px 0;
+  border-radius:0 8px 8px 0;
+  background:rgba(30,27,75,.4);
+  font-size:.88rem;
+}
+
+.sol pre {
+  background:var(--bg)!important;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  overflow-x:auto;
+  margin:8px 0;
+  font-size:.8rem;
+  line-height:1.6;
+}
+
+.sol code {
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.83rem;
+}
+
+.sol p>code,.sol li>code,.sol td>code {
+  background:var(--bg);
+  padding:1px 5px;
+  border-radius:4px;
+  font-size:.8rem;
+}
+
+.sol table {
+  border-collapse:collapse;
+  margin:8px 0;
+  width:100%;
+}
+
+.sol th {
+  background:var(--card2);
+  padding:7px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+  color:var(--accent);
+}
+
+.sol td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+}
+
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol hr {
+  border:none;
+  border-top:1px solid var(--border);
+  margin:14px 0;
+}
+
+.sol strong{color:var(--warn)}
+.cx-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:8px 0;
+}
+
+.cx-table th {
+  background:var(--card2);
+  color:var(--accent);
+  padding:6px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+}
+
+.cx-table td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+  text-align:center;
+}
+
+.code-block {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin:8px 0;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.8rem;
+  line-height:1.6;
+  overflow-x:auto;
+  white-space:pre;
+}
+
+.d-line {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:4px 0;
+  font-size:.85rem;
+}
+
+.d-block {
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:6px;
+  font-weight:600;
+  font-size:.82rem;
+  min-width:50px;
+  text-align:center;
+}
+
+.d-pos {
+  background:rgba(16,185,129,.15);
+  color:var(--rich);
+  border:1px solid rgba(16,185,129,.3);
+}
+
+.d-neg {
+  background:rgba(244,63,94,.15);
+  color:var(--poor);
+  border:1px solid rgba(244,63,94,.3);
+}
+
+.d-zero {
+  background:rgba(148,163,184,.1);
+  color:var(--txt2);
+  border:1px solid var(--border);
+}
+
+.pair-box {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 10px;
+  border-radius:8px;
+  margin:3px;
+  font-size:.8rem;
+}
+
+.pair-ok {
+  background:rgba(34,197,94,.12);
+  border:1px solid rgba(34,197,94,.3);
+  color:#86efac;
+}
+
+.pair-no {
+  background:rgba(239,68,68,.12);
+  border:1px solid rgba(239,68,68,.3);
+  color:#fca5a5;
+}
+
+
+</style>
+</head>
+<body>
+<div class="title">Friend and Restaurant</div>
+<div class="subtitle"><span class="badge">Greedy</span> <span class="badge">Two Pointers</span> <span class="badge">Biến đổi d[i]</span> Giàu bao nghèo — ghép chênh lệch</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- ==================== Tab 0: Simulation ==================== -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Biến đổi d[i]</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Độ phức tạp</div>
+</div>
+
+<!-- Phase 0: Đề bài -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — Friend and Restaurant (CF)</div>
+<p>Có N cặp bạn bè. Mỗi người i có số tiền <code>x[i]</code> và chi phí đi nhà hàng <code>y[i]</code>.</p>
+<p>Hai người <b>i, j</b> đi chung được nếu: <code>x[i] + x[j] ≥ y[i] + y[j]</code></p>
+<p><b>Hỏi:</b> Ghép được nhiều nhất bao nhiêu cặp bạn đi nhà hàng?</p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">N = 5
+x = [3, 7, 2, 8, 4]   (tiền)
+y = [5, 3, 6, 2, 5]   (chi phí)
+d = [-2, 4, -4, 6, -1]  (chênh lệch x-y)
+
+Ghép: (d[2]=-4, d[3]=6) → tổng=2≥0 ✓
+      (d[0]=-2, d[1]=4) → tổng=2≥0 ✓
+→ 2 cặp</div>
+</div>
+<canvas id="c_problem" width="700" height="220"></canvas>
+<div class="why teacher"><b>Giảng viên:</b> "x[i] + x[j] ≥ y[i] + y[j] chuyển thành (x[i]-y[i]) + (x[j]-y[j]) ≥ 0. Đặt d[i] = x[i] - y[i] → Giàu (d>0) bao nghèo (d<0)!"</div>
+</div>
+
+<!-- Phase 1: Nhận xét -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🔍 Phát hiện mấu chốt</div>
+<p><code>x[i] + x[j] ≥ y[i] + y[j]</code> ⟺ <code>(x[i] - y[i]) + (x[j] - y[j]) ≥ 0</code></p>
+<p>Đặt <code>d[i] = x[i] - y[i]</code></p>
+</div>
+<div class="why insight"><b>Ý nghĩa:</b> d[i] > 0 → "giàu" (tiền dư), d[i] < 0 → "nghèo" (tiền thiếu). Hai người đi chung được ⟺ <b>tổng d của hai người ≥ 0</b>, tức người giàu "bao" đủ cho người nghèo.</div>
+<div class="p">
+<div class="pt">💡 Quy về bài Ferris Wheel!</div>
+<p>Giống hệt: sort d → hai con trỏ l (nghèo nhất), r (giàu nhất):</p>
+<p>• d[l] + d[r] ≥ 0 → ghép được → l++, r--, ans++</p>
+<p>• d[l] + d[r] < 0 → nghèo quá, không ai bao được → l++ (bỏ nghèo nhất)</p>
+</div>
+<canvas id="c_observe" width="700" height="200"></canvas>
+<div class="why key"><b>Key insight:</b> Biến đổi đại số từ 2 biến (x, y) → 1 biến (d) rồi dùng template Two Pointers.</div>
+</div>
+
+<!-- Phase 2: d[i] transformation -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">🔄 Biến đổi d[i] = x[i] - y[i]</div>
+</div>
+<canvas id="c_transform" width="700" height="280"></canvas>
+<div class="why teacher"><b>Giảng viên:</b> "Mỗi khi thấy dạng a[i] + a[j] ≥ b[i] + b[j], hãy nghĩ ngay đến việc đặt d = a - b để quy về 1 chiều."</div>
+<div class="p">
+<div class="pt">📊 Bảng biến đổi</div>
+<table class="cx-table">
+<tr><th>i</th><th>x[i]</th><th>y[i]</th><th>d[i] = x-y</th><th>Ý nghĩa</th></tr>
+<tr><td>0</td><td>3</td><td>5</td><td style="color:var(--poor)">-2</td><td>Nghèo (thiếu 2)</td></tr>
+<tr><td>1</td><td>7</td><td>3</td><td style="color:var(--rich)">+4</td><td>Giàu (dư 4)</td></tr>
+<tr><td>2</td><td>2</td><td>6</td><td style="color:var(--poor)">-4</td><td>Nghèo nhất</td></tr>
+<tr><td>3</td><td>8</td><td>2</td><td style="color:var(--rich)">+6</td><td>Giàu nhất</td></tr>
+<tr><td>4</td><td>4</td><td>5</td><td style="color:var(--poor)">-1</td><td>Nghèo nhẹ</td></tr>
+</table>
+</div>
+</div>
+
+<!-- Phase 3: Trace -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">🔎 Trace tương tác</div>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepTrace()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetTrace()">↺ Reset</button>
+<span class="stat ok" id="traceResult"></span>
+</div>
+<canvas id="c_trace" width="700" height="260"></canvas>
+<div class="log" id="traceLog"><span class="log-e info">d = [3, 7, 2, 8, 4] - [5, 3, 6, 2, 5] = [-2, 4, -4, 6, -1]<br>Sort d: [-4, -2, -1, 4, 6]</span></div>
+</div>
+
+<!-- Phase 4: Complexity -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 Phân tích</div>
+<table class="cx-table">
+<tr><th>Bước</th><th>Chi phí</th></tr>
+<tr><td>Tính d[i] = x[i] - y[i]</td><td>O(N)</td></tr>
+<tr><td>Sort d</td><td>O(N log N)</td></tr>
+<tr><td>Two Pointers</td><td>O(N)</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(N log N)</b></td></tr>
+</table>
+</div>
+<div class="why insight"><b>So sánh:</b> Brute force thử mọi cặp O(N²) không khả thi khi N = 2×10⁵. Two Pointers O(N log N) xử lý mượt mà.</div>
+<canvas id="c_compare" width="700" height="180"></canvas>
+</div>
+</div>
+
+<!-- ==================== Tab 1: Pseudo Code ==================== -->
+<div class="tc" id="tc1">
+<div class="p"><div class="pt">📝 Mã giả chi tiết</div></div>
+<div class="pseudo" id="pseudoCode">
+<div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> friendAndRestaurant(N, x[], y[]):</span></div>
+<div class="line" id="psl2"><span class="ln">2</span><span class="code">    <b>for</b> i = 0 to N-1:  <span class="cmt">// tính chênh lệch</span></span></div>
+<div class="line" id="psl3"><span class="ln">3</span><span class="code">        d[i] = x[i] - y[i]  <span class="cmt">// dương = giàu, âm = nghèo</span></span></div>
+<div class="line" id="psl4"><span class="ln">4</span><span class="code">    </span></div>
+<div class="line" id="psl5"><span class="ln">5</span><span class="code">    sort(d)  <span class="cmt">// sắp tăng dần: nghèo nhất → giàu nhất</span></span></div>
+<div class="line" id="psl6"><span class="ln">6</span><span class="code">    </span></div>
+<div class="line" id="psl7"><span class="ln">7</span><span class="code">    l = 0, r = N - 1  <span class="cmt">// nghèo nhất vs giàu nhất</span></span></div>
+<div class="line" id="psl8"><span class="ln">8</span><span class="code">    ans = 0</span></div>
+<div class="line" id="psl9"><span class="ln">9</span><span class="code">    </span></div>
+<div class="line" id="psl10"><span class="ln">10</span><span class="code">    <b>while</b> l < r:  <span class="cmt">// cần 2 người khác nhau</span></span></div>
+<div class="line" id="psl11"><span class="ln">11</span><span class="code">        <b>if</b> d[l] + d[r] >= 0:  <span class="cmt">// giàu bao đủ nghèo</span></span></div>
+<div class="line" id="psl12"><span class="ln">12</span><span class="code">            ans++  <span class="cmt">// ghép thành công!</span></span></div>
+<div class="line" id="psl13"><span class="ln">13</span><span class="code">            l++  <span class="cmt">// nghèo nhất đã có bạn</span></span></div>
+<div class="line" id="psl14"><span class="ln">14</span><span class="code">            r--  <span class="cmt">// giàu nhất đã có bạn</span></span></div>
+<div class="line" id="psl15"><span class="ln">15</span><span class="code">        <b>else</b>:  <span class="cmt">// nghèo quá, không ai bao được</span></span></div>
+<div class="line" id="psl16"><span class="ln">16</span><span class="code">            l++  <span class="cmt">// bỏ nghèo nhất</span></span></div>
+<div class="line" id="psl17"><span class="ln">17</span><span class="code">    </span></div>
+<div class="line" id="psl18"><span class="ln">18</span><span class="code">    <b>return</b> ans</span></div>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+</div>
+<div class="p" id="pseudoState" style="margin-top:8px">
+<div class="pt">📊 Trạng thái biến</div>
+<p>Nhấn ▶ để bắt đầu</p>
+</div>
+</div>
+
+<!-- ==================== Tab 2: Solution ==================== -->
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+
+<script>
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i))}
+function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i))}
+
+// ==================== Data ====================
+const xArr=[3,7,2,8,4], yArr=[5,3,6,2,5];
+const dArr = xArr.map((v,i)=>v-yArr[i]); // [-2,4,-4,6,-1]
+const dSorted = [...dArr].sort((a,b)=>a-b); // [-4,-2,-1,4,6]
+let traceState=null;
+
+// ==================== Phase 0: Problem ====================
+function drawProblem(){
+  const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+
+  const cols=5,colW=100,gap=25,sx=85;
+  // Header
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Mỗi người có: tiền (x) và chi phí (y)',350,18);
+
+  for(let i=0;i<cols;i++){
+    const cx=sx+i*(colW+gap);
+    // Person icon
+    ctx.fillStyle=dArr[i]>=0?'rgba(16,185,129,.7)':'rgba(244,63,94,.7)';
+    ctx.beginPath();ctx.arc(cx,55,16,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#0f172a';ctx.font='bold 10px system-ui';
+    ctx.fillText('P'+i,cx,59);
+
+    // Money bar (x)
+    const xH=(xArr[i]/10)*60;
+    ctx.fillStyle='rgba(16,185,129,.4)';
+    ctx.fillRect(cx-18,160-xH,16,xH);
+    ctx.fillStyle='#86efac';ctx.font='10px system-ui';
+    ctx.fillText('$'+xArr[i],cx-10,155-xH);
+
+    // Cost bar (y)
+    const yH=(yArr[i]/10)*60;
+    ctx.fillStyle='rgba(244,63,94,.4)';
+    ctx.fillRect(cx+2,160-yH,16,yH);
+    ctx.fillStyle='#fca5a5';ctx.font='10px system-ui';
+    ctx.fillText('$'+yArr[i],cx+10,155-yH);
+
+    // d value
+    const d=dArr[i];
+    ctx.fillStyle=d>=0?'#86efac':'#fca5a5';ctx.font='bold 11px system-ui';
+    ctx.fillText('d='+(d>=0?'+':'')+d,cx,180);
+  }
+
+  // Legend
+  ctx.font='10px system-ui';ctx.textAlign='left';
+  ctx.fillStyle='rgba(16,185,129,.5)';ctx.fillRect(30,195,10,10);
+  ctx.fillStyle='#94a3b8';ctx.fillText('Tiền (x)',45,204);
+  ctx.fillStyle='rgba(244,63,94,.5)';ctx.fillRect(120,195,10,10);
+  ctx.fillStyle='#94a3b8';ctx.fillText('Chi phí (y)',135,204);
+}
+
+// ==================== Phase 1: Observation ====================
+function drawObserve(){
+  const c=document.getElementById('c_observe'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  // Number line of d values
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Trục số d[i] — Nghèo ← 0 → Giàu',350,18);
+
+  const lineY=100,sx=100,ex=600;
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sx,lineY);ctx.lineTo(ex,lineY);ctx.stroke();
+
+  // Zero mark
+  const zeroX=350;
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(zeroX,lineY-20);ctx.lineTo(zeroX,lineY+20);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
+  ctx.fillText('0',zeroX,lineY+32);
+
+  // Plot d values
+  const scale=25;
+  for(let i=0;i<dSorted.length;i++){
+    const x=zeroX+dSorted[i]*scale;
+    const color=dSorted[i]>=0?'#10b981':'#f43f5e';
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.arc(x,lineY,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#0f172a';ctx.font='bold 9px system-ui';
+    ctx.fillText(dSorted[i]>=0?'+'+dSorted[i]:dSorted[i],x,lineY+4);
+    ctx.fillStyle=color;ctx.font='10px system-ui';
+    ctx.fillText('['+i+']',x,lineY-18);
+  }
+
+  // Draw pairing arcs
+  ctx.setLineDash([4,3]);ctx.lineWidth=1.5;
+  // Pair: d[0]=-4 with d[4]=6 → sum=2≥0
+  ctx.strokeStyle='#22c55e';
+  const x1=zeroX+dSorted[0]*scale,x2=zeroX+dSorted[4]*scale;
+  ctx.beginPath();ctx.moveTo(x1,lineY);ctx.quadraticCurveTo((x1+x2)/2,lineY-55,x2,lineY);ctx.stroke();
+  ctx.fillStyle='#22c55e';ctx.font='10px system-ui';
+  ctx.fillText('sum=2 ✓',(x1+x2)/2,lineY-58);
+
+  // Pair: d[1]=-2 with d[3]=4 → sum=2≥0
+  ctx.strokeStyle='#818cf8';
+  const x3=zeroX+dSorted[1]*scale,x4=zeroX+dSorted[3]*scale;
+  ctx.beginPath();ctx.moveTo(x3,lineY);ctx.quadraticCurveTo((x3+x4)/2,lineY-35,x4,lineY);ctx.stroke();
+  ctx.fillStyle='#818cf8';ctx.font='10px system-ui';
+  ctx.fillText('sum=2 ✓',(x3+x4)/2,lineY-38);
+
+  // d[2]=-1 alone
+  ctx.setLineDash([]);
+  ctx.fillStyle='#f59e0b';ctx.font='10px system-ui';
+  ctx.fillText('lẻ',zeroX+dSorted[2]*scale,lineY+45);
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.textAlign='left';
+  ctx.fillText('← Nghèo (d<0)',105,185);ctx.textAlign='right';
+  ctx.fillText('Giàu (d>0) →',595,185);
+}
+
+// ==================== Phase 2: Transform ====================
+function drawTransform(){
+  const c=document.getElementById('c_transform'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=280*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='280px';ctx.clearRect(0,0,700,280);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Biến đổi: 2 biến (x, y) → 1 biến (d)',350,20);
+
+  // Before: x and y bars
+  const startY=50;
+  ctx.fillStyle='#94a3b8';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+  ctx.fillText('TRƯỚC: 2 biến',175,startY);
+  ctx.fillText('SAU: 1 biến d = x - y',525,startY);
+
+  for(let i=0;i<5;i++){
+    const y=startY+20+i*40;
+    // Before
+    ctx.fillStyle='rgba(16,185,129,.3)';
+    ctx.fillRect(60,y,xArr[i]*12,16);
+    ctx.fillStyle='rgba(244,63,94,.3)';
+    ctx.fillRect(60,y+18,yArr[i]*12,16);
+    ctx.fillStyle='#86efac';ctx.font='10px system-ui';ctx.textAlign='left';
+    ctx.fillText('x='+xArr[i],60+xArr[i]*12+5,y+12);
+    ctx.fillStyle='#fca5a5';
+    ctx.fillText('y='+yArr[i],60+yArr[i]*12+5,y+30);
+    ctx.fillStyle='#94a3b8';ctx.font='bold 10px system-ui';ctx.textAlign='right';
+    ctx.fillText('P'+i,50,y+22);
+
+    // Arrow
+    ctx.fillStyle='#475569';ctx.font='16px system-ui';ctx.textAlign='center';
+    ctx.fillText('→',340,y+20);
+
+    // After: d bar
+    const d=dArr[i];
+    const barX=525,barW=Math.abs(d)*20;
+    if(d>=0){
+      ctx.fillStyle='rgba(16,185,129,.4)';
+      ctx.fillRect(barX,y+6,barW,20);
+      ctx.fillStyle='#86efac';ctx.font='bold 11px system-ui';ctx.textAlign='left';
+      ctx.fillText('+'+d,barX+barW+5,y+20);
+    }else{
+      ctx.fillStyle='rgba(244,63,94,.4)';
+      ctx.fillRect(barX-barW,y+6,barW,20);
+      ctx.fillStyle='#fca5a5';ctx.font='bold 11px system-ui';ctx.textAlign='right';
+      ctx.fillText(d,barX-barW-5,y+20);
+    }
+    // zero line
+    ctx.strokeStyle='#475569';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(barX,y+2);ctx.lineTo(barX,y+30);ctx.stroke();
+  }
+}
+
+// ==================== Phase 3: Trace ====================
+function resetTrace(){
+  traceState={l:0,r:4,ans:0,step:0,done:false,actions:[]};
+  document.getElementById('traceResult').textContent='';
+  document.getElementById('traceLog').innerHTML='<span class="log-e info">d sorted: ['+dSorted.join(', ')+']</span>';
+  drawTraceCanvas();
+}
+
+function stepTrace(){
+  if(!traceState)resetTrace();
+  if(traceState.done)return;
+  const s=traceState,log=document.getElementById('traceLog');
+
+  if(s.l>=s.r){
+    s.done=true;
+    log.innerHTML+='<span class="log-e ok">✅ l≥r → Kết thúc! Ghép được '+s.ans+' cặp</span>';
+    document.getElementById('traceResult').textContent='Kết quả: '+s.ans+' cặp';
+    drawTraceCanvas();return;
+  }
+
+  s.step++;
+  const dl=dSorted[s.l],dr=dSorted[s.r],sum=dl+dr;
+
+  if(sum>=0){
+    s.actions.push({l:s.l,r:s.r,type:'pair'});
+    s.ans++;
+    log.innerHTML+='<span class="log-e ok">Bước '+s.step+': d['+s.l+']+d['+s.r+'] = '+(dl>=0?'+':'')+dl+'+'+(dr>=0?'+':'')+dr+' = '+sum+' ≥ 0 → Ghép! ans='+s.ans+'</span>';
+    s.l++;s.r--;
+  }else{
+    s.actions.push({l:s.l,r:s.r,type:'skip'});
+    log.innerHTML+='<span class="log-e fail">Bước '+s.step+': d['+s.l+']+d['+s.r+'] = '+(dl>=0?'+':'')+dl+'+'+(dr>=0?'+':'')+dr+' = '+sum+' < 0 → Bỏ nghèo nhất (l++)</span>';
+    s.l++;
+  }
+
+  log.scrollTop=log.scrollHeight;
+  drawTraceCanvas();
+}
+
+function drawTraceCanvas(){
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=260*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='260px';ctx.clearRect(0,0,700,260);
+
+  if(!traceState)return;
+  const s=traceState,n=dSorted.length;
+  const barW=80,gap=20,sx=(700-n*(barW+gap))/2;
+  const baseY=160,maxAbs=Math.max(...dSorted.map(Math.abs));
+
+  for(let i=0;i<n;i++){
+    const x=sx+i*(barW+gap);
+    const h=Math.abs(dSorted[i])/maxAbs*100;
+
+    let color=dSorted[i]>=0?'rgba(16,185,129,.5)':'rgba(244,63,94,.5)';
+    let used=false;
+    for(const a of s.actions){
+      if(a.type==='pair'&&(i===a.l||i===a.r)){color=dSorted[i]>=0?'#10b981':'#22c55e';used=true;}
+      if(a.type==='skip'&&i===a.l){color='#475569';used=true;}
+    }
+
+    if(dSorted[i]>=0){
+      ctx.fillStyle=color;
+      ctx.beginPath();ctx.roundRect(x,baseY-h,barW,h,4);ctx.fill();
+      ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+      ctx.fillText('+'+dSorted[i],x+barW/2,baseY-h-8);
+    }else{
+      ctx.fillStyle=color;
+      ctx.beginPath();ctx.roundRect(x,baseY,barW,h,4);ctx.fill();
+      ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+      ctx.fillText(dSorted[i],x+barW/2,baseY+h+16);
+    }
+
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
+    ctx.fillText('['+i+']',x+barW/2,baseY+maxAbs/maxAbs*100+30);
+
+    if(!s.done){
+      if(i===s.l){ctx.fillStyle='#f43f5e';ctx.font='bold 11px system-ui';ctx.fillText('▲ l',x+barW/2,baseY+maxAbs/maxAbs*100+44);}
+      if(i===s.r){ctx.fillStyle='#10b981';ctx.font='bold 11px system-ui';ctx.fillText('▲ r',x+barW/2,baseY+maxAbs/maxAbs*100+44);}
+    }
+  }
+
+  // Zero line
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(sx-10,baseY);ctx.lineTo(sx+n*(barW+gap),baseY);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='right';
+  ctx.fillText('0',sx-15,baseY+4);
+
+  // Pairing arcs
+  for(const a of s.actions){
+    if(a.type==='pair'){
+      const x1=sx+a.l*(barW+gap)+barW/2,x2=sx+a.r*(barW+gap)+barW/2;
+      ctx.strokeStyle='rgba(34,197,94,.6)';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+      ctx.beginPath();ctx.moveTo(x1,20);ctx.quadraticCurveTo((x1+x2)/2,5,x2,20);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#86efac';ctx.font='bold 10px system-ui';ctx.textAlign='center';
+      ctx.fillText('✓',(x1+x2)/2,12);
+    }
+  }
+}
+
+// ==================== Phase 4: Complexity ====================
+function drawCompare(){
+  const c=document.getElementById('c_compare'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=180*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='180px';ctx.clearRect(0,0,700,180);
+
+  const data=[{n:'100',bf:4950,tp:664},{n:'1,000',bf:499500,tp:9966},{n:'10,000',bf:'~5×10⁷',tp:132877},{n:'200,000',bf:'~2×10¹⁰',tp:3521928}];
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('O(N²) vs O(N log N)',350,18);
+
+  const y0=40,rh=28,cw=[100,140,160,140];
+  const headers=['N','O(N²) brute','O(N log N) TP','Tốc độ gấp'];
+  let tx=65;
+  for(let j=0;j<4;j++){
+    ctx.fillStyle='#334155';ctx.fillRect(tx,y0,cw[j],rh);
+    ctx.strokeStyle='#475569';ctx.strokeRect(tx,y0,cw[j],rh);
+    ctx.fillStyle='#38bdf8';ctx.font='bold 10px system-ui';ctx.textAlign='center';
+    ctx.fillText(headers[j],tx+cw[j]/2,y0+18);
+    tx+=cw[j];
+  }
+  for(let i=0;i<data.length;i++){
+    const y=y0+rh*(i+1);tx=65;
+    const vals=[data[i].n,String(data[i].bf),typeof data[i].tp==='number'?data[i].tp.toLocaleString():data[i].tp,
+      typeof data[i].bf==='number'&&typeof data[i].tp==='number'?Math.round(data[i].bf/data[i].tp)+'×':'—'];
+    for(let j=0;j<4;j++){
+      ctx.fillStyle=j===3?'rgba(34,197,94,.1)':'transparent';
+      ctx.fillRect(tx,y,cw[j],rh);
+      ctx.strokeStyle='#475569';ctx.strokeRect(tx,y,cw[j],rh);
+      ctx.fillStyle=j===3?'#86efac':'#e2e8f0';ctx.font='10px system-ui';ctx.textAlign='center';
+      ctx.fillText(vals[j],tx+cw[j]/2,y+18);
+      tx+=cw[j];
+    }
+  }
+}
+
+// ==================== Pseudo Code ====================
+let pseudoState=null;
+function resetPseudo(){
+  pseudoState={l:0,r:4,ans:0,step:0,done:false};
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>d sorted = [-4,-2,-1,4,6], l=0, r=4, ans=0</p>';
+}
+function stepPseudo(){
+  if(!pseudoState)resetPseudo();
+  if(pseudoState.done)return;
+  const s=pseudoState;
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  if(s.l>=s.r){
+    document.getElementById('psl18').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Kết quả</div><p>return ans = <b>'+s.ans+'</b> cặp</p>';
+    s.done=true;return;
+  }
+  const sum=dSorted[s.l]+dSorted[s.r];
+  let msg;
+  document.getElementById('psl10').classList.add('hl');
+  document.getElementById('psl11').classList.add('hl');
+  if(sum>=0){
+    document.getElementById('psl12').classList.add('hl');
+    document.getElementById('psl13').classList.add('hl');
+    document.getElementById('psl14').classList.add('hl');
+    s.ans++;msg='d['+s.l+']+d['+s.r+']='+sum+' ≥ 0 → Ghép!';s.l++;s.r--;
+  }else{
+    document.getElementById('psl15').classList.add('hl');
+    document.getElementById('psl16').classList.add('hl');
+    msg='d['+s.l+']+d['+s.r+']='+sum+' < 0 → Bỏ nghèo';s.l++;
+  }
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>'+msg+'</p><p>l='+s.l+', r='+s.r+', ans='+s.ans+'</p>';
+}
+
+// ==================== Solution MD ====================
+const solMd=`# Friend and Restaurant — Giàu bao nghèo
+
+## Đề bài
+N người, mỗi người có tiền x[i] và chi phí y[i]. Hai người i, j đi chung nếu x[i]+x[j] ≥ y[i]+y[j]. Tìm số cặp lớn nhất.
+
+## Nhận xét mấu chốt
+
+> 👨‍🏫 "x[i]+x[j] ≥ y[i]+y[j] chuyển thành (x[i]-y[i]) + (x[j]-y[j]) ≥ 0. Đặt d[i] = x[i] - y[i] → Giàu bao nghèo!"
+
+Biến đổi từ **2 biến (x,y) → 1 biến (d)**. Bài toán trở thành: sort d, dùng Two Pointers ghép nghèo nhất vs giàu nhất.
+
+## Thuật toán
+1. Tính d[i] = x[i] - y[i]
+2. Sort d tăng dần
+3. Two Pointers: l=0, r=N-1
+   - d[l] + d[r] ≥ 0 → ghép (l++, r--, ans++)
+   - d[l] + d[r] < 0 → bỏ nghèo nhất (l++)
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    vector<int> d(n);
+    for (int i = 0; i < n; i++) {
+        int x, y; cin >> x >> y;
+        d[i] = x - y;
+    }
+    sort(d.begin(), d.end());
+    int l = 0, r = n - 1, ans = 0;
+    while (l < r) {
+        if (d[l] + d[r] >= 0) { ans++; l++; r--; }
+        else l++;
+    }
+    cout << ans;
+}
+\`\`\`
+
+## So sánh với Ferris Wheel
+| Tiêu chí | Ferris Wheel | Friend & Restaurant |
+|:---:|:---:|:---:|
+| Điều kiện | W[l]+W[r] ≤ X | d[l]+d[r] ≥ 0 |
+| Khác biệt | l <= r | l < r (cần 2 người khác nhau) |
+| Khi thất bại | r-- (mập ở riêng) | l++ (bỏ nghèo) |
+| Trick | Trực tiếp | Biến đổi d[i] = x[i]-y[i] |
+
+## Bài học
+- **Biến đổi đại số**: Khi thấy a[i]+a[j] ≥ b[i]+b[j], đặt d = a - b
+- **Template Two Pointers**: Sort → hai con trỏ → ghép hai đầu
+`;
+
+// ==================== Init ====================
+
+// ==================== Extra: Transformation Visualizer ====================
+function drawTransformDetails(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ d[i] = x[i] - y[i] Transformation ━━━</span>';
+  const xs=[3,5,2,8,1],ys=[2,3,4,1,6];
+  xs.forEach((x,i)=>{
+    const d=x-ys[i];
+    const cls=d>0?'ok':d<0?'fail':'info';
+    const label=d>0?'giàu (dư '+d+')':d<0?'nghèo (thiếu '+(-d)+')':'hòa';
+    log.innerHTML+='<span class="log-e '+cls+'">Person '+i+': x='+x+' y='+ys[i]+' → d='+d+' ('+label+')</span>';
+  });
+}
+
+// ==================== Extra: Edge Cases ====================
+function testFriendEdgeCases(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Edge Cases ━━━</span>';
+  const cases=[
+    {x:[10],y:[1],expected:0,desc:'Single person'},
+    {x:[10,1],y:[1,10],expected:1,desc:'Perfect pair'},
+    {x:[1,1],y:[10,10],expected:0,desc:'Both poor'},
+    {x:[5,5,5],y:[1,1,1],expected:1,desc:'All rich'},
+  ];
+  cases.forEach(tc=>{
+    const n=tc.x.length;
+    const d=tc.x.map((x,i)=>x-tc.y[i]);
+    d.sort((a,b)=>a-b);
+    let l2=0,r2=n-1,cnt=0;
+    while(l2<r2){
+      if(d[l2]+d[r2]>=0){cnt++;l2++;r2--;}
+      else l2++;
+    }
+    const ok=cnt===tc.expected;
+    log.innerHTML+='<span class="log-e '+(ok?'ok':'fail')+'">'+(ok?'✅':'❌')+' got '+cnt+' | '+tc.desc+'</span>';
+  });
+}
+
+// ==================== Extra: Performance ====================
+function runBenchmark(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Performance ━━━</span>';
+  [100,1000,10000,100000].forEach(n=>{
+    const d=Array.from({length:n},()=>Math.floor(Math.random()*200)-100);
+    const t0=performance.now();
+    d.sort((a,b)=>a-b);
+    let l2=0,r2=n-1,cnt=0;
+    while(l2<r2){if(d[l2]+d[r2]>=0){cnt++;l2++;r2--;}else l2++;}
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+n+': '+dt.toFixed(2)+'ms, pairs='+cnt+'</span>';
+  });
+}
+
+// ==================== Extra: Difference Distribution ====================
+function drawDiffDistribution(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ d-value Analysis ━━━</span>';
+  const n=20;
+  const d=Array.from({length:n},()=>Math.floor(Math.random()*20)-10);
+  d.sort((a,b)=>a-b);
+  const pos=d.filter(x=>x>0).length;
+  const neg=d.filter(x=>x<0).length;
+  const zero=d.filter(x=>x===0).length;
+  log.innerHTML+='<span class="log-e info">d = ['+d.join(', ')+']</span>';
+  log.innerHTML+='<span class="log-e ok">Positive (giàu): '+pos+'</span>';
+  log.innerHTML+='<span class="log-e fail">Negative (nghèo): '+neg+'</span>';
+  log.innerHTML+='<span class="log-e warn">Zero (hòa): '+zero+'</span>';
+  log.innerHTML+='<span class="log-e info">Max pairs ≤ min(pos, neg) + floor(zero/2) = '+Math.min(pos,neg)+'+'+Math.floor(zero/2)+'</span>';
+}
+
+// ==================== Extra: Pairing Strategy Comparison ====================
+function compareStrategies(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Strategy Comparison ━━━</span>';
+  const strategies=[
+    {name:'Sort + Two Pointers',desc:'O(NlogN), tối ưu'},
+    {name:'Brute Force',desc:'O(N²), thử mọi cặp'},
+    {name:'Sort + Binary Search',desc:'O(NlogN), tìm bạn giàu nhất'},
+    {name:'Random Matching',desc:'O(N), không tối ưu'},
+  ];
+  strategies.forEach((s,i)=>{
+    const cls=i===0?'ok':i===1?'fail':'warn';
+    log.innerHTML+='<span class="log-e '+cls+'">'+(i===0?'✅':i===1?'❌':'🟡')+' '+s.name+': '+s.desc+'</span>';
+  });
+}
+
+window.onload=function(){
+  drawProblem();drawObserve();drawTransform();drawCompare();resetTrace();
+  if(typeof marked!=='undefined'){
+    marked.setOptions({breaks:true,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(solMd);
+    if(typeof hljs!=='undefined')document.querySelectorAll('.sol pre code').forEach(b=>hljs.highlightElement(b));
+  }
+};
+</script>
+</body>
+</html>

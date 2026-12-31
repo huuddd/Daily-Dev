@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BWPoints — Greedy Sort Kề</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --accent:#38bdf8;
+  --accent2:#818cf8;
+  --accent3:#a78bfa;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ef4444;
+  --txt:#e2e8f0;
+  --txt2:#94a3b8;
+  --border:#475569;
+  --bw-b:#1e1e2e;
+  --bw-w:#f8f8f2;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  padding:12px;
+  max-width:960px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.title {
+  text-align:center;
+  padding:18px 0 2px;
+  font-size:1.5rem;
+  font-weight:800;
+  background:linear-gradient(135deg,#1e1e2e,var(--accent),#f8f8f2);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--txt2);
+  font-size:.85rem;
+  margin-bottom:12px;
+}
+
+.badge {
+  display:inline-block;
+  padding:2px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  background:rgba(56,189,248,.15);
+  color:var(--accent);
+  border:1px solid rgba(56,189,248,.3);
+}
+
+.tabs {
+  display:flex;
+  gap:3px;
+}
+
+.tab {
+  flex:1;
+  padding:10px 0;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:8px 8px 0 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--txt2);
+  transition:.2s;
+}
+
+.tab:hover{background:var(--card2)}
+.tab.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.tc {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px;
+  min-height:400px;
+}
+
+.tc.on{display:block}
+.phases {
+  display:flex;
+  gap:4px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.phase-btn {
+  padding:6px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.phase-btn .num {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  text-align:center;
+  line-height:18px;
+  font-size:.7rem;
+  margin-right:4px;
+}
+
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+.p {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin:8px 0;
+}
+
+.pt {
+  font-weight:700;
+  font-size:.92rem;
+  margin-bottom:8px;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.why {
+  padding:10px 14px;
+  border-radius:8px;
+  margin:8px 0;
+  font-size:.88rem;
+  line-height:1.6;
+  position:relative;
+  padding-left:36px;
+}
+
+.why::before {
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:1rem;
+}
+
+.why.insight {
+  background:rgba(234,179,8,.08);
+  border-left:3px solid var(--warn);
+}
+
+.why.insight::before {
+  content:'💡';
+}
+
+.why.teacher {
+  background:rgba(99,102,241,.08);
+  border-left:3px solid var(--accent2);
+}
+
+.why.teacher::before {
+  content:'👨‍🏫';
+}
+
+.why.key {
+  background:rgba(168,85,247,.08);
+  border-left:3px solid var(--accent3);
+}
+
+.why.key::before {
+  content:'🎯';
+}
+
+.why.warn {
+  background:rgba(239,68,68,.08);
+  border-left:3px solid var(--err);
+}
+
+.why.warn::before {
+  content:'⚠️';
+}
+
+canvas {
+  border-radius:8px;
+  display:block;
+  margin:6px auto;
+  max-width:100%;
+}
+
+.ctrls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.btn {
+  padding:7px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary {
+  background:var(--accent);
+  color:#0f172a;
+}
+
+.btn.primary:hover {
+  opacity:.85;
+}
+
+.btn.sec {
+  background:var(--card2);
+  color:var(--txt);
+  border:1px solid var(--border);
+}
+
+.btn.sec:hover {
+  background:var(--border);
+}
+
+.log {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  max-height:260px;
+  overflow-y:auto;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.log-e {
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 0;
+  display:block;
+}
+
+.log-e.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.log-e.fail {
+  background:#450a0a;
+  color:#fca5a5;
+}
+
+.log-e.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.log-e.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+.stat {
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  margin:2px;
+}
+
+.stat.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.stat.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.pseudo {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.82rem;
+  line-height:2;
+}
+
+.pseudo .line {
+  padding:2px 8px;
+  border-radius:4px;
+  transition:.2s;
+  display:flex;
+  gap:10px;
+}
+
+.pseudo .line.hl {
+  background:rgba(56,189,248,.15);
+  border-left:3px solid var(--accent);
+}
+
+.pseudo .ln {
+  color:var(--txt2);
+  min-width:24px;
+  text-align:right;
+  user-select:none;
+}
+
+.pseudo .code{flex:1}
+.pseudo .cmt {
+  color:var(--ok);
+  font-style:italic;
+}
+
+.sol h1,.sol h2,.sol h3,.sol h4 {
+  color:var(--accent);
+  margin:16px 0 6px;
+  line-height:1.3;
+}
+
+.sol h1 {
+  font-size:1.3rem;
+  border-bottom:2px solid var(--accent);
+  padding-bottom:5px;
+}
+
+.sol h2 {
+  font-size:1.15rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:4px;
+}
+
+.sol h3{font-size:1rem}
+.sol p {
+  margin:5px 0;
+}
+
+.sol blockquote {
+  border-left:4px solid var(--accent2);
+  padding:8px 14px;
+  margin:8px 0;
+  border-radius:0 8px 8px 0;
+  background:rgba(30,27,75,.4);
+  font-size:.88rem;
+}
+
+.sol pre {
+  background:var(--bg)!important;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  overflow-x:auto;
+  margin:8px 0;
+  font-size:.8rem;
+  line-height:1.6;
+}
+
+.sol code {
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.83rem;
+}
+
+.sol p>code,.sol li>code,.sol td>code {
+  background:var(--bg);
+  padding:1px 5px;
+  border-radius:4px;
+  font-size:.8rem;
+}
+
+.sol table {
+  border-collapse:collapse;
+  margin:8px 0;
+  width:100%;
+}
+
+.sol th {
+  background:var(--card2);
+  padding:7px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+  color:var(--accent);
+}
+
+.sol td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+}
+
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol hr {
+  border:none;
+  border-top:1px solid var(--border);
+  margin:14px 0;
+}
+
+.sol strong{color:var(--warn)}
+.cx-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:8px 0;
+}
+
+.cx-table th {
+  background:var(--card2);
+  color:var(--accent);
+  padding:6px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+}
+
+.cx-table td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+  text-align:center;
+}
+
+.code-block {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin:8px 0;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.8rem;
+  line-height:1.6;
+  overflow-x:auto;
+  white-space:pre;
+}
+
+.dot {
+  display:inline-block;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  text-align:center;
+  line-height:28px;
+  font-size:.75rem;
+  font-weight:700;
+  margin:2px;
+}
+
+.dot-b {
+  background:#1e1e2e;
+  color:#f8f8f2;
+  border:2px solid #475569;
+}
+
+.dot-w {
+  background:#f8f8f2;
+  color:#1e1e2e;
+  border:2px solid #94a3b8;
+}
+
+.dot-paired{box-shadow:0 0 8px var(--ok)}
+
+</style>
+</head>
+<body>
+<div class="title">BWPoints — Trắng Đen</div>
+<div class="subtitle"><span class="badge">Greedy</span> <span class="badge">Sort</span> <span class="badge">VOI 2011</span> Ghép kề khác màu — tối ưu chi phí</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- Tab 0 -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Thuật toán</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Phân tích</div>
+</div>
+
+<!-- Phase 0 -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — BWPoints (VOI 2011)</div>
+<p>Trên trục số có <b>M</b> điểm đen và <b>N</b> điểm trắng. Chi phí ghép điểm đen tại vị trí <code>a</code> với điểm trắng tại vị trí <code>b</code> là <code>|a - b|</code>.</p>
+<p><b>Hỏi:</b> Ghép <b>min(M, N)</b> cặp đen-trắng sao cho tổng chi phí nhỏ nhất?</p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">Đen: [1, 4, 7]
+Trắng: [2, 5, 9]
+
+Ghép: (1,2)=1 + (4,5)=1 + (7,9)=2 = 4 ← Tối ưu!</div>
+</div>
+<canvas id="c_problem" width="700" height="180"></canvas>
+</div>
+
+<!-- Phase 1 -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🔍 Nhận xét</div>
+<p>Nếu sort cả hai dãy, thì ghép kề nhau sẽ tối ưu. Tại sao?</p>
+</div>
+<div class="why teacher"><b>Giảng viên:</b> "Thử tưởng tượng: đen ở vị trí 1 mà ghép trắng ở vị trí 9, trong khi đen ở vị trí 7 ghép trắng ở vị trí 2 → hai đường nối chéo nhau → 'tháo chéo' ra sẽ rẻ hơn!"</div>
+<canvas id="c_cross" width="700" height="220"></canvas>
+<div class="why key"><b>Chứng minh tháo chéo:</b> |a-d| + |b-c| ≥ |a-c| + |b-d| khi a ≤ b, c ≤ d. Nói cách khác, ghép song song luôn ≤ ghép chéo.</div>
+<div class="why insight"><b>Kết luận:</b> Sort cả đen và trắng → ghép theo thứ tự → chi phí tối ưu.</div>
+</div>
+
+<!-- Phase 2 -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">⚡ Thuật toán</div>
+<div class="code-block">1. Gộp đen + trắng vào 1 mảng, đánh dấu màu
+2. Sort theo vị trí
+3. Quét từ trái sang phải:
+   - Gặp cặp kề nhau khác màu → ghép, cộng |a-b|</div>
+</div>
+<div class="why warn"><b>Lưu ý:</b> Thực tế bài này sort 2 mảng riêng rồi dùng 2 con trỏ cũng OK. Nhưng cách gộp + sort tổng quát hơn khi có nhiều loại điểm.</div>
+<div class="p">
+<div class="pt">🔄 Hai cách tiếp cận</div>
+<table class="cx-table">
+<tr><th>Cách</th><th>Ý tưởng</th><th>Phức tạp</th></tr>
+<tr><td>Sort riêng + 2 ptrs</td><td>Sort B[], W[] rồi ghép lần lượt</td><td>O(N log N)</td></tr>
+<tr><td>Gộp + sort</td><td>Merge vào 1 mảng, quét kề</td><td>O((M+N) log(M+N))</td></tr>
+</table>
+</div>
+</div>
+
+<!-- Phase 3: Trace -->
+<div class="phase-panel" id="ph3">
+<div class="p"><div class="pt">🔎 Trace</div></div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepBW()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetBW()">↺ Reset</button>
+<span class="stat ok" id="bwResult"></span>
+</div>
+<canvas id="c_trace" width="700" height="240"></canvas>
+<div class="log" id="bwLog"><span class="log-e info">Đen=[1,4,7], Trắng=[2,5,9] → Sorted merge: 1B 2W 4B 5W 7B 9W</span></div>
+</div>
+
+<!-- Phase 4 -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 Phân tích chi phí</div>
+<table class="cx-table">
+<tr><th>Ghép</th><th>Chi phí</th><th>Tổng</th></tr>
+<tr><td>(1B, 2W)</td><td>|1-2| = 1</td><td>1</td></tr>
+<tr><td>(4B, 5W)</td><td>|4-5| = 1</td><td>2</td></tr>
+<tr><td>(7B, 9W)</td><td>|7-9| = 2</td><td>4</td></tr>
+</table>
+</div>
+<div class="why insight"><b>Nếu ghép chéo?</b> (1B,9W)=8 + (4B,2W)=2 + (7B,5W)=2 = 12 ≫ 4. Chéo luôn đắt hơn!</div>
+<canvas id="c_complexity" width="700" height="200"></canvas>
+</div>
+</div>
+
+<!-- Tab 1 -->
+<div class="tc" id="tc1">
+<div class="p"><div class="pt">📝 Mã giả — BWPoints</div></div>
+<div class="pseudo" id="pseudoCode">
+<div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> bwPoints(black[], white[]):</span></div>
+<div class="line" id="psl2"><span class="ln">2</span><span class="code">    sort(black)  <span class="cmt">// sắp vị trí đen tăng dần</span></span></div>
+<div class="line" id="psl3"><span class="ln">3</span><span class="code">    sort(white)  <span class="cmt">// sắp vị trí trắng tăng dần</span></span></div>
+<div class="line" id="psl4"><span class="ln">4</span><span class="code">    </span></div>
+<div class="line" id="psl5"><span class="ln">5</span><span class="code">    i = 0, j = 0  <span class="cmt">// con trỏ đen, con trỏ trắng</span></span></div>
+<div class="line" id="psl6"><span class="ln">6</span><span class="code">    cost = 0</span></div>
+<div class="line" id="psl7"><span class="ln">7</span><span class="code">    </span></div>
+<div class="line" id="psl8"><span class="ln">8</span><span class="code">    <b>while</b> i < M <b>and</b> j < N:  <span class="cmt">// còn cả đen lẫn trắng</span></span></div>
+<div class="line" id="psl9"><span class="ln">9</span><span class="code">        cost += abs(black[i] - white[j])  <span class="cmt">// ghép kề</span></span></div>
+<div class="line" id="psl10"><span class="ln">10</span><span class="code">        i++  <span class="cmt">// sang đen tiếp theo</span></span></div>
+<div class="line" id="psl11"><span class="ln">11</span><span class="code">        j++  <span class="cmt">// sang trắng tiếp theo</span></span></div>
+<div class="line" id="psl12"><span class="ln">12</span><span class="code">    </span></div>
+<div class="line" id="psl13"><span class="ln">13</span><span class="code">    <b>return</b> cost</span></div>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+</div>
+<div class="p" id="pseudoState"><div class="pt">📊 Trạng thái</div><p>Nhấn ▶ để bắt đầu</p></div>
+</div>
+
+<!-- Tab 2 -->
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+
+<script>
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i))}
+function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i))}
+
+const B=[1,4,7],W=[2,5,9];
+const merged=[{v:1,c:'B'},{v:2,c:'W'},{v:4,c:'B'},{v:5,c:'W'},{v:7,c:'B'},{v:9,c:'W'}];
+
+// ==================== Phase 0 ====================
+function drawProblem(){
+  const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=180*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='180px';ctx.clearRect(0,0,700,180);
+
+  const lineY=80,sx=60,ex=640,scale=(ex-sx)/10;
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sx,lineY);ctx.lineTo(ex,lineY);ctx.stroke();
+
+  for(let v=0;v<=10;v++){
+    const x=sx+v*scale;
+    ctx.strokeStyle='#334155';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,lineY-5);ctx.lineTo(x,lineY+5);ctx.stroke();
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='center';
+    ctx.fillText(v,x,lineY+18);
+  }
+
+  B.forEach(v=>{
+    const x=sx+v*scale;
+    ctx.fillStyle='#1e1e2e';ctx.beginPath();ctx.arc(x,lineY-20,12,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#475569';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#f8f8f2';ctx.font='bold 10px system-ui';ctx.fillText(v,x,lineY-16);
+    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';ctx.fillText('B',x,lineY-32);
+  });
+
+  W.forEach(v=>{
+    const x=sx+v*scale;
+    ctx.fillStyle='#f8f8f2';ctx.beginPath();ctx.arc(x,lineY+30,12,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#1e1e2e';ctx.font='bold 10px system-ui';ctx.fillText(v,x,lineY+34);
+    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';ctx.fillText('W',x,lineY+50);
+  });
+
+  // Pairing lines
+  ctx.strokeStyle='rgba(34,197,94,.5)';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+  for(let i=0;i<3;i++){
+    const x1=sx+B[i]*scale,x2=sx+W[i]*scale;
+    ctx.beginPath();ctx.moveTo(x1,lineY-8);ctx.lineTo(x2,lineY+18);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Tổng chi phí = |1-2|+|4-5|+|7-9| = 1+1+2 = 4',350,160);
+}
+
+// ==================== Phase 1: Cross proof ====================
+function drawCross(){
+  const c=document.getElementById('c_cross'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+
+  // Left: crossed pairing
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('❌ Ghép chéo (đắt)',175,20);
+  ctx.fillText('✅ Ghép song song (rẻ)',525,20);
+
+  const drawScene=(ox,pairs,total)=>{
+    const ly=80,sc=20;
+    ctx.strokeStyle='#475569';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(ox+10,ly);ctx.lineTo(ox+230,ly);ctx.stroke();
+
+    [1,4,7].forEach(v=>{
+      const x=ox+30+v*sc;
+      ctx.fillStyle='#1e1e2e';ctx.beginPath();ctx.arc(x,ly-18,10,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#f8f8f2';ctx.font='bold 9px system-ui';ctx.fillText(v,x,ly-14);
+    });
+    [2,5,9].forEach(v=>{
+      const x=ox+30+v*sc;
+      ctx.fillStyle='#f8f8f2';ctx.beginPath();ctx.arc(x,ly+22,10,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#1e1e2e';ctx.font='bold 9px system-ui';ctx.fillText(v,x,ly+26);
+    });
+
+    pairs.forEach((p,i)=>{
+      const colors=['#ef4444','#f59e0b','#22c55e'];
+      ctx.strokeStyle=colors[i%3];ctx.lineWidth=2;ctx.setLineDash([3,3]);
+      const x1=ox+30+p[0]*sc,x2=ox+30+p[1]*sc;
+      ctx.beginPath();ctx.moveTo(x1,ly-8);ctx.lineTo(x2,ly+12);ctx.stroke();
+      ctx.fillStyle=colors[i%3];ctx.font='9px system-ui';
+      ctx.fillText('|'+p[0]+'-'+p[1]+'|='+Math.abs(p[0]-p[1]),(x1+x2)/2,ly+55+i*14);
+    });
+    ctx.setLineDash([]);
+
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 11px system-ui';
+    ctx.fillText('Tổng = '+total,ox+120,ly+110);
+  };
+
+  drawScene(25,[[1,9],[4,2],[7,5]],12);
+  drawScene(375,[[1,2],[4,5],[7,9]],4);
+
+  // VS arrow
+  ctx.fillStyle='#f59e0b';ctx.font='bold 20px system-ui';ctx.textAlign='center';
+  ctx.fillText('vs',350,100);
+}
+
+// ==================== Phase 3: Trace ====================
+let bwState=null;
+function resetBW(){
+  bwState={i:0,j:0,cost:0,step:0,done:false,pairs:[]};
+  document.getElementById('bwResult').textContent='';
+  document.getElementById('bwLog').innerHTML='<span class="log-e info">B sorted=[1,4,7], W sorted=[2,5,9]</span>';
+  drawTrace();
+}
+function stepBW(){
+  if(!bwState)resetBW();
+  if(bwState.done)return;
+  const s=bwState,log=document.getElementById('bwLog');
+  if(s.i>=B.length||s.j>=W.length){
+    s.done=true;
+    log.innerHTML+='<span class="log-e ok">✅ Hoàn tất! Chi phí = '+s.cost+'</span>';
+    document.getElementById('bwResult').textContent='Chi phí: '+s.cost;
+    drawTrace();return;
+  }
+  s.step++;
+  const d=Math.abs(B[s.i]-W[s.j]);
+  s.cost+=d;
+  s.pairs.push({b:B[s.i],w:W[s.j],d});
+  log.innerHTML+='<span class="log-e ok">Bước '+s.step+': Ghép B['+s.i+']='+B[s.i]+' với W['+s.j+']='+W[s.j]+' → |'+B[s.i]+'-'+W[s.j]+'|='+d+' → cost='+s.cost+'</span>';
+  s.i++;s.j++;
+  log.scrollTop=log.scrollHeight;
+  drawTrace();
+}
+function drawTrace(){
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=240*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='240px';ctx.clearRect(0,0,700,240);
+  if(!bwState)return;
+  const s=bwState,lineY=80,sx=60,ex=640,sc=(ex-sx)/10;
+
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sx,lineY);ctx.lineTo(ex,lineY);ctx.stroke();
+  for(let v=0;v<=10;v++){
+    const x=sx+v*sc;ctx.strokeStyle='#334155';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,lineY-5);ctx.lineTo(x,lineY+5);ctx.stroke();
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='center';
+    ctx.fillText(v,x,lineY+18);
+  }
+
+  B.forEach((v,idx)=>{
+    const x=sx+v*sc;
+    let color='#1e1e2e';
+    if(idx<s.i)color='#334155';
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,lineY-22,13,0,Math.PI*2);ctx.fill();
+    if(!s.done&&idx===s.i){ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();}
+    ctx.fillStyle='#f8f8f2';ctx.font='bold 10px system-ui';ctx.fillText(v,x,lineY-18);
+  });
+
+  W.forEach((v,idx)=>{
+    const x=sx+v*sc;
+    let color='#f8f8f2';
+    if(idx<s.j)color='#94a3b8';
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,lineY+30,13,0,Math.PI*2);ctx.fill();
+    if(!s.done&&idx===s.j){ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();}
+    ctx.fillStyle='#1e1e2e';ctx.font='bold 10px system-ui';ctx.fillText(v,x,lineY+34);
+  });
+
+  // Paired lines
+  s.pairs.forEach((p,i)=>{
+    const x1=sx+p.b*sc,x2=sx+p.w*sc;
+    ctx.strokeStyle='rgba(34,197,94,.6)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x1,lineY-9);ctx.lineTo(x2,lineY+17);ctx.stroke();
+    ctx.fillStyle='#86efac';ctx.font='bold 10px system-ui';ctx.textAlign='center';
+    ctx.fillText(p.d,(x1+x2)/2,lineY+65+i*16);
+  });
+
+  // Cost so far
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='left';
+  ctx.fillText('Chi phí hiện tại: '+s.cost,20,220);
+
+  // Pointers
+  if(!s.done){
+    if(s.i<B.length){ctx.fillStyle='#38bdf8';ctx.font='bold 10px system-ui';ctx.textAlign='center';
+    ctx.fillText('▼ i',sx+B[s.i]*sc,lineY-42);}
+    if(s.j<W.length){ctx.fillStyle='#38bdf8';
+    ctx.fillText('▲ j',sx+W[s.j]*sc,lineY+55);}
+  }
+}
+
+// ==================== Phase 4 ====================
+function drawComplexity(){
+  const c=document.getElementById('c_complexity'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Chứng minh "tháo chéo"',350,20);
+
+  // Visual proof
+  const ly=100;
+  ctx.font='14px system-ui';ctx.textAlign='center';
+
+  // a ≤ b (top), c ≤ d (bottom)
+  const pts=[{l:'a',x:150},{l:'b',x:300},{l:'c',x:400},{l:'d',x:550}];
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(100,ly);ctx.lineTo(600,ly);ctx.stroke();
+
+  pts.forEach(p=>{
+    const isBlack=p.l==='a'||p.l==='b';
+    ctx.fillStyle=isBlack?'#1e1e2e':'#f8f8f2';
+    ctx.beginPath();ctx.arc(p.x,ly,14,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=isBlack?'#475569':'#94a3b8';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=isBlack?'#f8f8f2':'#1e1e2e';ctx.font='bold 12px system-ui';
+    ctx.fillText(p.l,p.x,ly+4);
+  });
+
+  // Crossed: a-d, b-c
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(150,ly-18);ctx.quadraticCurveTo(350,ly-55,550,ly-18);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(300,ly-18);ctx.quadraticCurveTo(350,ly-40,400,ly-18);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#ef4444';ctx.font='10px system-ui';
+  ctx.fillText('|a-d| + |b-c|',350,ly-58);
+
+  // Uncrossed: a-c, b-d
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(150,ly+18);ctx.quadraticCurveTo(275,ly+40,400,ly+18);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(300,ly+18);ctx.quadraticCurveTo(425,ly+40,550,ly+18);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#22c55e';ctx.font='10px system-ui';
+  ctx.fillText('|a-c| + |b-d|',350,ly+55);
+
+  // ≤ sign
+  ctx.fillStyle='#f59e0b';ctx.font='bold 14px system-ui';
+  ctx.fillText('≤',620,ly);
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Song song ≤ Chéo (khi a ≤ b ≤ c ≤ d)',350,180);
+}
+
+// ==================== Pseudo ====================
+let pseudoState=null;
+function resetPseudo(){
+  pseudoState={i:0,j:0,cost:0,done:false};
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>B=[1,4,7], W=[2,5,9], i=0, j=0, cost=0</p>';
+}
+function stepPseudo(){
+  if(!pseudoState)resetPseudo();
+  if(pseudoState.done)return;
+  const s=pseudoState;
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  if(s.i>=3||s.j>=3){
+    document.getElementById('psl13').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Kết quả</div><p>return cost = <b>'+s.cost+'</b></p>';
+    s.done=true;return;
+  }
+  const d=Math.abs(B[s.i]-W[s.j]);s.cost+=d;
+  document.getElementById('psl8').classList.add('hl');
+  document.getElementById('psl9').classList.add('hl');
+  document.getElementById('psl10').classList.add('hl');
+  document.getElementById('psl11').classList.add('hl');
+  const msg='Ghép B['+s.i+']='+B[s.i]+' W['+s.j+']='+W[s.j]+' → |'+B[s.i]+'-'+W[s.j]+'|='+d;
+  s.i++;s.j++;
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>'+msg+'</p><p>i='+s.i+', j='+s.j+', cost='+s.cost+'</p>';
+}
+
+// ==================== Solution MD ====================
+const solMd=`# BWPoints — Ghép kề khác màu
+
+## Đề bài
+M điểm đen, N điểm trắng trên trục số. Ghép min(M,N) cặp đen-trắng, tối thiểu hóa tổng |a-b|.
+
+## Nhận xét — Tháo chéo
+
+> 👨‍🏫 "Nếu hai đường ghép chéo nhau, tháo ra sẽ rẻ hơn!"
+
+**Chứng minh:** Với a ≤ b (đen), c ≤ d (trắng): |a-c| + |b-d| ≤ |a-d| + |b-c|.
+
+→ **Sort cả hai dãy, ghép theo thứ tự** = tối ưu.
+
+## Thuật toán
+1. Sort B[] tăng dần, sort W[] tăng dần
+2. Duyệt song song: ghép B[i] với W[i], cộng |B[i]-W[i]|
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int m, n;
+    cin >> m >> n;
+    vector<int> b(m), w(n);
+    for (auto& x : b) cin >> x;
+    for (auto& x : w) cin >> x;
+    sort(b.begin(), b.end());
+    sort(w.begin(), w.end());
+    long long cost = 0;
+    for (int i = 0; i < min(m, n); i++)
+        cost += abs(b[i] - w[i]);
+    cout << cost;
+}
+\`\`\`
+
+## Độ phức tạp
+O(N log N) — bottleneck ở sort.
+
+## Bài học
+- **Nguyên lý tháo chéo:** Ghép song song luôn ≤ ghép chéo
+- **Áp dụng rộng:** Mọi bài ghép cặp trên trục số đều có thể dùng
+`;
+
+
+// ==================== Extra: Uncrossing Proof Animation ====================
+function animateUncrossing(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Uncrossing Proof ━━━</span>';
+  log.innerHTML+='<span class="log-e info">Crossed: (B1,W2) và (B2,W1) với B1<B2<W1<W2</span>';
+  log.innerHTML+='<span class="log-e info">Cost crossed = |B1-W2| + |B2-W1|</span>';
+  log.innerHTML+='<span class="log-e info">Cost parallel = |B1-W1| + |B2-W2|</span>';
+  log.innerHTML+='<span class="log-e ok">Parallel ≤ Crossed → luôn tốt hơn hoặc bằng!</span>';
+  log.innerHTML+='<span class="log-e info">Chứng minh: với a<b<c<d:</span>';
+  log.innerHTML+='<span class="log-e info">  |a-d|+|b-c| = (d-a)+(c-b) = d+c-a-b</span>';
+  log.innerHTML+='<span class="log-e info">  |a-c|+|b-d| = (c-a)+(d-b) = c+d-a-b</span>';
+  log.innerHTML+='<span class="log-e ok">  → Bằng nhau! Nhưng parallel giúp ta sort+scan O(N)</span>';
+}
+
+// ==================== Extra: Edge Cases ====================
+function testBWEdgeCases(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Edge Cases ━━━</span>';
+  const cases=[
+    {pts:[{v:1,c:'B'},{v:2,c:'W'}],expected:1,desc:'One pair'},
+    {pts:[{v:1,c:'B'},{v:5,c:'B'},{v:3,c:'W'}],expected:2,desc:'2B 1W'},
+    {pts:[{v:1,c:'B'},{v:2,c:'B'}],expected:0,desc:'No white'},
+    {pts:[{v:1,c:'B'},{v:1,c:'W'}],expected:0,desc:'Same position'},
+  ];
+  cases.forEach(tc=>{
+    const sorted=[...tc.pts].sort((a,b)=>a.v-b.v);
+    let cost=0,cnt=0;
+    for(let i=0;i<sorted.length-1;i++){
+      if(sorted[i].c!==sorted[i+1].c){
+        cost+=Math.abs(sorted[i].v-sorted[i+1].v);
+        cnt++;i++;
+      }
+    }
+    log.innerHTML+='<span class="log-e ok">pairs='+cnt+', cost='+cost+' | '+tc.desc+'</span>';
+  });
+}
+
+// ==================== Extra: Performance ====================
+function runBenchmark(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Performance ━━━</span>';
+  [100,1000,10000,100000].forEach(n=>{
+    const pts=Array.from({length:n},()=>({v:Math.floor(Math.random()*1e6),c:Math.random()<0.5?'B':'W'}));
+    const t0=performance.now();
+    pts.sort((a,b)=>a.v-b.v);
+    let cost=0;
+    for(let i=0;i<n-1;i++){
+      if(pts[i].c!==pts[i+1].c){cost+=pts[i+1].v-pts[i].v;i++;}
+    }
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+n+': '+dt.toFixed(2)+'ms, cost='+cost+'</span>';
+  });
+}
+
+// ==================== Extra: Coloring Statistics ====================
+function analyzeColoring(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Random Coloring Analysis ━━━</span>';
+  const n=100;
+  const pts=Array.from({length:n},()=>({v:Math.floor(Math.random()*1000),c:Math.random()<0.5?'B':'W'})).sort((a,b)=>a.v-b.v);
+  const blacks=pts.filter(p=>p.c==='B').length;
+  const whites=n-blacks;
+  log.innerHTML+='<span class="log-e info">N='+n+': '+blacks+' black, '+whites+' white</span>';
+  let pairs=0;
+  for(let i=0;i<n-1;i++){if(pts[i].c!==pts[i+1].c){pairs++;i++;}}
+  log.innerHTML+='<span class="log-e ok">Adjacent different-color pairs: '+pairs+'</span>';
+  log.innerHTML+='<span class="log-e info">Max possible: '+Math.min(blacks,whites)+'</span>';
+  log.innerHTML+='<span class="log-e '+(pairs===Math.min(blacks,whites)?'ok':'warn')+'">Efficiency: '+Math.round(pairs/Math.max(Math.min(blacks,whites),1)*100)+'%</span>';
+}
+
+window.onload=function(){
+  drawProblem();drawCross();drawComplexity();resetBW();
+  if(typeof marked!=='undefined'){
+    marked.setOptions({breaks:true,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(solMd);
+    if(typeof hljs!=='undefined')document.querySelectorAll('.sol pre code').forEach(b=>hljs.highlightElement(b));
+  }
+};
+</script>
+</body>
+</html>

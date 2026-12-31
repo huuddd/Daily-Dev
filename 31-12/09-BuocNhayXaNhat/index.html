@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bước Nhảy Xa Nhất — Two Pointers</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+/* ============================== CSS Variables ============================== */
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card2: #334155;
+  --accent: #38bdf8;
+  --accent2: #818cf8;
+  --accent3: #a78bfa;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #ef4444;
+  --txt: #e2e8f0;
+  --txt2: #94a3b8;
+  --border: #475569;
+  --jump: #f472b6;
+  --land: #34d399;
+  --path: #fbbf24;
+}
+
+/* ============================== Reset & Layout ============================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  padding: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ============================== Title ============================== */
+.title {
+  text-align: center;
+  padding: 18px 0 2px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--jump), var(--accent), var(--land));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle {
+  text-align: center;
+  color: var(--txt2);
+  font-size: .85rem;
+  margin-bottom: 12px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: rgba(244, 114, 182, .15);
+  color: var(--jump);
+  border: 1px solid rgba(244, 114, 182, .3);
+}
+.badge.green {
+  background: rgba(52, 211, 153, .15);
+  color: var(--land);
+  border-color: rgba(52, 211, 153, .3);
+}
+
+/* ============================== Tabs ============================== */
+.tabs { display: flex; gap: 3px; }
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-size: .85rem;
+  color: var(--txt2);
+  transition: .2s;
+}
+.tab:hover { background: var(--card2); }
+.tab.on {
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.tc {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  padding: 16px;
+  min-height: 400px;
+}
+.tc.on { display: block; }
+
+/* ============================== Phases ============================== */
+.phases { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.phase-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card2);
+  color: var(--txt2);
+  cursor: pointer;
+  font-size: .78rem;
+  transition: .2s;
+}
+.phase-btn:hover { border-color: var(--accent); }
+.phase-btn.on {
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.phase-btn .num {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .15);
+  text-align: center;
+  line-height: 18px;
+  font-size: .7rem;
+  margin-right: 4px;
+}
+.phase-btn.on .num { background: rgba(0, 0, 0, .2); }
+.phase-panel { display: none; }
+.phase-panel.on { display: block; }
+
+/* ============================== Cards & Insight Boxes ============================== */
+.p {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 8px 0;
+}
+.pt {
+  font-weight: 700;
+  font-size: .92rem;
+  margin-bottom: 8px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.why {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: .88rem;
+  line-height: 1.6;
+  position: relative;
+  padding-left: 36px;
+}
+.why::before { position: absolute; left: 10px; top: 10px; font-size: 1rem; }
+.why.insight { background: rgba(234, 179, 8, .08); border-left: 3px solid var(--warn); }
+.why.insight::before { content: '💡'; }
+.why.teacher { background: rgba(99, 102, 241, .08); border-left: 3px solid var(--accent2); }
+.why.teacher::before { content: '👨‍🏫'; }
+.why.key { background: rgba(168, 85, 247, .08); border-left: 3px solid var(--accent3); }
+.why.key::before { content: '🎯'; }
+.why.warn { background: rgba(239, 68, 68, .08); border-left: 3px solid var(--err); }
+.why.warn::before { content: '⚠️'; }
+
+/* ============================== Canvas & Controls ============================== */
+canvas { border-radius: 8px; display: block; margin: 6px auto; max-width: 100%; }
+.ctrls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.btn {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 600;
+  transition: .2s;
+}
+.btn.primary { background: var(--accent); color: #0f172a; }
+.btn.primary:hover { opacity: .85; }
+.btn.sec { background: var(--card2); color: var(--txt); border: 1px solid var(--border); }
+.btn.sec:hover { background: var(--border); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ============================== Log ============================== */
+.log {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: .78rem;
+  line-height: 1.65;
+}
+.log-e { padding: 2px 5px; border-radius: 4px; margin: 1px 0; display: block; }
+.log-e.ok { background: #052e16; color: #86efac; }
+.log-e.fail { background: #450a0a; color: #fca5a5; }
+.log-e.info { background: #172554; color: #93c5fd; }
+.log-e.warn { background: #422006; color: #fcd34d; }
+.stat {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: .78rem;
+  font-weight: 600;
+  margin: 2px;
+}
+.stat.ok { background: #052e16; color: #86efac; }
+.stat.info { background: #172554; color: #93c5fd; }
+
+/* ============================== Pseudo Code ============================== */
+.pseudo {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: .82rem;
+  line-height: 2;
+}
+.pseudo .line {
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: .2s;
+  display: flex;
+  gap: 10px;
+}
+.pseudo .line:hover { background: rgba(56, 189, 248, .05); }
+.pseudo .line.hl {
+  background: rgba(56, 189, 248, .15);
+  border-left: 3px solid var(--accent);
+}
+.pseudo .ln { color: var(--txt2); min-width: 24px; text-align: right; user-select: none; }
+.pseudo .code { flex: 1; }
+.pseudo .cmt { color: var(--ok); font-style: italic; }
+
+/* ============================== Solution Markdown ============================== */
+.sol h1, .sol h2, .sol h3, .sol h4 { color: var(--accent); margin: 16px 0 6px; line-height: 1.3; }
+.sol h1 { font-size: 1.3rem; border-bottom: 2px solid var(--accent); padding-bottom: 5px; }
+.sol h2 { font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.sol h3 { font-size: 1rem; }
+.sol h4 { font-size: .92rem; color: var(--accent2); }
+.sol p { margin: 5px 0; }
+.sol blockquote {
+  border-left: 4px solid var(--accent2);
+  padding: 8px 14px;
+  margin: 8px 0;
+  border-radius: 0 8px 8px 0;
+  background: rgba(30, 27, 75, .4);
+  font-size: .88rem;
+}
+.sol pre {
+  background: var(--bg) !important;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.sol code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: .83rem; }
+.sol p > code, .sol li > code, .sol td > code {
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: .8rem;
+}
+.sol table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+.sol th {
+  background: var(--card2);
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  font-size: .83rem;
+  color: var(--accent);
+}
+.sol td { padding: 5px 10px; border: 1px solid var(--border); font-size: .83rem; }
+.sol ul, .sol ol { margin: 5px 0 5px 18px; }
+.sol li { margin: 2px 0; }
+.sol hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.sol strong { color: var(--warn); }
+
+/* ============================== Utility Tables ============================== */
+.cx-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.cx-table th {
+  background: var(--card2);
+  color: var(--accent);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  font-size: .8rem;
+}
+.cx-table td {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  font-size: .8rem;
+  text-align: center;
+}
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: .8rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ============================== Number Line ============================== */
+.jump-info {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+  align-items: center;
+}
+.j-stat {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.j-stat.pos { background: rgba(244, 114, 182, .15); color: var(--jump); }
+.j-stat.at { background: rgba(52, 211, 153, .15); color: var(--land); }
+.j-stat.d { background: rgba(56, 189, 248, .15); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============================== Header ============================== -->
+<div class="title">Bước Nhảy Xa Nhất</div>
+<div class="subtitle">
+  <span class="badge">Two Pointers</span>
+  <span class="badge green">Greedy</span>
+  Nhảy xa nhất có thể, bước chân vững chãi
+</div>
+
+<!-- ============================== Tabs ============================== -->
+<div class="tabs">
+  <div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+  <div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+  <div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- ==================== Tab 0: Simulation ==================== -->
+<div class="tc on" id="tc0">
+  <div class="phases">
+    <div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+    <div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+    <div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Two Pointers</div>
+    <div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+    <div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Đếm bước</div>
+  </div>
+
+  <!-- Phase 0: Đề bài -->
+  <div class="phase-panel on" id="ph0">
+    <div class="p">
+      <div class="pt">📋 Đề bài — Bước nhảy xa nhất</div>
+      <p>Cho dãy vị trí <code>x[0..n-1]</code> (đã sắp tăng) và khoảng cách tối đa <code>D</code>.</p>
+      <p>Xuất phát từ <code>x[0]</code>, mỗi bước nhảy tới vị trí <code>x[j]</code> xa nhất sao cho <code>x[j] - x[i] ≤ D</code>.</p>
+      <p>Đếm <b>số bước nhảy ít nhất</b> để tới <code>x[n-1]</code>.</p>
+    </div>
+    <div class="p">
+      <div class="pt">📝 Ví dụ</div>
+      <div class="code-block">x = [0, 2, 5, 7, 11, 14, 17, 20]
+D = 6
+
+Bước 1: 0 → 5  (khoảng cách 5 ≤ 6 ✓, 7 quá xa)
+Bước 2: 5 → 11 (khoảng cách 6 ≤ 6 ✓, 14 quá xa)
+Bước 3: 11 → 17 (khoảng cách 6 ≤ 6 ✓, 20 quá xa)
+Bước 4: 17 → 20 (khoảng cách 3 ≤ 6 ✓)
+
+Kết quả: 4 bước nhảy</div>
+    </div>
+    <canvas id="c_problem" width="700" height="200"></canvas>
+    <div class="why teacher">
+      <b>Giảng viên:</b> "Mỗi bước nhảy, cứ nhảy xa nhất có thể. Greedy kinh điển —
+      khi tối thiểu số bước, mỗi bước phải đi xa nhất."
+    </div>
+  </div>
+
+  <!-- Phase 1: Nhận xét -->
+  <div class="phase-panel" id="ph1">
+    <div class="p">
+      <div class="pt">🔍 Nhận xét mấu chốt</div>
+      <p>Vì dãy <b>đã sắp xếp tăng</b>:</p>
+      <p>• Từ vị trí i, tìm j lớn nhất sao cho <code>x[j] - x[i] ≤ D</code></p>
+      <p>• j càng lớn → nhảy càng xa → càng ít bước tổng cộng</p>
+      <p>• Khi di chuyển từ i sang i', j chỉ tăng (không giảm) → <b>Two Pointers!</b></p>
+    </div>
+    <div class="why insight">
+      <b>Tại sao Two Pointers?</b> Nếu tại i, j lớn nhất thỏa mãn x[j]-x[i]≤D, thì
+      khi nhảy tới j mới (j > i), j mới chỉ có thể lớn hơn hoặc bằng j cũ.
+      Vì x đã sort → con trỏ j chỉ tiến → O(N) tổng.
+    </div>
+    <canvas id="c_observe" width="700" height="200"></canvas>
+    <div class="why key">
+      <b>Pattern:</b> Cùng họ với Ferris Wheel — dãy sort + ràng buộc khoảng cách →
+      Two Pointers trượt. Nhưng ở đây ta nhảy, không ghép cặp.
+    </div>
+  </div>
+
+  <!-- Phase 2: Two Pointers -->
+  <div class="phase-panel" id="ph2">
+    <div class="p">
+      <div class="pt">⚡ Thuật toán — Two Pointers</div>
+      <div class="code-block">i = 0, j = 0, steps = 0
+
+while i < n - 1:
+    // Tìm j xa nhất từ i mà x[j] - x[i] ≤ D
+    while j + 1 < n and x[j+1] - x[i] <= D:
+        j++
+
+    // Nhảy tới j
+    if j == i:
+        return -1  // không nhảy được
+
+    steps++
+    i = j        // đáp xuống j
+
+return steps</div>
+    </div>
+    <div class="why insight">
+      <b>Trick:</b> Con trỏ j không reset về i mỗi lần — nó chỉ tiến!
+      Dù có 2 vòng while lồng nhau, j chạy tổng cộng ≤ N lần → O(N).
+    </div>
+    <canvas id="c_twoptr" width="700" height="220"></canvas>
+    <div class="p">
+      <div class="pt">📊 So sánh với brute force</div>
+      <table class="cx-table">
+        <tr><th>Phương pháp</th><th>Thời gian</th><th>Mô tả</th></tr>
+        <tr><td>Brute force</td><td>O(N²)</td><td>Mỗi vị trí duyệt lại từ i tới n</td></tr>
+        <tr><td>Binary Search</td><td>O(N log N)</td><td>Tìm j bằng upper_bound</td></tr>
+        <tr><td>Two Pointers</td><td>O(N)</td><td>j chỉ tiến → amortized O(1)/bước</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Phase 3: Trace -->
+  <div class="phase-panel" id="ph3">
+    <div class="p">
+      <div class="pt">🔎 Trace tương tác</div>
+      <p>Nhấn <b>Nhảy</b> để xem từng bước nhảy trên trục số.</p>
+    </div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="stepTrace()">🦘 Nhảy</button>
+      <button class="btn sec" onclick="resetTrace()">↺ Reset</button>
+      <span class="stat ok" id="traceResult"></span>
+    </div>
+    <canvas id="c_trace" width="700" height="280"></canvas>
+    <div class="jump-info" id="jumpInfo">
+      <span class="j-stat pos">Bước: 0</span>
+      <span class="j-stat at">Tại: x[0]=0</span>
+      <span class="j-stat d">D=6</span>
+    </div>
+    <div class="log" id="traceLog">
+      <span class="log-e info">x = [0, 2, 5, 7, 11, 14, 17, 20], D = 6</span>
+      <span class="log-e info">Xuất phát: vị trí 0 (x[0] = 0)</span>
+    </div>
+  </div>
+
+  <!-- Phase 4: Đếm bước -->
+  <div class="phase-panel" id="ph4">
+    <div class="p">
+      <div class="pt">📊 Phân tích đếm bước & thử nghiệm D</div>
+      <p>Thay đổi D để xem ảnh hưởng đến số bước nhảy.</p>
+    </div>
+    <div class="ctrls">
+      <label style="color:var(--txt2);font-size:.8rem">D =</label>
+      <input type="range" id="dSlider" min="2" max="20" value="6" oninput="updateDExperiment()" style="width:200px">
+      <span id="dValue" class="stat info">6</span>
+    </div>
+    <canvas id="c_experiment" width="700" height="240"></canvas>
+    <div class="p" id="dAnalysis">
+      <div class="pt">📈 Kết quả</div>
+      <p>D=6 → 4 bước nhảy</p>
+    </div>
+    <div class="why insight">
+      <b>Nhận xét:</b> D càng lớn → bước nhảy ít hơn. Khi D ≥ x[n-1] - x[0] → chỉ cần 1 bước!
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Tab 1: Pseudo Code ==================== -->
+<div class="tc" id="tc1">
+  <div class="p">
+    <div class="pt">📝 Mã giả chi tiết — Bước nhảy xa nhất</div>
+  </div>
+  <div class="pseudo" id="pseudoCode">
+    <div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> farthestJump(x[], n, D):</span></div>
+    <div class="line" id="psl2"><span class="ln">2</span><span class="code">    i = 0  <span class="cmt">// vị trí hiện tại</span></span></div>
+    <div class="line" id="psl3"><span class="ln">3</span><span class="code">    j = 0  <span class="cmt">// con trỏ tìm xa nhất</span></span></div>
+    <div class="line" id="psl4"><span class="ln">4</span><span class="code">    steps = 0</span></div>
+    <div class="line" id="psl5"><span class="ln">5</span><span class="code">    </span></div>
+    <div class="line" id="psl6"><span class="ln">6</span><span class="code">    <b>while</b> i < n - 1:  <span class="cmt">// chưa tới đích</span></span></div>
+    <div class="line" id="psl7"><span class="ln">7</span><span class="code">        <b>while</b> j + 1 < n <b>and</b> x[j+1] - x[i] <= D:</span></div>
+    <div class="line" id="psl8"><span class="ln">8</span><span class="code">            j++  <span class="cmt">// mở rộng j xa nhất</span></span></div>
+    <div class="line" id="psl9"><span class="ln">9</span><span class="code">        </span></div>
+    <div class="line" id="psl10"><span class="ln">10</span><span class="code">        <b>if</b> j == i:  <span class="cmt">// không nhảy được</span></span></div>
+    <div class="line" id="psl11"><span class="ln">11</span><span class="code">            <b>return</b> -1  <span class="cmt">// impossible</span></span></div>
+    <div class="line" id="psl12"><span class="ln">12</span><span class="code">        </span></div>
+    <div class="line" id="psl13"><span class="ln">13</span><span class="code">        steps++</span></div>
+    <div class="line" id="psl14"><span class="ln">14</span><span class="code">        i = j  <span class="cmt">// nhảy tới j</span></span></div>
+    <div class="line" id="psl15"><span class="ln">15</span><span class="code">    </span></div>
+    <div class="line" id="psl16"><span class="ln">16</span><span class="code">    <b>return</b> steps</span></div>
+  </div>
+  <div class="ctrls">
+    <button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
+    <button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+  </div>
+  <div class="p" id="pseudoState" style="margin-top:8px">
+    <div class="pt">📊 Trạng thái biến</div>
+    <p>Nhấn ▶ để bắt đầu chạy từng dòng</p>
+  </div>
+</div>
+
+<!-- ==================== Tab 2: Solution (Markdown) ==================== -->
+<div class="tc" id="tc2">
+  <div class="sol" id="solContent"></div>
+</div>
+
+<!-- ============================== JavaScript ============================== -->
+<script>
+// ==================== Tab & Phase management ====================
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i));
+  document.querySelectorAll('.tc').forEach((t, j) => t.classList.toggle('on', j === i));
+}
+function setPhase(i) {
+  document.querySelectorAll('.phase-btn').forEach((b, j) => b.classList.toggle('on', j === i));
+  document.querySelectorAll('.phase-panel').forEach((p, j) => p.classList.toggle('on', j === i));
+}
+
+// ==================== Data ====================
+const X = [0, 2, 5, 7, 11, 14, 17, 20];
+const D_DEFAULT = 6;
+let traceState = null;
+
+// ==================== Canvas helpers ====================
+function setupCanvas(id, w, h) {
+  const c = document.getElementById(id), ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr; ctx.scale(dpr, dpr);
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  ctx.clearRect(0, 0, w, h);
+  return ctx;
+}
+
+// Draw number line with positions
+function drawNumberLine(ctx, arr, w, h, opts = {}) {
+  const margin = 50;
+  const lineY = opts.lineY || h * 0.5;
+  const maxVal = Math.max(...arr);
+  const scale = (w - 2 * margin) / maxVal;
+
+  // Axis
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(margin - 10, lineY);
+  ctx.lineTo(w - margin + 10, lineY);
+  ctx.stroke();
+
+  // Arrow
+  ctx.fillStyle = '#475569';
+  ctx.beginPath();
+  ctx.moveTo(w - margin + 10, lineY);
+  ctx.lineTo(w - margin + 2, lineY - 5);
+  ctx.lineTo(w - margin + 2, lineY + 5);
+  ctx.fill();
+
+  // Tick marks and labels
+  for (let i = 0; i < arr.length; i++) {
+    const x = margin + arr[i] * scale;
+    const isLand = opts.landed && opts.landed.includes(i);
+    const isCurrent = opts.current === i;
+    const isReachable = opts.reachable && opts.reachable.includes(i);
+    const isFarthest = opts.farthest === i;
+
+    // Tick
+    ctx.strokeStyle = isLand ? '#34d399' : (isCurrent ? '#f472b6' : '#94a3b8');
+    ctx.lineWidth = isLand || isCurrent ? 3 : 1;
+    ctx.beginPath();
+    ctx.moveTo(x, lineY - 10);
+    ctx.lineTo(x, lineY + 10);
+    ctx.stroke();
+
+    // Dot
+    const r = isLand || isCurrent ? 7 : 5;
+    ctx.fillStyle = isCurrent ? '#f472b6'
+      : isLand ? '#34d399'
+      : isFarthest ? '#fbbf24'
+      : isReachable ? 'rgba(56,189,248,.6)'
+      : 'rgba(148,163,184,.5)';
+    ctx.beginPath(); ctx.arc(x, lineY, r, 0, Math.PI * 2); ctx.fill();
+
+    if (isLand || isCurrent) {
+      ctx.strokeStyle = isLand ? '#34d399' : '#f472b6';
+      ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    // Value label below
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(arr[i], x, lineY + 25);
+
+    // Index label above
+    ctx.fillStyle = '#94a3b8'; ctx.font = '9px system-ui';
+    ctx.fillText('[' + i + ']', x, lineY - 16);
+  }
+
+  // Draw jump arcs
+  if (opts.jumps) {
+    for (let k = 0; k < opts.jumps.length; k++) {
+      const [from, to] = opts.jumps[k];
+      const x1 = margin + arr[from] * scale;
+      const x2 = margin + arr[to] * scale;
+      const arcH = Math.min(40, (x2 - x1) * 0.3 + 15);
+
+      ctx.strokeStyle = `hsla(${330 + k * 40}, 70%, 60%, 0.7)`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x1, lineY - 8);
+      ctx.quadraticCurveTo((x1 + x2) / 2, lineY - 8 - arcH, x2, lineY - 8);
+      ctx.stroke();
+
+      // Arrow at landing
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(x2, lineY - 8);
+      ctx.lineTo(x2 - 4, lineY - 14);
+      ctx.lineTo(x2 + 4, lineY - 14);
+      ctx.fill();
+
+      // Step label
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('B' + (k + 1), (x1 + x2) / 2, lineY - 10 - arcH);
+    }
+  }
+
+  // Draw D range from current
+  if (opts.current !== undefined && opts.dRange) {
+    const x1 = margin + arr[opts.current] * scale;
+    const x2 = margin + Math.min(arr[opts.current] + opts.dRange, maxVal) * scale;
+    ctx.fillStyle = 'rgba(56,189,248,.08)';
+    ctx.fillRect(x1, lineY - 35, x2 - x1, 70);
+    ctx.strokeStyle = 'rgba(56,189,248,.4)';
+    ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.strokeRect(x1, lineY - 35, x2 - x1, 70);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#38bdf8'; ctx.font = '9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('D=' + opts.dRange, (x1 + x2) / 2, lineY + 42);
+  }
+
+  return { margin, scale };
+}
+
+// ==================== Phase 0: Problem Visualization ====================
+function drawProblem() {
+  const ctx = setupCanvas('c_problem', 700, 200);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Nhảy từ x[0]=0 tới x[7]=20, khoảng cách tối đa D=6', 350, 16);
+
+  drawNumberLine(ctx, X, 700, 200, {
+    lineY: 100,
+    current: 0,
+    landed: [7],
+    jumps: [[0, 2], [2, 4], [4, 6], [6, 7]],
+    dRange: D_DEFAULT
+  });
+}
+
+// ==================== Phase 1: Observation ====================
+function drawObserve() {
+  const ctx = setupCanvas('c_observe', 700, 200);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Con trỏ j chỉ tiến → amortized O(N)', 350, 16);
+
+  // Show pointer movement
+  const margin = 50;
+  const maxVal = 20;
+  const scale = (700 - 2 * margin) / maxVal;
+  const lineY = 90;
+
+  drawNumberLine(ctx, X, 700, 200, {
+    lineY: lineY,
+    current: 0,
+    reachable: [1, 2],
+    farthest: 2,
+    dRange: D_DEFAULT
+  });
+
+  // Pointer arrows
+  const arrI = margin + X[0] * scale;
+  const arrJ = margin + X[2] * scale;
+
+  ctx.fillStyle = '#f472b6'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('i', arrI, lineY + 55);
+  ctx.beginPath();
+  ctx.moveTo(arrI, lineY + 42);
+  ctx.lineTo(arrI - 4, lineY + 48);
+  ctx.lineTo(arrI + 4, lineY + 48);
+  ctx.fill();
+
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px system-ui';
+  ctx.fillText('j (xa nhất)', arrJ, lineY + 55);
+  ctx.beginPath();
+  ctx.moveTo(arrJ, lineY + 42);
+  ctx.lineTo(arrJ - 4, lineY + 48);
+  ctx.lineTo(arrJ + 4, lineY + 48);
+  ctx.fill();
+
+  // Annotation
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('j chạy: 0 → 1 → 2 → ... (chỉ tiến, không lùi)', 50, 180);
+  ctx.fillText('Tổng j chạy ≤ N lần dù 2 vòng while', 50, 194);
+}
+
+// ==================== Phase 2: Two Pointers Animation ====================
+function drawTwoPtr() {
+  const ctx = setupCanvas('c_twoptr', 700, 220);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('i nhảy tới j, sau đó j tiếp tục tiến từ vị trí cũ', 350, 16);
+
+  // Draw 3 snapshots
+  const snapshots = [
+    { i: 0, j: 2, label: 'Bước 1: j=2 (x[2]=5, 5-0=5≤6)' },
+    { i: 2, j: 4, label: 'Bước 2: j=4 (x[4]=11, 11-5=6≤6)' },
+    { i: 4, j: 6, label: 'Bước 3: j=6 (x[6]=17, 17-11=6≤6)' },
+  ];
+
+  snapshots.forEach((snap, si) => {
+    const y0 = 35 + si * 60;
+    ctx.fillStyle = 'rgba(30,41,59,.8)';
+    ctx.beginPath(); ctx.roundRect(20, y0, 660, 50, 6); ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(snap.label, 30, y0 + 14);
+
+    // Mini number line
+    const margin = 60, lineY = y0 + 36;
+    const scale = 540 / 20;
+    X.forEach((val, idx) => {
+      const x = margin + val * scale;
+      const r = idx === snap.i ? 5 : (idx === snap.j ? 5 : 3);
+      ctx.fillStyle = idx === snap.i ? '#f472b6'
+        : idx === snap.j ? '#fbbf24'
+        : (idx > snap.i && idx < snap.j) ? 'rgba(56,189,248,.4)'
+        : 'rgba(148,163,184,.3)';
+      ctx.beginPath(); ctx.arc(x, lineY, r, 0, Math.PI * 2); ctx.fill();
+      if (idx === snap.i || idx === snap.j) {
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2; ctx.stroke();
+      }
+    });
+
+    // D range
+    const x1 = margin + X[snap.i] * scale;
+    const x2 = margin + (X[snap.i] + D_DEFAULT) * scale;
+    ctx.fillStyle = 'rgba(56,189,248,.06)';
+    ctx.fillRect(x1, lineY - 8, x2 - x1, 16);
+  });
+}
+
+// ==================== Phase 3: Interactive Trace ====================
+function resetTrace() {
+  traceState = {
+    i: 0,
+    j: 0,
+    steps: 0,
+    jumps: [],
+    landed: [0],
+    phase: 'expand', // 'expand' or 'jump'
+    done: false
+  };
+  document.getElementById('traceResult').textContent = '';
+  document.getElementById('traceLog').innerHTML =
+    '<span class="log-e info">x = [0, 2, 5, 7, 11, 14, 17, 20], D = 6</span>' +
+    '<span class="log-e info">Xuất phát: vị trí 0 (x[0] = 0)</span>';
+  updateJumpInfo();
+  drawTraceCanvas();
+}
+
+function stepTrace() {
+  if (!traceState) resetTrace();
+  if (traceState.done) return;
+  const s = traceState;
+  const log = document.getElementById('traceLog');
+
+  if (s.i >= X.length - 1) {
+    s.done = true;
+    log.innerHTML += '<span class="log-e ok">🎯 Đã tới đích x[' + (X.length - 1) + ']=' +
+      X[X.length - 1] + '! Tổng: ' + s.steps + ' bước</span>';
+    document.getElementById('traceResult').textContent = s.steps + ' bước nhảy';
+    drawTraceCanvas();
+    return;
+  }
+
+  if (s.phase === 'expand') {
+    // Try to expand j
+    if (s.j + 1 < X.length && X[s.j + 1] - X[s.i] <= D_DEFAULT) {
+      s.j++;
+      log.innerHTML += '<span class="log-e info">  j++ → j=' + s.j +
+        ' (x[' + s.j + ']=' + X[s.j] + ', chênh lệch=' + (X[s.j] - X[s.i]) + ' ≤ ' + D_DEFAULT + ')</span>';
+    } else {
+      // Can't expand more → jump
+      if (s.j + 1 < X.length) {
+        log.innerHTML += '<span class="log-e warn">  j+1=' + (s.j + 1) + ': x[' + (s.j + 1) + ']=' +
+          X[s.j + 1] + ', chênh lệch=' + (X[s.j + 1] - X[s.i]) + ' > ' + D_DEFAULT + ' → DỪNG</span>';
+      }
+      s.phase = 'jump';
+    }
+  }
+
+  if (s.phase === 'jump') {
+    s.steps++;
+    s.jumps.push([s.i, s.j]);
+    s.landed.push(s.j);
+    log.innerHTML += '<span class="log-e ok">🦘 NHẢY: x[' + s.i + ']=' + X[s.i] +
+      ' → x[' + s.j + ']=' + X[s.j] + ' (bước ' + s.steps + ')</span>';
+    s.i = s.j;
+    s.phase = 'expand';
+  }
+
+  log.scrollTop = log.scrollHeight;
+  updateJumpInfo();
+  drawTraceCanvas();
+}
+
+function updateJumpInfo() {
+  if (!traceState) return;
+  const s = traceState;
+  document.getElementById('jumpInfo').innerHTML =
+    '<span class="j-stat pos">Bước: ' + s.steps + '</span>' +
+    '<span class="j-stat at">Tại: x[' + s.i + ']=' + X[s.i] + '</span>' +
+    '<span class="j-stat d">D=' + D_DEFAULT + '</span>';
+}
+
+function drawTraceCanvas() {
+  const ctx = setupCanvas('c_trace', 700, 280);
+  if (!traceState) return;
+  const s = traceState;
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('i=' + s.i + '  j=' + s.j + '  steps=' + s.steps, 20, 16);
+
+  // Determine reachable
+  const reachable = [];
+  for (let k = s.i + 1; k < X.length; k++) {
+    if (X[k] - X[s.i] <= D_DEFAULT) reachable.push(k);
+  }
+
+  drawNumberLine(ctx, X, 700, 280, {
+    lineY: 130,
+    current: s.i,
+    landed: s.landed,
+    farthest: s.j,
+    reachable: reachable,
+    jumps: s.jumps,
+    dRange: D_DEFAULT
+  });
+
+  // Legend
+  const ly = 250;
+  const items = [
+    ['#f472b6', 'Vị trí hiện tại (i)'],
+    ['#fbbf24', 'Xa nhất (j)'],
+    ['#34d399', 'Đã đáp'],
+    ['rgba(56,189,248,.6)', 'Trong tầm D']
+  ];
+  let lx = 50;
+  items.forEach(([c, t]) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(t, lx + 8, ly + 4);
+    lx += ctx.measureText(t).width + 30;
+  });
+}
+
+// ==================== Phase 4: D Experiment ====================
+function computeJumps(arr, d) {
+  let i = 0, j = 0, steps = 0;
+  while (i < arr.length - 1) {
+    while (j + 1 < arr.length && arr[j + 1] - arr[i] <= d) j++;
+    if (j === i) return -1;
+    steps++; i = j;
+  }
+  return steps;
+}
+
+function updateDExperiment() {
+  const d = parseInt(document.getElementById('dSlider').value);
+  document.getElementById('dValue').textContent = d;
+
+  const steps = computeJumps(X, d);
+  const ctx = setupCanvas('c_experiment', 700, 240);
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('D=' + d + ' → ' + (steps === -1 ? 'Không thể!' : steps + ' bước'), 350, 16);
+
+  if (steps === -1) {
+    ctx.fillStyle = '#ef4444'; ctx.font = 'bold 16px system-ui';
+    ctx.fillText('⚠ Không thể nhảy tới đích!', 350, 120);
+    document.getElementById('dAnalysis').innerHTML =
+      '<div class="pt">📈 Kết quả</div><p style="color:#ef4444">D=' + d + ' → Không thể nhảy!</p>';
+    return;
+  }
+
+  // Run algorithm to get jumps
+  const jumps = [];
+  const landed = [0];
+  let i = 0, j = 0;
+  while (i < X.length - 1) {
+    while (j + 1 < X.length && X[j + 1] - X[i] <= d) j++;
+    jumps.push([i, j]);
+    landed.push(j);
+    i = j;
+  }
+
+  drawNumberLine(ctx, X, 700, 240, {
+    lineY: 110,
+    landed: landed,
+    jumps: jumps,
+    dRange: d,
+    current: 0
+  });
+
+  // Draw bar chart of D vs steps for comparison
+  const barY = 190;
+  const dValues = [3, 4, 5, 6, 7, 8, 10, 15, 20];
+  const barW = 50;
+  const sx = 80;
+  dValues.forEach((dv, idx) => {
+    const st = computeJumps(X, dv);
+    const x = sx + idx * 65;
+    const isActive = dv === d;
+
+    ctx.fillStyle = isActive ? 'rgba(56,189,248,.3)' : 'rgba(51,65,85,.5)';
+    ctx.beginPath(); ctx.roundRect(x, barY, barW, 24, 3); ctx.fill();
+    if (isActive) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke(); }
+
+    ctx.fillStyle = isActive ? '#38bdf8' : '#94a3b8';
+    ctx.font = (isActive ? 'bold ' : '') + '9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('D=' + dv, x + barW / 2, barY + 10);
+    ctx.fillText(st === -1 ? '✗' : st + 'b', x + barW / 2, barY + 21);
+  });
+
+  document.getElementById('dAnalysis').innerHTML =
+    '<div class="pt">📈 Kết quả</div><p>D=' + d + ' → <b>' + steps + '</b> bước nhảy' +
+    (steps === 1 ? ' (nhảy thẳng!)' : '') + '</p>';
+}
+
+// ==================== Pseudo Code Stepper ====================
+let pseudoState = null;
+function resetPseudo() {
+  pseudoState = { i: 0, j: 0, steps: 0, phase: 'init', done: false };
+  document.querySelectorAll('.pseudo .line').forEach(l => l.classList.remove('hl'));
+  document.getElementById('pseudoState').innerHTML =
+    '<div class="pt">📊 Trạng thái biến</div><p>Nhấn ▶ để bắt đầu</p>';
+}
+
+function stepPseudo() {
+  if (!pseudoState) resetPseudo();
+  if (pseudoState.done) return;
+  const s = pseudoState;
+  document.querySelectorAll('.pseudo .line').forEach(l => l.classList.remove('hl'));
+
+  if (s.phase === 'init') {
+    document.getElementById('psl2').classList.add('hl');
+    document.getElementById('psl3').classList.add('hl');
+    document.getElementById('psl4').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML =
+      '<div class="pt">📊 Khởi tạo</div><p>i=0, j=0, steps=0</p>';
+    s.phase = 'check';
+    return;
+  }
+
+  if (s.phase === 'check') {
+    document.getElementById('psl6').classList.add('hl');
+    if (s.i >= X.length - 1) {
+      document.getElementById('psl16').classList.add('hl');
+      document.getElementById('pseudoState').innerHTML =
+        '<div class="pt">📊 Kết quả</div><p>return ' + s.steps + '</p>';
+      s.done = true;
+      return;
+    }
+    s.phase = 'expand';
+    document.getElementById('pseudoState').innerHTML =
+      '<div class="pt">📊 Vòng while</div><p>i=' + s.i + ' < ' + (X.length - 1) + ' → tiếp tục</p>';
+    return;
+  }
+
+  if (s.phase === 'expand') {
+    document.getElementById('psl7').classList.add('hl');
+    document.getElementById('psl8').classList.add('hl');
+    if (s.j + 1 < X.length && X[s.j + 1] - X[s.i] <= D_DEFAULT) {
+      s.j++;
+      document.getElementById('pseudoState').innerHTML =
+        '<div class="pt">📊 Mở rộng j</div><p>j++ → j=' + s.j +
+        ' (x[' + s.j + ']=' + X[s.j] + ', ' + X[s.j] + '-' + X[s.i] + '=' + (X[s.j] - X[s.i]) + ' ≤ ' + D_DEFAULT + ')</p>';
+    } else {
+      s.phase = 'jump';
+      document.getElementById('psl10').classList.add('hl');
+      if (s.j === s.i) {
+        document.getElementById('psl11').classList.add('hl');
+        document.getElementById('pseudoState').innerHTML =
+          '<div class="pt">📊 Impossible</div><p>j==i → không nhảy được!</p>';
+        s.done = true;
+        return;
+      }
+      document.getElementById('psl13').classList.add('hl');
+      document.getElementById('psl14').classList.add('hl');
+      s.steps++;
+      const oldI = s.i;
+      s.i = s.j;
+      document.getElementById('pseudoState').innerHTML =
+        '<div class="pt">📊 Nhảy!</div><p>steps++ → ' + s.steps +
+        ', i = j = ' + s.i + ' (nhảy: ' + X[oldI] + '→' + X[s.i] + ')</p>';
+      s.phase = 'check';
+    }
+    return;
+  }
+}
+
+// ==================== Tab 2: Solution Markdown ====================
+const solMd = `# Bước Nhảy Xa Nhất — Two Pointers Greedy
+
+## Đề bài
+Cho dãy vị trí x[0..n-1] đã sắp tăng và khoảng cách tối đa D. Xuất phát từ x[0],
+mỗi bước nhảy tới vị trí xa nhất sao cho khoảng cách ≤ D. Tìm số bước nhảy ít nhất
+để tới x[n-1].
+
+## Nhận xét
+
+> 👨‍🏫 "Ta làm theo đề: với i, tìm j lớn nhất có thể bằng 2 pointers
+> sao cho x[j] > x[i] và x[j] - x[i] ≤ D, và làm đến khi chạm đến t."
+
+**Greedy tham lam:** Mỗi bước, nhảy xa nhất có thể → tối thiểu tổng số bước.
+
+## Thuật toán
+Two Pointers:
+- **i**: vị trí hiện tại
+- **j**: tìm vị trí xa nhất từ i mà chênh lệch ≤ D
+- j chỉ tiến → tổng O(N)
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n, D;
+    cin >> n >> D;
+    vector<int> x(n);
+    for (auto &v : x) cin >> v;
+
+    int i = 0, j = 0, steps = 0;
+    while (i < n - 1) {
+        while (j + 1 < n && x[j + 1] - x[i] <= D)
+            j++;
+        if (j == i) {
+            cout << -1; return 0; // impossible
+        }
+        steps++;
+        i = j;
+    }
+    cout << steps;
+}
+\`\`\`
+
+## Độ phức tạp
+**O(N)** — j chạy tổng cộng ≤ N lần qua toàn bộ thuật toán.
+
+## Bài học
+- **Two Pointers + Greedy**: Con trỏ j "tiếp quản" từ vị trí cũ, không reset
+- **Amortized analysis**: 2 vòng while lồng nhau nhưng vẫn O(N)
+- **Cùng pattern**: Ferris Wheel, Friend&Restaurant — sort + ràng buộc → 2 pointers
+`;
+
+// ==================== Init ====================
+window.onload = function () {
+  drawProblem();
+  drawObserve();
+  drawTwoPtr();
+  resetTrace();
+  updateDExperiment();
+
+  if (typeof marked !== 'undefined') {
+    marked.setOptions({ breaks: true, gfm: true });
+    document.getElementById('solContent').innerHTML = marked.parse(solMd);
+    if (typeof hljs !== 'undefined') {
+      document.querySelectorAll('.sol pre code').forEach(b => hljs.highlightElement(b));
+    }
+  }
+};
+</script>
+</body>
+</html>

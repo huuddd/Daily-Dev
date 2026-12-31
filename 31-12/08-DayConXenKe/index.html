@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dãy Con Xen Kẽ — Online Greedy</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+/* ============================== CSS Variables ============================== */
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card2: #334155;
+  --accent: #38bdf8;
+  --accent2: #818cf8;
+  --accent3: #a78bfa;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #ef4444;
+  --txt: #e2e8f0;
+  --txt2: #94a3b8;
+  --border: #475569;
+  --pos: #22c55e;
+  --neg: #ef4444;
+  --neutral: #64748b;
+}
+
+/* ============================== Reset & Layout ============================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  padding: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ============================== Title ============================== */
+.title {
+  text-align: center;
+  padding: 18px 0 2px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--pos), var(--accent2), var(--neg));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle {
+  text-align: center;
+  color: var(--txt2);
+  font-size: .85rem;
+  margin-bottom: 12px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, .15);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, .3);
+}
+.badge.green {
+  background: rgba(34, 197, 94, .15);
+  color: var(--ok);
+  border-color: rgba(34, 197, 94, .3);
+}
+
+/* ============================== Tabs ============================== */
+.tabs { display: flex; gap: 3px; }
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-size: .85rem;
+  color: var(--txt2);
+  transition: .2s;
+}
+.tab:hover { background: var(--card2); }
+.tab.on {
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.tc {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  padding: 16px;
+  min-height: 400px;
+}
+.tc.on { display: block; }
+
+/* ============================== Phases ============================== */
+.phases { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.phase-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card2);
+  color: var(--txt2);
+  cursor: pointer;
+  font-size: .78rem;
+  transition: .2s;
+}
+.phase-btn:hover { border-color: var(--accent); }
+.phase-btn.on {
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.phase-btn .num {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .15);
+  text-align: center;
+  line-height: 18px;
+  font-size: .7rem;
+  margin-right: 4px;
+}
+.phase-btn.on .num { background: rgba(0, 0, 0, .2); }
+.phase-panel { display: none; }
+.phase-panel.on { display: block; }
+
+/* ============================== Cards & Insight Boxes ============================== */
+.p {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 8px 0;
+}
+.pt {
+  font-weight: 700;
+  font-size: .92rem;
+  margin-bottom: 8px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.why {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: .88rem;
+  line-height: 1.6;
+  position: relative;
+  padding-left: 36px;
+}
+.why::before { position: absolute; left: 10px; top: 10px; font-size: 1rem; }
+.why.insight { background: rgba(234, 179, 8, .08); border-left: 3px solid var(--warn); }
+.why.insight::before { content: '💡'; }
+.why.teacher { background: rgba(99, 102, 241, .08); border-left: 3px solid var(--accent2); }
+.why.teacher::before { content: '👨‍🏫'; }
+.why.key { background: rgba(168, 85, 247, .08); border-left: 3px solid var(--accent3); }
+.why.key::before { content: '🎯'; }
+.why.warn { background: rgba(239, 68, 68, .08); border-left: 3px solid var(--err); }
+.why.warn::before { content: '⚠️'; }
+
+/* ============================== Canvas & Controls ============================== */
+canvas { border-radius: 8px; display: block; margin: 6px auto; max-width: 100%; }
+.ctrls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.btn {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 600;
+  transition: .2s;
+}
+.btn.primary { background: var(--accent); color: #0f172a; }
+.btn.primary:hover { opacity: .85; }
+.btn.sec { background: var(--card2); color: var(--txt); border: 1px solid var(--border); }
+.btn.sec:hover { background: var(--border); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ============================== Log ============================== */
+.log {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: .78rem;
+  line-height: 1.65;
+}
+.log-e { padding: 2px 5px; border-radius: 4px; margin: 1px 0; display: block; }
+.log-e.ok { background: #052e16; color: #86efac; }
+.log-e.fail { background: #450a0a; color: #fca5a5; }
+.log-e.info { background: #172554; color: #93c5fd; }
+.log-e.warn { background: #422006; color: #fcd34d; }
+.stat {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: .78rem;
+  font-weight: 600;
+  margin: 2px;
+}
+.stat.ok { background: #052e16; color: #86efac; }
+.stat.info { background: #172554; color: #93c5fd; }
+
+/* ============================== Pseudo Code ============================== */
+.pseudo {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: .82rem;
+  line-height: 2;
+}
+.pseudo .line {
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: .2s;
+  display: flex;
+  gap: 10px;
+}
+.pseudo .line:hover { background: rgba(56, 189, 248, .05); }
+.pseudo .line.hl {
+  background: rgba(56, 189, 248, .15);
+  border-left: 3px solid var(--accent);
+}
+.pseudo .ln { color: var(--txt2); min-width: 24px; text-align: right; user-select: none; }
+.pseudo .code { flex: 1; }
+.pseudo .cmt { color: var(--ok); font-style: italic; }
+
+/* ============================== Solution Markdown ============================== */
+.sol h1, .sol h2, .sol h3, .sol h4 { color: var(--accent); margin: 16px 0 6px; line-height: 1.3; }
+.sol h1 { font-size: 1.3rem; border-bottom: 2px solid var(--accent); padding-bottom: 5px; }
+.sol h2 { font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.sol h3 { font-size: 1rem; }
+.sol h4 { font-size: .92rem; color: var(--accent2); }
+.sol p { margin: 5px 0; }
+.sol blockquote {
+  border-left: 4px solid var(--accent2);
+  padding: 8px 14px;
+  margin: 8px 0;
+  border-radius: 0 8px 8px 0;
+  background: rgba(30, 27, 75, .4);
+  font-size: .88rem;
+}
+.sol blockquote p { margin: 2px 0; }
+.sol pre {
+  background: var(--bg) !important;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.sol code { font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: .83rem; }
+.sol p > code, .sol li > code, .sol td > code {
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: .8rem;
+}
+.sol table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+.sol th {
+  background: var(--card2);
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  font-size: .83rem;
+  color: var(--accent);
+}
+.sol td { padding: 5px 10px; border: 1px solid var(--border); font-size: .83rem; }
+.sol ul, .sol ol { margin: 5px 0 5px 18px; }
+.sol li { margin: 2px 0; }
+.sol hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.sol strong { color: var(--warn); }
+
+/* ============================== Utility Tables ============================== */
+.cx-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.cx-table th {
+  background: var(--card2);
+  color: var(--accent);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  font-size: .8rem;
+}
+.cx-table td {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  font-size: .8rem;
+  text-align: center;
+}
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+  font-size: .8rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ============================== Alternating Chips ============================== */
+.alt-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: .82rem;
+  margin: 2px;
+}
+.alt-pos { background: rgba(34, 197, 94, .15); color: var(--pos); border: 1px solid rgba(34, 197, 94, .3); }
+.alt-neg { background: rgba(239, 68, 68, .15); color: var(--neg); border: 1px solid rgba(239, 68, 68, .3); }
+.alt-skip { background: rgba(100, 116, 139, .15); color: var(--neutral); border: 1px solid rgba(100, 116, 139, .3); text-decoration: line-through; }
+
+/* ============================== Selected display ============================== */
+.selected-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+  align-items: center;
+}
+.sel-item {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.sel-item.p { background: rgba(34, 197, 94, .2); color: #86efac; }
+.sel-item.n { background: rgba(239, 68, 68, .2); color: #fca5a5; }
+.sel-arrow { color: var(--txt2); font-size: .8rem; }
+</style>
+</head>
+<body>
+
+<!-- ============================== Header ============================== -->
+<div class="title">Dãy Con Xen Kẽ</div>
+<div class="subtitle">
+  <span class="badge green">Online Greedy</span>
+  <span class="badge">Maintain + Replace</span>
+  Giữ & thay — dãy con xen kẽ dương âm dài nhất
+</div>
+
+<!-- ============================== Tabs ============================== -->
+<div class="tabs">
+  <div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+  <div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+  <div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- ==================== Tab 0: Simulation ==================== -->
+<div class="tc on" id="tc0">
+  <div class="phases">
+    <div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+    <div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+    <div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Thuật toán</div>
+    <div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+    <div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Phân tích</div>
+  </div>
+
+  <!-- Phase 0: Đề bài -->
+  <div class="phase-panel on" id="ph0">
+    <div class="p">
+      <div class="pt">📋 Đề bài — Dãy con xen kẽ</div>
+      <p>Cho dãy <code>a[1..n]</code>. Tìm <b>dãy con dài nhất</b> sao cho các phần tử <b>xen kẽ dương-âm</b> (hoặc âm-dương).</p>
+      <p>Nếu nhiều dãy cùng độ dài, chọn dãy có <b>tổng lớn nhất</b>.</p>
+    </div>
+    <div class="p">
+      <div class="pt">📝 Ví dụ</div>
+      <div class="code-block">a = [3, -2, 5, -1, 4, -3, 7, -6, 2]
+
+Dãy xen kẽ tối ưu: [5, -3, 7, -6] hoặc tương tự
+Chiều dài = tối đa, tổng = tối đa</div>
+    </div>
+    <canvas id="c_problem" width="700" height="200"></canvas>
+    <div class="why teacher">
+      <b>Giảng viên:</b> "Mỗi khi gặp phần tử cùng dấu liên tiếp, ta chỉ giữ lại cái
+      tốt nhất — dương thì giữ lớn nhất, âm thì giữ nhỏ nhất (gần 0 nhất)."
+    </div>
+  </div>
+
+  <!-- Phase 1: Nhận xét -->
+  <div class="phase-panel" id="ph1">
+    <div class="p">
+      <div class="pt">🔍 Nhận xét mấu chốt</div>
+      <p>Trong một đoạn liên tiếp cùng dấu, ta chỉ cần chọn <b>1 phần tử</b>:</p>
+      <p>• Dương liên tiếp → giữ <b>max</b> (đóng góp lớn nhất)</p>
+      <p>• Âm liên tiếp → giữ <b>min</b> (nhỏ nhất, tức gần 0 nhất nếu xét tuyệt đối, nhưng bài này tối ưu tổng nên giữ lớn nhất trong nhóm âm)</p>
+    </div>
+    <div class="why insight">
+      <b>Tại sao chỉ giữ 1?</b> Nếu chọn 2 phần tử cùng dấu liên tiếp trong dãy con,
+      chúng sẽ phá vỡ tính xen kẽ. Vậy trong mỗi "nhóm cùng dấu", ta buộc chỉ chọn 1.
+    </div>
+    <canvas id="c_observe" width="700" height="220"></canvas>
+    <div class="why key">
+      <b>Kết luận:</b> Chia dãy thành các nhóm liên tiếp cùng dấu → chọn đại diện tốt nhất
+      mỗi nhóm → ghép lại thành dãy xen kẽ.
+    </div>
+  </div>
+
+  <!-- Phase 2: Thuật toán -->
+  <div class="phase-panel" id="ph2">
+    <div class="p">
+      <div class="pt">⚡ Thuật toán — Online Maintain & Replace</div>
+      <div class="code-block">last = a[0]       // phần tử cuối dãy con hiện tại
+len = 1           // chiều dài hiện tại
+sum = a[0]        // tổng hiện tại
+
+for i = 1 to n-1:
+    if sign(a[i]) != sign(last):
+        // Khác dấu → mở rộng dãy con
+        last = a[i]
+        len++
+        sum += a[i]
+    else:
+        // Cùng dấu → thay nếu tốt hơn
+        if a[i] > last:   // (cho dương: lớn hơn tốt hơn)
+            sum += (a[i] - last)
+            last = a[i]</div>
+    </div>
+    <div class="why insight">
+      <b>Tại sao "thay" mà không "bỏ qua"?</b> Nếu gặp dương lớn hơn → thay vào vị trí cuối
+      vẫn giữ tính xen kẽ, nhưng tổng tăng thêm (a[i] - last). Win-win!
+    </div>
+    <div class="p">
+      <div class="pt">📊 So sánh</div>
+      <table class="cx-table">
+        <tr><th>Chiến lược</th><th>Kết quả</th><th>Vì sao</th></tr>
+        <tr><td>Bỏ qua cùng dấu</td><td>❌ Có thể miss tối ưu</td><td>Giữ 3 khi có 5 cùng dấu</td></tr>
+        <tr><td>Thay nếu tốt hơn</td><td>✅ Luôn tối ưu</td><td>Luôn giữ best trong nhóm</td></tr>
+        <tr><td>DP O(n²)</td><td>✅ Đúng nhưng chậm</td><td>Thừa thãi</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Phase 3: Trace -->
+  <div class="phase-panel" id="ph3">
+    <div class="p">
+      <div class="pt">🔎 Trace tương tác</div>
+      <p>Nhấn <b>Bước tiếp</b> để xem thuật toán xử lý từng phần tử.</p>
+    </div>
+    <div class="ctrls">
+      <button class="btn primary" onclick="stepTrace()">▶ Bước tiếp</button>
+      <button class="btn sec" onclick="resetTrace()">↺ Reset</button>
+      <span class="stat ok" id="traceResult"></span>
+    </div>
+    <canvas id="c_trace" width="700" height="260"></canvas>
+    <div id="selectedDisplay" class="selected-row" style="min-height:28px"></div>
+    <div class="log" id="traceLog">
+      <span class="log-e info">a = [3, -2, 5, -1, 4, -3, 7, -6, 2]</span>
+    </div>
+  </div>
+
+  <!-- Phase 4: Phân tích -->
+  <div class="phase-panel" id="ph4">
+    <div class="p">
+      <div class="pt">📊 Phân tích độ phức tạp</div>
+      <table class="cx-table">
+        <tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
+        <tr><td>Duyệt dãy</td><td>O(N)</td><td>1 vòng for duy nhất</td></tr>
+        <tr><td>So sánh & cập nhật</td><td>O(1)/phần tử</td><td>Chỉ so last</td></tr>
+        <tr><td><b>Tổng</b></td><td><b>O(N)</b></td><td>Tối ưu, không cần sort!</td></tr>
+      </table>
+    </div>
+    <div class="why insight">
+      <b>So với DP:</b> DP truyền thống sẽ có trạng thái dp[i][0/1] = tổng max kết thúc
+      bằng dương/âm → O(N). Nhưng greedy online đơn giản hơn nhiều!
+    </div>
+    <canvas id="c_complexity" width="700" height="180"></canvas>
+  </div>
+</div>
+
+<!-- ==================== Tab 1: Pseudo Code ==================== -->
+<div class="tc" id="tc1">
+  <div class="p">
+    <div class="pt">📝 Mã giả chi tiết — Dãy con xen kẽ</div>
+  </div>
+  <div class="pseudo" id="pseudoCode">
+    <div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> alternatingSubseq(a[], n):</span></div>
+    <div class="line" id="psl2"><span class="ln">2</span><span class="code">    last = a[0]  <span class="cmt">// phần tử cuối dãy con</span></span></div>
+    <div class="line" id="psl3"><span class="ln">3</span><span class="code">    len = 1  <span class="cmt">// chiều dài dãy con</span></span></div>
+    <div class="line" id="psl4"><span class="ln">4</span><span class="code">    totalSum = a[0]  <span class="cmt">// tổng dãy con</span></span></div>
+    <div class="line" id="psl5"><span class="ln">5</span><span class="code">    </span></div>
+    <div class="line" id="psl6"><span class="ln">6</span><span class="code">    <b>for</b> i = 1 to n - 1:</span></div>
+    <div class="line" id="psl7"><span class="ln">7</span><span class="code">        <b>if</b> sign(a[i]) != sign(last):  <span class="cmt">// khác dấu</span></span></div>
+    <div class="line" id="psl8"><span class="ln">8</span><span class="code">            last = a[i]  <span class="cmt">// mở rộng: thêm vào cuối</span></span></div>
+    <div class="line" id="psl9"><span class="ln">9</span><span class="code">            len++</span></div>
+    <div class="line" id="psl10"><span class="ln">10</span><span class="code">            totalSum += a[i]</span></div>
+    <div class="line" id="psl11"><span class="ln">11</span><span class="code">        <b>else</b>:  <span class="cmt">// cùng dấu</span></span></div>
+    <div class="line" id="psl12"><span class="ln">12</span><span class="code">            <b>if</b> a[i] > last:  <span class="cmt">// tốt hơn → thay thế</span></span></div>
+    <div class="line" id="psl13"><span class="ln">13</span><span class="code">                totalSum += (a[i] - last)  <span class="cmt">// cập nhật hiệu</span></span></div>
+    <div class="line" id="psl14"><span class="ln">14</span><span class="code">                last = a[i]</span></div>
+    <div class="line" id="psl15"><span class="ln">15</span><span class="code">    </span></div>
+    <div class="line" id="psl16"><span class="ln">16</span><span class="code">    <b>return</b> (len, totalSum)</span></div>
+  </div>
+  <div class="ctrls">
+    <button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
+    <button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+  </div>
+  <div class="p" id="pseudoState" style="margin-top:8px">
+    <div class="pt">📊 Trạng thái biến</div>
+    <p>Nhấn ▶ để bắt đầu chạy từng dòng</p>
+  </div>
+</div>
+
+<!-- ==================== Tab 2: Solution (Markdown) ==================== -->
+<div class="tc" id="tc2">
+  <div class="sol" id="solContent"></div>
+</div>
+
+<!-- ============================== JavaScript ============================== -->
+<script>
+// ==================== Tab & Phase management ====================
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i));
+  document.querySelectorAll('.tc').forEach((t, j) => t.classList.toggle('on', j === i));
+}
+function setPhase(i) {
+  document.querySelectorAll('.phase-btn').forEach((b, j) => b.classList.toggle('on', j === i));
+  document.querySelectorAll('.phase-panel').forEach((p, j) => p.classList.toggle('on', j === i));
+}
+
+// ==================== Data ====================
+const A = [3, -2, 5, -1, 4, -3, 7, -6, 2];
+let traceState = null;
+
+function sign(x) { return x >= 0 ? 1 : -1; }
+
+// ==================== Canvas helpers ====================
+function setupCanvas(id, w, h) {
+  const c = document.getElementById(id), ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr; ctx.scale(dpr, dpr);
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  ctx.clearRect(0, 0, w, h);
+  return ctx;
+}
+
+function drawBars(ctx, arr, w, h, opts = {}) {
+  const n = arr.length;
+  const barW = Math.min(55, (w - 80) / n - 8);
+  const gap = 8;
+  const sx = (w - n * (barW + gap)) / 2;
+  const zeroY = h * 0.55;
+  const maxAbs = Math.max(...arr.map(Math.abs)) || 1;
+  const scale = (h * 0.38) / maxAbs;
+
+  // Zero line
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(sx - 10, zeroY); ctx.lineTo(sx + n * (barW + gap), zeroY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui'; ctx.textAlign = 'right';
+  ctx.fillText('0', sx - 15, zeroY + 4);
+
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const x = sx + i * (barW + gap);
+    const bh = Math.abs(arr[i]) * scale;
+    const y = arr[i] >= 0 ? zeroY - bh : zeroY;
+
+    let color = arr[i] >= 0 ? 'rgba(34,197,94,' : 'rgba(239,68,68,';
+    let alpha = '0.5)';
+
+    // Highlight logic
+    if (opts.selected && opts.selected.includes(i)) {
+      alpha = '0.9)';
+    } else if (opts.current === i) {
+      color = 'rgba(56,189,248,'; alpha = '0.8)';
+    } else if (opts.skipped && opts.skipped.includes(i)) {
+      color = 'rgba(100,116,139,'; alpha = '0.3)';
+    } else if (opts.replaced && opts.replaced.includes(i)) {
+      color = 'rgba(245,158,11,'; alpha = '0.6)';
+    }
+
+    ctx.fillStyle = color + alpha;
+    ctx.beginPath(); ctx.roundRect(x, y, barW, bh, 3); ctx.fill();
+
+    if (opts.selected && opts.selected.includes(i)) {
+      ctx.strokeStyle = arr[i] >= 0 ? '#22c55e' : '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Value label
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+    const labelY = arr[i] >= 0 ? y - 6 : y + bh + 14;
+    ctx.fillText(arr[i], x + barW / 2, labelY);
+
+    // Index
+    ctx.fillStyle = '#94a3b8'; ctx.font = '9px system-ui';
+    ctx.fillText('[' + i + ']', x + barW / 2, h - 6);
+
+    pts.push({ x: x + barW / 2, y: zeroY - arr[i] * scale });
+  }
+
+  return pts;
+}
+
+// ==================== Phase 0: Problem Visualization ====================
+function drawProblem() {
+  const ctx = setupCanvas('c_problem', 700, 200);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Tìm dãy con xen kẽ dương ↑ âm ↓ dài nhất, tổng lớn nhất', 350, 16);
+  drawBars(ctx, A, 700, 200, { selected: [2, 3, 6, 7] });
+  // Legend
+  ctx.fillStyle = '#22c55e'; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+  ctx.fillRect(10, 170, 10, 10);
+  ctx.fillStyle = '#94a3b8'; ctx.fillText('Dương', 24, 179);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(80, 170, 10, 10);
+  ctx.fillStyle = '#94a3b8'; ctx.fillText('Âm', 94, 179);
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(130, 170, 10, 10);
+  ctx.fillStyle = '#94a3b8'; ctx.fillText('Được chọn (viền đậm)', 144, 179);
+}
+
+// ==================== Phase 1: Observation ====================
+function drawObserve() {
+  const ctx = setupCanvas('c_observe', 700, 220);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Nhóm cùng dấu → chỉ chọn 1 đại diện', 350, 16);
+
+  // Draw groups
+  const groups = [];
+  let g = [0];
+  for (let i = 1; i < A.length; i++) {
+    if (sign(A[i]) === sign(A[g[g.length - 1]])) {
+      g.push(i);
+    } else {
+      groups.push(g);
+      g = [i];
+    }
+  }
+  groups.push(g);
+
+  const barW = 50, gap = 6, sx = 30;
+  const zeroY = 130, maxAbs = Math.max(...A.map(Math.abs)), scale = 70 / maxAbs;
+
+  let xCur = sx;
+  const gColors = ['rgba(56,189,248,.12)', 'rgba(168,85,247,.12)'];
+  groups.forEach((grp, gi) => {
+    const gx = xCur - 4;
+    const gw = grp.length * (barW + gap) + 2;
+    ctx.fillStyle = gColors[gi % 2];
+    ctx.beginPath(); ctx.roundRect(gx, 30, gw, 170, 6); ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+    // Group label
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Nhóm ' + (gi + 1), gx + gw / 2, 42);
+
+    // Find best in group
+    let bestIdx = grp[0];
+    for (const idx of grp) {
+      if (A[idx] > A[bestIdx]) bestIdx = idx;
+    }
+
+    grp.forEach(idx => {
+      const bh = Math.abs(A[idx]) * scale;
+      const y = A[idx] >= 0 ? zeroY - bh : zeroY;
+      const isBest = idx === bestIdx;
+
+      ctx.fillStyle = isBest
+        ? (A[idx] >= 0 ? 'rgba(34,197,94,.8)' : 'rgba(239,68,68,.8)')
+        : 'rgba(100,116,139,.3)';
+      ctx.beginPath(); ctx.roundRect(xCur, y, barW, bh, 3); ctx.fill();
+
+      if (isBest) {
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('★ best', xCur + barW / 2, y - 4);
+      }
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(A[idx], xCur + barW / 2, A[idx] >= 0 ? y + bh / 2 + 4 : y + bh / 2 + 4);
+
+      xCur += barW + gap;
+    });
+    xCur += 10;
+  });
+
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(sx - 10, zeroY); ctx.lineTo(xCur, zeroY); ctx.stroke();
+}
+
+// ==================== Phase 3: Interactive Trace ====================
+function resetTrace() {
+  traceState = {
+    i: 0,
+    last: A[0],
+    len: 1,
+    sum: A[0],
+    selected: [0],
+    skipped: [],
+    replaced: [],
+    done: false
+  };
+  document.getElementById('traceResult').textContent = '';
+  document.getElementById('traceLog').innerHTML =
+    '<span class="log-e info">Khởi tạo: last=' + A[0] + ', len=1, sum=' + A[0] + '</span>';
+  updateSelectedDisplay();
+  drawTraceCanvas();
+}
+
+function stepTrace() {
+  if (!traceState) resetTrace();
+  if (traceState.done) return;
+  const s = traceState;
+  const log = document.getElementById('traceLog');
+
+  s.i++;
+  if (s.i >= A.length) {
+    s.done = true;
+    log.innerHTML += '<span class="log-e ok">✅ Kết thúc! len=' + s.len + ', sum=' + s.sum + '</span>';
+    document.getElementById('traceResult').textContent = 'len=' + s.len + ' sum=' + s.sum;
+    drawTraceCanvas();
+    return;
+  }
+
+  const val = A[s.i];
+  if (sign(val) !== sign(s.last)) {
+    // Different sign → extend
+    s.last = val;
+    s.len++;
+    s.sum += val;
+    s.selected.push(s.i);
+    log.innerHTML += '<span class="log-e ok">i=' + s.i + ': a[' + s.i + ']=' + val +
+      ' khác dấu → MỞ RỘNG! len=' + s.len + ', sum=' + s.sum + '</span>';
+  } else {
+    // Same sign
+    if (val > s.last) {
+      // Replace
+      const diff = val - s.last;
+      s.sum += diff;
+      s.replaced.push(s.selected[s.selected.length - 1]);
+      s.selected[s.selected.length - 1] = s.i;
+      s.last = val;
+      log.innerHTML += '<span class="log-e warn">i=' + s.i + ': a[' + s.i + ']=' + val +
+        ' cùng dấu, tốt hơn ' + (val - diff) + ' → THAY! sum+=' + diff + ', sum=' + s.sum + '</span>';
+    } else {
+      // Skip
+      s.skipped.push(s.i);
+      log.innerHTML += '<span class="log-e fail">i=' + s.i + ': a[' + s.i + ']=' + val +
+        ' cùng dấu, không tốt hơn ' + s.last + ' → BỎ QUA</span>';
+    }
+  }
+
+  log.scrollTop = log.scrollHeight;
+  updateSelectedDisplay();
+  drawTraceCanvas();
+}
+
+function updateSelectedDisplay() {
+  if (!traceState) return;
+  const disp = document.getElementById('selectedDisplay');
+  let html = '<span style="color:var(--txt2);font-size:.8rem;margin-right:6px">Dãy con:</span>';
+  traceState.selected.forEach((idx, i) => {
+    if (i > 0) html += '<span class="sel-arrow">→</span>';
+    const cls = A[idx] >= 0 ? 'p' : 'n';
+    html += '<span class="sel-item ' + cls + '">' + A[idx] + '</span>';
+  });
+  disp.innerHTML = html;
+}
+
+function drawTraceCanvas() {
+  const ctx = setupCanvas('c_trace', 700, 260);
+  if (!traceState) return;
+  const s = traceState;
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText('last=' + s.last + '  len=' + s.len + '  sum=' + s.sum, 20, 16);
+
+  drawBars(ctx, A, 700, 260, {
+    selected: s.selected,
+    current: s.done ? -1 : s.i,
+    skipped: s.skipped,
+    replaced: s.replaced
+  });
+}
+
+// ==================== Phase 4: Complexity ====================
+function drawComplexity() {
+  const ctx = setupCanvas('c_complexity', 700, 180);
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Greedy O(N) vs DP O(N) vs Brute Force O(2^N)', 350, 18);
+
+  const data = [
+    { n: '10', greedy: '10', dp: '20', bf: '1024' },
+    { n: '100', greedy: '100', dp: '200', bf: '~10³⁰' },
+    { n: '10⁵', greedy: '10⁵', dp: '2×10⁵', bf: '—' },
+    { n: '10⁶', greedy: '10⁶', dp: '2×10⁶', bf: '—' }
+  ];
+
+  const y0 = 40, rh = 28, cw = [100, 130, 130, 130];
+  const headers = ['N', 'Greedy O(N)', 'DP O(N)', 'Brute O(2^N)'];
+  let tx = 55;
+
+  for (let j = 0; j < 4; j++) {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(tx, y0, cw[j], rh);
+    ctx.strokeStyle = '#475569'; ctx.strokeRect(tx, y0, cw[j], rh);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(headers[j], tx + cw[j] / 2, y0 + 18);
+    tx += cw[j];
+  }
+
+  for (let i = 0; i < data.length; i++) {
+    const y = y0 + rh * (i + 1);
+    tx = 55;
+    const vals = [data[i].n, data[i].greedy, data[i].dp, data[i].bf];
+    for (let j = 0; j < 4; j++) {
+      ctx.fillStyle = j === 1 ? 'rgba(34,197,94,.1)' : 'transparent';
+      ctx.fillRect(tx, y, cw[j], rh);
+      ctx.strokeStyle = '#475569'; ctx.strokeRect(tx, y, cw[j], rh);
+      ctx.fillStyle = j === 1 ? '#86efac' : (j === 3 && vals[j] === '—' ? '#fca5a5' : '#e2e8f0');
+      ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(vals[j], tx + cw[j] / 2, y + 18);
+      tx += cw[j];
+    }
+  }
+}
+
+// ==================== Pseudo Code Stepper ====================
+let pseudoState = null;
+function resetPseudo() {
+  pseudoState = { i: 0, last: A[0], len: 1, sum: A[0], step: 0, done: false };
+  document.querySelectorAll('.pseudo .line').forEach(l => l.classList.remove('hl'));
+  document.getElementById('pseudoState').innerHTML =
+    '<div class="pt">📊 Trạng thái biến</div><p>last=' + A[0] + ', len=1, sum=' + A[0] + '</p>';
+}
+
+function stepPseudo() {
+  if (!pseudoState) resetPseudo();
+  if (pseudoState.done) return;
+  const s = pseudoState;
+  document.querySelectorAll('.pseudo .line').forEach(l => l.classList.remove('hl'));
+
+  s.step++;
+  if (s.step === 1) {
+    // Initialization
+    document.getElementById('psl2').classList.add('hl');
+    document.getElementById('psl3').classList.add('hl');
+    document.getElementById('psl4').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML =
+      '<div class="pt">📊 Khởi tạo</div><p>last=' + A[0] + ', len=1, sum=' + A[0] + '</p>';
+    s.i = 1;
+    return;
+  }
+
+  if (s.i >= A.length) {
+    document.getElementById('psl16').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML =
+      '<div class="pt">📊 Kết quả</div><p>return (len=' + s.len + ', sum=' + s.sum + ')</p>';
+    s.done = true;
+    return;
+  }
+
+  const val = A[s.i];
+  document.getElementById('psl6').classList.add('hl');
+  document.getElementById('psl7').classList.add('hl');
+
+  let msg = 'i=' + s.i + ': a[' + s.i + ']=' + val + ' → ';
+  if (sign(val) !== sign(s.last)) {
+    document.getElementById('psl8').classList.add('hl');
+    document.getElementById('psl9').classList.add('hl');
+    document.getElementById('psl10').classList.add('hl');
+    s.last = val; s.len++; s.sum += val;
+    msg += 'khác dấu → mở rộng';
+  } else {
+    document.getElementById('psl11').classList.add('hl');
+    document.getElementById('psl12').classList.add('hl');
+    if (val > s.last) {
+      document.getElementById('psl13').classList.add('hl');
+      document.getElementById('psl14').classList.add('hl');
+      s.sum += (val - s.last);
+      s.last = val;
+      msg += 'cùng dấu, tốt hơn → thay';
+    } else {
+      msg += 'cùng dấu, không tốt hơn → bỏ qua';
+    }
+  }
+
+  document.getElementById('pseudoState').innerHTML =
+    '<div class="pt">📊 Trạng thái</div><p>' + msg + '</p><p>last=' + s.last +
+    ', len=' + s.len + ', sum=' + s.sum + '</p>';
+  s.i++;
+}
+
+// ==================== Tab 2: Solution Markdown ====================
+const solMd = `# Dãy con xen kẽ — Online Greedy
+
+## Đề bài
+Cho dãy a[1..n]. Tìm dãy con dài nhất xen kẽ dương-âm, tổng lớn nhất.
+
+## Nhận xét
+
+> 👨‍🏫 "Mỗi nhóm cùng dấu liên tiếp, chỉ chọn 1 đại diện tốt nhất."
+
+- Dương liên tiếp → giữ **max**
+- Âm liên tiếp → giữ **giá trị lớn nhất** (gần 0)
+
+## Thuật toán — Maintain & Replace
+Duyệt online:
+- **Khác dấu** → mở rộng dãy con (thêm vào cuối)
+- **Cùng dấu, tốt hơn** → thay phần tử cuối (tổng tăng thêm hiệu)
+- **Cùng dấu, không tốt hơn** → bỏ qua
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    vector<int> a(n);
+    for (auto& x : a) cin >> x;
+
+    int last = a[0], len = 1;
+    long long sum = a[0];
+    for (int i = 1; i < n; i++) {
+        if ((a[i] >= 0) != (last >= 0)) {
+            // khác dấu → mở rộng
+            last = a[i]; len++; sum += a[i];
+        } else if (a[i] > last) {
+            // cùng dấu, tốt hơn → thay
+            sum += (a[i] - last);
+            last = a[i];
+        }
+    }
+    cout << len << " " << sum;
+}
+\`\`\`
+
+## Độ phức tạp
+**O(N)** — duyệt 1 lần, mỗi phần tử O(1).
+
+## Bài học
+- **Online greedy**: Không cần biết trước toàn bộ dãy
+- **Maintain & Replace**: Giữ dãy con tối ưu, thay phần tử khi tìm được tốt hơn
+- **Trick so sánh dấu**: \`(x >= 0) != (y >= 0)\` để kiểm tra khác dấu
+`;
+
+// ==================== Init ====================
+window.onload = function () {
+  drawProblem();
+  drawObserve();
+  drawComplexity();
+  resetTrace();
+
+  if (typeof marked !== 'undefined') {
+    marked.setOptions({ breaks: true, gfm: true });
+    document.getElementById('solContent').innerHTML = marked.parse(solMd);
+    if (typeof hljs !== 'undefined') {
+      document.querySelectorAll('.sol pre code').forEach(b => hljs.highlightElement(b));
+    }
+  }
+};
+</script>
+</body>
+</html>

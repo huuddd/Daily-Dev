@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Candy Distribution — Set Balancing</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --accent:#38bdf8;
+  --accent2:#818cf8;
+  --accent3:#a78bfa;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ef4444;
+  --txt:#e2e8f0;
+  --txt2:#94a3b8;
+  --border:#475569;
+  --candy:#ec4899;
+  --happy:#34d399;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  padding:12px;
+  max-width:960px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.title {
+  text-align:center;
+  padding:18px 0 2px;
+  font-size:1.5rem;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--candy),var(--accent2),var(--happy));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--txt2);
+  font-size:.85rem;
+  margin-bottom:12px;
+}
+
+.badge {
+  display:inline-block;
+  padding:2px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  background:rgba(236,72,153,.15);
+  color:var(--candy);
+  border:1px solid rgba(236,72,153,.3);
+}
+
+.tabs {
+  display:flex;
+  gap:3px;
+}
+
+.tab {
+  flex:1;
+  padding:10px 0;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:8px 8px 0 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--txt2);
+  transition:.2s;
+}
+
+.tab:hover{background:var(--card2)}
+.tab.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.tc {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px;
+  min-height:400px;
+}
+
+.tc.on{display:block}
+.phases {
+  display:flex;
+  gap:4px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.phase-btn {
+  padding:6px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.phase-btn .num {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  text-align:center;
+  line-height:18px;
+  font-size:.7rem;
+  margin-right:4px;
+}
+
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+.p {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin:8px 0;
+}
+
+.pt {
+  font-weight:700;
+  font-size:.92rem;
+  margin-bottom:8px;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.why {
+  padding:10px 14px;
+  border-radius:8px;
+  margin:8px 0;
+  font-size:.88rem;
+  line-height:1.6;
+  position:relative;
+  padding-left:36px;
+}
+
+.why::before {
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:1rem;
+}
+
+.why.insight {
+  background:rgba(234,179,8,.08);
+  border-left:3px solid var(--warn);
+}
+
+.why.insight::before {
+  content:'💡';
+}
+
+.why.teacher {
+  background:rgba(99,102,241,.08);
+  border-left:3px solid var(--accent2);
+}
+
+.why.teacher::before {
+  content:'👨‍🏫';
+}
+
+.why.key {
+  background:rgba(168,85,247,.08);
+  border-left:3px solid var(--accent3);
+}
+
+.why.key::before {
+  content:'🎯';
+}
+
+.why.warn {
+  background:rgba(239,68,68,.08);
+  border-left:3px solid var(--err);
+}
+
+.why.warn::before {
+  content:'⚠️';
+}
+
+canvas {
+  border-radius:8px;
+  display:block;
+  margin:6px auto;
+  max-width:100%;
+}
+
+.ctrls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.btn {
+  padding:7px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary {
+  background:var(--accent);
+  color:#0f172a;
+}
+
+.btn.primary:hover {
+  opacity:.85;
+}
+
+.btn.sec {
+  background:var(--card2);
+  color:var(--txt);
+  border:1px solid var(--border);
+}
+
+.btn.sec:hover {
+  background:var(--border);
+}
+
+.log {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  max-height:260px;
+  overflow-y:auto;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.log-e {
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 0;
+  display:block;
+}
+
+.log-e.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.log-e.fail {
+  background:#450a0a;
+  color:#fca5a5;
+}
+
+.log-e.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.log-e.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+.stat {
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  margin:2px;
+}
+
+.stat.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.pseudo {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.82rem;
+  line-height:2;
+}
+
+.pseudo .line {
+  padding:2px 8px;
+  border-radius:4px;
+  transition:.2s;
+  display:flex;
+  gap:10px;
+}
+
+.pseudo .line.hl {
+  background:rgba(56,189,248,.15);
+  border-left:3px solid var(--accent);
+}
+
+.pseudo .ln {
+  color:var(--txt2);
+  min-width:24px;
+  text-align:right;
+  user-select:none;
+}
+
+.pseudo .code{flex:1}
+.pseudo .cmt {
+  color:var(--ok);
+  font-style:italic;
+}
+
+.sol h1,.sol h2,.sol h3 {
+  color:var(--accent);
+  margin:16px 0 6px;
+  line-height:1.3;
+}
+
+.sol h1 {
+  font-size:1.3rem;
+  border-bottom:2px solid var(--accent);
+  padding-bottom:5px;
+}
+
+.sol h2 {
+  font-size:1.15rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:4px;
+}
+
+.sol p {
+  margin:5px 0;
+}
+
+.sol blockquote {
+  border-left:4px solid var(--accent2);
+  padding:8px 14px;
+  margin:8px 0;
+  border-radius:0 8px 8px 0;
+  background:rgba(30,27,75,.4);
+  font-size:.88rem;
+}
+
+.sol pre {
+  background:var(--bg)!important;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  overflow-x:auto;
+  margin:8px 0;
+  font-size:.8rem;
+  line-height:1.6;
+}
+
+.sol code {
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.83rem;
+}
+
+.sol p>code,.sol li>code,.sol td>code {
+  background:var(--bg);
+  padding:1px 5px;
+  border-radius:4px;
+  font-size:.8rem;
+}
+
+.sol table {
+  border-collapse:collapse;
+  margin:8px 0;
+  width:100%;
+}
+
+.sol th {
+  background:var(--card2);
+  padding:7px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+  color:var(--accent);
+}
+
+.sol td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+}
+
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol strong{color:var(--warn)}
+.cx-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:8px 0;
+}
+
+.cx-table th {
+  background:var(--card2);
+  color:var(--accent);
+  padding:6px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+}
+
+.cx-table td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+  text-align:center;
+}
+
+.code-block {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin:8px 0;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.8rem;
+  line-height:1.6;
+  overflow-x:auto;
+  white-space:pre;
+}
+
+.child-row {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:8px 0;
+  justify-content:center;
+}
+
+.child-card {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px;
+  text-align:center;
+  min-width:60px;
+}
+
+.child-card .emoji{font-size:1.3rem}
+.child-card .val {
+  font-size:.82rem;
+  font-weight:700;
+  margin-top:2px;
+}
+
+
+</style>
+</head>
+<body>
+<div class="title">Candy Distribution</div>
+<div class="subtitle"><span class="badge">Set/PQ Balancing</span> <span class="badge">Greedy</span> <span class="badge">VNOI Cup 2026</span> Luôn phục vụ bé ít hạnh phúc nhất</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Thuật toán</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Phân tích</div>
+</div>
+
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — Candy Distribution</div>
+<p>Có <b>N</b> bé, <b>M</b> viên kẹo. Mỗi viên kẹo có <code>loại c[j]</code> và <code>giá trị v[j]</code>.</p>
+<p>Mỗi bé nhận viên kẹo → <b>happiness += v[j]</b>. Nhưng nếu bé đã có kẹo cùng loại → <b>happiness += v[j] / 2</b>.</p>
+<p><b>Maximize</b> happiness tối thiểu trong N bé.</p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">N=3, M=6
+Kẹo: (1,10) (2,8) (1,6) (3,4) (2,3) (1,2)
+
+Phát tối ưu: Luôn cho bé ít happiness nhất
+→ Min happiness tối đa hóa!</div>
+</div>
+<canvas id="c_problem" width="700" height="200"></canvas>
+</div>
+
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🔍 Nhận xét</div>
+<p>Muốn <b>max(min happiness)</b> → phải <b>cân bằng</b>! Giống chia nước vào cốc — luôn rót vào cốc thấp nhất.</p>
+</div>
+<div class="why teacher"><b>Giảng viên:</b> "Sort kẹo giảm dần theo giá trị. Mỗi viên kẹo, dùng multiset/priority_queue để tìm bé có happiness thấp nhất → phát cho bé đó."</div>
+<div class="why key"><b>Tham lam:</b> Kẹo giá trị cao nhất phát trước (không lãng phí). Luôn phát cho bé ít happiness nhất (cân bằng). Nếu bé đã có cùng loại → v/2.</div>
+<canvas id="c_balance" width="700" height="220"></canvas>
+</div>
+
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">⚡ Thuật toán</div>
+<div class="code-block">1. Sort kẹo giảm dần theo v
+2. Dùng multiset chứa (happiness, set_of_types) cho mỗi bé
+3. Với mỗi viên kẹo (c, v):
+   a. Lấy bé có happiness min từ multiset
+   b. Nếu bé đã có loại c → bonus = v/2, else bonus = v
+   c. happiness += bonus
+   d. Thêm loại c vào set bé
+   e. Đưa bé lại vào multiset
+4. Ans = min happiness trong multiset</div>
+</div>
+<div class="why warn"><b>Lưu ý tie-breaking:</b> Khi nhiều bé cùng happiness, ưu tiên bé có ít loại hơn (nhận được full value thay vì v/2).</div>
+</div>
+
+<div class="phase-panel" id="ph3">
+<div class="p"><div class="pt">🔎 Trace tương tác</div></div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepCandy()">▶ Phát kẹo</button>
+<button class="btn sec" onclick="resetCandy()">↺ Reset</button>
+<span class="stat ok" id="candyResult"></span>
+</div>
+<canvas id="c_trace" width="700" height="280"></canvas>
+<div class="log" id="candyLog"><span class="log-e info">Kẹo sorted: (1,10),(2,8),(1,6),(3,4),(2,3),(1,2) — 3 bé</span></div>
+</div>
+
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 Phân tích</div>
+<table class="cx-table">
+<tr><th>Thành phần</th><th>Chi phí</th></tr>
+<tr><td>Sort kẹo</td><td>O(M log M)</td></tr>
+<tr><td>M lần extract-min + insert</td><td>O(M log N)</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(M log M + M log N)</b></td></tr>
+</table>
+</div>
+<div class="why insight"><b>Cấu trúc dữ liệu:</b> multiset (C++ STL) hoặc priority_queue đều OK. multiset dễ debug hơn vì có thể duyệt.</div>
+</div>
+</div>
+
+<div class="tc" id="tc1">
+<div class="p"><div class="pt">📝 Mã giả</div></div>
+<div class="pseudo">
+<div class="line"><span class="ln">1</span><span class="code"><b>function</b> candyDistribution(N, M, candies[]):</span></div>
+<div class="line"><span class="ln">2</span><span class="code">    sort(candies, by value DESC)  <span class="cmt">// kẹo ngon nhất trước</span></span></div>
+<div class="line"><span class="ln">3</span><span class="code">    </span></div>
+<div class="line hl"><span class="ln">4</span><span class="code">    <span class="cmt">// multiset: (happiness, child_id)</span></span></div>
+<div class="line"><span class="ln">5</span><span class="code">    pq = multiset{(0, 0), (0, 1), ..., (0, N-1)}</span></div>
+<div class="line"><span class="ln">6</span><span class="code">    types[i] = set()  <span class="cmt">// loại kẹo bé i đã có</span></span></div>
+<div class="line"><span class="ln">7</span><span class="code">    </span></div>
+<div class="line"><span class="ln">8</span><span class="code">    <b>for</b> each candy (c, v) in sorted:</span></div>
+<div class="line hl"><span class="ln">9</span><span class="code">        (h, id) = pq.extract_min()  <span class="cmt">// bé ít happy nhất</span></span></div>
+<div class="line"><span class="ln">10</span><span class="code">        </span></div>
+<div class="line"><span class="ln">11</span><span class="code">        <b>if</b> c in types[id]:  <span class="cmt">// đã có loại này</span></span></div>
+<div class="line"><span class="ln">12</span><span class="code">            h += v / 2  <span class="cmt">// chán rồi, giảm nửa</span></span></div>
+<div class="line"><span class="ln">13</span><span class="code">        <b>else</b>:</span></div>
+<div class="line"><span class="ln">14</span><span class="code">            h += v  <span class="cmt">// loại mới, full value!</span></span></div>
+<div class="line"><span class="ln">15</span><span class="code">            types[id].add(c)</span></div>
+<div class="line"><span class="ln">16</span><span class="code">        </span></div>
+<div class="line"><span class="ln">17</span><span class="code">        pq.insert((h, id))  <span class="cmt">// đưa lại vào PQ</span></span></div>
+<div class="line"><span class="ln">18</span><span class="code">    </span></div>
+<div class="line"><span class="ln">19</span><span class="code">    <b>return</b> pq.min().happiness</span></div>
+</div>
+</div>
+
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+
+<script>
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i))}
+function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i))}
+
+const candies=[{c:1,v:10},{c:2,v:8},{c:1,v:6},{c:3,v:4},{c:2,v:3},{c:1,v:2}];
+const N=3;
+let candyState=null;
+
+function drawProblem(){
+  const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('3 bé, 6 viên kẹo — Max(Min Happiness)',350,20);
+
+  // Children
+  const emojis=['👦','👧','🧒'];
+  for(let i=0;i<3;i++){
+    const x=100+i*200;
+    ctx.font='28px system-ui';ctx.fillText(emojis[i],x,65);
+    ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+    ctx.fillText('Bé '+i,x,90);
+    ctx.fillStyle='#e2e8f0';
+  }
+
+  // Candies
+  const colors=['#ec4899','#38bdf8','#a78bfa'];
+  ctx.fillStyle='#94a3b8';ctx.font='bold 11px system-ui';
+  ctx.fillText('Kẹo (sorted by value):',350,120);
+
+  for(let i=0;i<candies.length;i++){
+    const x=90+i*100;
+    ctx.fillStyle=colors[candies[i].c-1]+'88';
+    ctx.beginPath();ctx.roundRect(x-25,135,50,40,8);ctx.fill();
+    ctx.strokeStyle=colors[candies[i].c-1];ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 10px system-ui';
+    ctx.fillText('L'+candies[i].c+' v='+candies[i].v,x,160);
+  }
+}
+
+function drawBalance(){
+  const c=document.getElementById('c_balance'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Luôn rót vào cốc thấp nhất!',350,20);
+
+  // Draw 3 glasses with different levels
+  const levels=[10,8,6];
+  const maxH=120;
+  for(let i=0;i<3;i++){
+    const x=150+i*200,by=180;
+    const h=(levels[i]/12)*maxH;
+    // Glass
+    ctx.strokeStyle='#475569';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-25,50);ctx.lineTo(x-30,by);ctx.lineTo(x+30,by);ctx.lineTo(x+25,50);ctx.stroke();
+    // Water
+    ctx.fillStyle='rgba(52,211,153,.3)';
+    const wTop=by-h;
+    ctx.beginPath();ctx.moveTo(x-27+(27-25)*(by-wTop)/(by-50),wTop);
+    ctx.lineTo(x-30,by);ctx.lineTo(x+30,by);
+    ctx.lineTo(x+27-(27-25)*(by-wTop)/(by-50),wTop);ctx.fill();
+    // Label
+    ctx.fillStyle='#34d399';ctx.font='bold 11px system-ui';
+    ctx.fillText('h='+levels[i],x,wTop-8);
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
+    ctx.fillText('Bé '+i,x,by+16);
+  }
+
+  // Arrow pointing to lowest
+  ctx.fillStyle='#f59e0b';ctx.font='14px system-ui';
+  ctx.fillText('⬇️ Phát cho cốc thấp nhất',350,210);
+}
+
+// Trace
+function resetCandy(){
+  candyState={step:0,children:[{h:0,types:new Set()},{h:0,types:new Set()},{h:0,types:new Set()}],done:false};
+  document.getElementById('candyResult').textContent='';
+  document.getElementById('candyLog').innerHTML='<span class="log-e info">Bắt đầu: 3 bé đều happiness=0</span>';
+  drawTraceCanvas();
+}
+function stepCandy(){
+  if(!candyState)resetCandy();
+  if(candyState.done)return;
+  const s=candyState,log=document.getElementById('candyLog');
+  if(s.step>=candies.length){
+    s.done=true;
+    const minH=Math.min(...s.children.map(c=>c.h));
+    log.innerHTML+='<span class="log-e ok">✅ Min happiness = '+minH+'</span>';
+    document.getElementById('candyResult').textContent='Min = '+minH;
+    drawTraceCanvas();return;
+  }
+
+  const candy=candies[s.step];
+  // Find child with min happiness
+  let minIdx=0;
+  for(let i=1;i<N;i++){
+    if(s.children[i].h<s.children[minIdx].h)minIdx=i;
+    else if(s.children[i].h===s.children[minIdx].h&&s.children[i].types.size<s.children[minIdx].types.size)minIdx=i;
+  }
+
+  const child=s.children[minIdx];
+  let bonus;
+  if(child.types.has(candy.c)){
+    bonus=Math.floor(candy.v/2);
+    log.innerHTML+='<span class="log-e warn">Kẹo #'+s.step+' (L'+candy.c+',v='+candy.v+') → Bé '+minIdx+' (h='+child.h+', đã có L'+candy.c+') → +'+bonus+' (v/2)</span>';
+  }else{
+    bonus=candy.v;
+    child.types.add(candy.c);
+    log.innerHTML+='<span class="log-e ok">Kẹo #'+s.step+' (L'+candy.c+',v='+candy.v+') → Bé '+minIdx+' (h='+child.h+', loại mới!) → +'+bonus+'</span>';
+  }
+  child.h+=bonus;
+  s.step++;
+  log.scrollTop=log.scrollHeight;
+  drawTraceCanvas();
+}
+
+function drawTraceCanvas(){
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=280*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='280px';ctx.clearRect(0,0,700,280);
+  if(!candyState)return;
+  const s=candyState;
+
+  // Draw children bars
+  const maxH=Math.max(1,...s.children.map(c=>c.h));
+  const barW=120,gap=60,sx=(700-N*(barW+gap))/2;
+
+  for(let i=0;i<N;i++){
+    const x=sx+i*(barW+gap);
+    const h=maxH>0?(s.children[i].h/maxH)*160:0;
+    const y=220-h;
+
+    const isMin=!s.done&&s.children[i].h===Math.min(...s.children.map(c=>c.h));
+    ctx.fillStyle=isMin?'rgba(52,211,153,.4)':'rgba(56,189,248,.3)';
+    ctx.beginPath();ctx.roundRect(x,y,barW,h,6);ctx.fill();
+    if(isMin){ctx.strokeStyle='#34d399';ctx.lineWidth=2;ctx.stroke();}
+
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+    ctx.fillText('h='+s.children[i].h,x+barW/2,y-8);
+    ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+    ctx.fillText('Bé '+i,x+barW/2,238);
+
+    // Types owned
+    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';
+    const types=[...s.children[i].types].sort();
+    ctx.fillText('Loại: '+(types.length?types.map(t=>'L'+t).join(','):'—'),x+barW/2,255);
+
+    if(isMin&&!s.done){
+      ctx.fillStyle='#34d399';ctx.font='bold 10px system-ui';
+      ctx.fillText('← min',x+barW/2,270);
+    }
+  }
+
+  // Remaining candies
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='left';
+  const rem=candies.length-s.step;
+  ctx.fillText('Kẹo còn lại: '+rem,20,20);
+
+  if(s.step<candies.length){
+    const next=candies[s.step];
+    ctx.fillStyle='#ec4899';ctx.font='bold 11px system-ui';
+    ctx.fillText('Tiếp: (L'+next.c+', v='+next.v+')',20,38);
+  }
+}
+
+const solMd=`# Candy Distribution — Cân bằng hạnh phúc
+
+## Đề bài
+N bé, M kẹo (loại c, giá trị v). Phát kẹo để **max(min happiness)**. Nếu bé đã có loại c → bonus = v/2.
+
+## Nhận xét
+
+> 👨‍🏫 "Giống rót nước vào cốc — luôn rót vào cốc thấp nhất!"
+
+**Tham lam:**
+1. Sort kẹo giảm dần (kẹo ngon phát trước)
+2. Dùng multiset/PQ: luôn phát cho bé ít happiness nhất
+3. Check trùng loại → v/2
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<pair<int,int>> candy(m); // {value, type}
+    for (auto& [v, c] : candy) cin >> c >> v;
+    sort(candy.rbegin(), candy.rend()); // sort by value DESC
+
+    // {happiness, child_id}
+    set<pair<long long, int>> pq;
+    vector<set<int>> types(n);
+    for (int i = 0; i < n; i++) pq.insert({0, i});
+
+    for (auto [v, c] : candy) {
+        auto [h, id] = *pq.begin();
+        pq.erase(pq.begin());
+        if (types[id].count(c)) h += v / 2;
+        else { h += v; types[id].insert(c); }
+        pq.insert({h, id});
+    }
+    cout << pq.begin()->first;
+}
+\`\`\`
+
+## Độ phức tạp
+O(M log M + M log N)
+
+## Bài học
+- **Balance load**: Max(min) → luôn phục vụ nhỏ nhất
+- **PQ/Set**: Dùng để lấy min và update hiệu quả
+`;
+
+
+// ==================== Extra: Balance Visualizer ====================
+function drawBalanceVis(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Balance Strategy ━━━</span>';
+  log.innerHTML+='<span class="log-e info">Luôn cho kẹo cho trẻ có ÍT NHẤT → cân bằng</span>';
+  
+  const children=[0,0,0];
+  const candies=[3,1,2,3,1,2,1,3,2];
+  candies.forEach((c,step)=>{
+    const minIdx=children.indexOf(Math.min(...children));
+    children[minIdx]++;
+    log.innerHTML+='<span class="log-e ok">Step '+(step+1)+': candy type '+c+' → child '+minIdx+' (now has '+children[minIdx]+') | state=['+children.join(',')+']</span>';
+  });
+  const happiness=Math.min(...children);
+  log.innerHTML+='<span class="log-e ok">Final happiness = min('+children.join(',')+') = '+happiness+'</span>';
+}
+
+// ==================== Extra: Edge Cases ====================
+function testCandyEdgeCases(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Edge Cases ━━━</span>';
+  const cases=[
+    {desc:'1 child, 5 candies',M:1,candies:[1,2,3,1,2],expected:5},
+    {desc:'5 children, 1 candy',M:5,candies:[1],expected:0},
+    {desc:'Equal distribution',M:3,candies:[1,2,3,1,2,3],expected:2},
+  ];
+  cases.forEach(tc=>{
+    const counts=new Array(tc.M).fill(0);
+    tc.candies.forEach(()=>{
+      const minIdx=counts.indexOf(Math.min(...counts));
+      counts[minIdx]++;
+    });
+    const happiness=Math.min(...counts);
+    const ok=happiness===tc.expected;
+    log.innerHTML+='<span class="log-e '+(ok?'ok':'fail')+'">'+(ok?'✅':'❌')+' '+tc.desc+': happiness='+happiness+'</span>';
+  });
+}
+
+// ==================== Extra: Performance ====================
+function runBenchmark(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Performance ━━━</span>';
+  [100,1000,10000].forEach(n=>{
+    const M=5;
+    const counts=new Array(M).fill(0);
+    const t0=performance.now();
+    for(let i=0;i<n;i++){
+      let minIdx=0;
+      for(let j=1;j<M;j++)if(counts[j]<counts[minIdx])minIdx=j;
+      counts[minIdx]++;
+    }
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+n+', M='+M+': '+dt.toFixed(2)+'ms, happiness='+Math.min(...counts)+'</span>';
+  });
+}
+
+// ==================== Extra: Priority Queue Explanation ====================
+function explainPQ(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Why Priority Queue? ━━━</span>';
+  log.innerHTML+='<span class="log-e info">Naive: scan M children each time → O(N×M)</span>';
+  log.innerHTML+='<span class="log-e ok">PQ: extract-min O(logM), insert O(logM) → O(N×logM)</span>';
+  log.innerHTML+='<span class="log-e info">Set: same asymptotic, easier balance tracking</span>';
+  log.innerHTML+='<span class="log-e warn">For small M (like M≤100), naive is fine!</span>';
+  
+  // Comparison table
+  const approaches=[
+    {name:'Naive scan',time:'O(N×M)',space:'O(M)',impl:'Easy'},
+    {name:'Min-Heap',time:'O(N×logM)',space:'O(M)',impl:'Medium'},
+    {name:'Sorted Set',time:'O(N×logM)',space:'O(M)',impl:'Medium'},
+    {name:'Bucket sort',time:'O(N+M)',space:'O(N+M)',impl:'Hard'},
+  ];
+  approaches.forEach(a2=>{
+    log.innerHTML+='<span class="log-e info">'+a2.name+': '+a2.time+' | '+a2.space+' | '+a2.impl+'</span>';
+  });
+}
+
+window.onload=function(){
+  drawProblem();drawBalance();resetCandy();
+  if(typeof marked!=='undefined'){
+    marked.setOptions({breaks:true,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(solMd);
+    if(typeof hljs!=='undefined')document.querySelectorAll('.sol pre code').forEach(b=>hljs.highlightElement(b));
+  }
+};
+</script>
+</body>
+</html>

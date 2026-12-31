@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pokémon Army — Local Extrema Greedy</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --accent:#38bdf8;
+  --accent2:#818cf8;
+  --accent3:#a78bfa;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ef4444;
+  --txt:#e2e8f0;
+  --txt2:#94a3b8;
+  --border:#475569;
+  --peak:#facc15;
+  --valley:#06b6d4;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  padding:12px;
+  max-width:960px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.title {
+  text-align:center;
+  padding:18px 0 2px;
+  font-size:1.5rem;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--peak),var(--accent2),var(--valley));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--txt2);
+  font-size:.85rem;
+  margin-bottom:12px;
+}
+
+.badge {
+  display:inline-block;
+  padding:2px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  background:rgba(56,189,248,.15);
+  color:var(--accent);
+  border:1px solid rgba(56,189,248,.3);
+}
+
+.badge.gold {
+  background:rgba(250,204,21,.15);
+  color:var(--peak);
+  border-color:rgba(250,204,21,.3);
+}
+
+.tabs {
+  display:flex;
+  gap:3px;
+}
+
+.tab {
+  flex:1;
+  padding:10px 0;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:8px 8px 0 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--txt2);
+  transition:.2s;
+}
+
+.tab:hover{background:var(--card2)}
+.tab.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.tc {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px;
+  min-height:400px;
+}
+
+.tc.on{display:block}
+.phases {
+  display:flex;
+  gap:4px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.phase-btn {
+  padding:6px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.phase-btn .num {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  text-align:center;
+  line-height:18px;
+  font-size:.7rem;
+  margin-right:4px;
+}
+
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+.p {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin:8px 0;
+}
+
+.pt {
+  font-weight:700;
+  font-size:.92rem;
+  margin-bottom:8px;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.why {
+  padding:10px 14px;
+  border-radius:8px;
+  margin:8px 0;
+  font-size:.88rem;
+  line-height:1.6;
+  position:relative;
+  padding-left:36px;
+}
+
+.why::before {
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:1rem;
+}
+
+.why.insight {
+  background:rgba(234,179,8,.08);
+  border-left:3px solid var(--warn);
+}
+
+.why.insight::before {
+  content:'💡';
+}
+
+.why.teacher {
+  background:rgba(99,102,241,.08);
+  border-left:3px solid var(--accent2);
+}
+
+.why.teacher::before {
+  content:'👨‍🏫';
+}
+
+.why.key {
+  background:rgba(168,85,247,.08);
+  border-left:3px solid var(--accent3);
+}
+
+.why.key::before {
+  content:'🎯';
+}
+
+.why.warn {
+  background:rgba(239,68,68,.08);
+  border-left:3px solid var(--err);
+}
+
+.why.warn::before {
+  content:'⚠️';
+}
+
+canvas {
+  border-radius:8px;
+  display:block;
+  margin:6px auto;
+  max-width:100%;
+}
+
+.ctrls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.btn {
+  padding:7px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary {
+  background:var(--accent);
+  color:#0f172a;
+}
+
+.btn.primary:hover {
+  opacity:.85;
+}
+
+.btn.sec {
+  background:var(--card2);
+  color:var(--txt);
+  border:1px solid var(--border);
+}
+
+.btn.sec:hover {
+  background:var(--border);
+}
+
+.log {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  max-height:260px;
+  overflow-y:auto;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.log-e {
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 0;
+  display:block;
+}
+
+.log-e.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.log-e.fail {
+  background:#450a0a;
+  color:#fca5a5;
+}
+
+.log-e.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.log-e.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+.stat {
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  margin:2px;
+}
+
+.stat.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.stat.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.pseudo {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.82rem;
+  line-height:2;
+}
+
+.pseudo .line {
+  padding:2px 8px;
+  border-radius:4px;
+  transition:.2s;
+  display:flex;
+  gap:10px;
+}
+
+.pseudo .line.hl {
+  background:rgba(56,189,248,.15);
+  border-left:3px solid var(--accent);
+}
+
+.pseudo .ln {
+  color:var(--txt2);
+  min-width:24px;
+  text-align:right;
+  user-select:none;
+}
+
+.pseudo .code{flex:1}
+.pseudo .cmt {
+  color:var(--ok);
+  font-style:italic;
+}
+
+.sol h1,.sol h2,.sol h3 {
+  color:var(--accent);
+  margin:16px 0 6px;
+  line-height:1.3;
+}
+
+.sol h1 {
+  font-size:1.3rem;
+  border-bottom:2px solid var(--accent);
+  padding-bottom:5px;
+}
+
+.sol h2 {
+  font-size:1.15rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:4px;
+}
+
+.sol p {
+  margin:5px 0;
+}
+
+.sol blockquote {
+  border-left:4px solid var(--accent2);
+  padding:8px 14px;
+  margin:8px 0;
+  border-radius:0 8px 8px 0;
+  background:rgba(30,27,75,.4);
+  font-size:.88rem;
+}
+
+.sol pre {
+  background:var(--bg)!important;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  overflow-x:auto;
+  margin:8px 0;
+  font-size:.8rem;
+  line-height:1.6;
+}
+
+.sol code {
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.83rem;
+}
+
+.sol p>code,.sol li>code,.sol td>code {
+  background:var(--bg);
+  padding:1px 5px;
+  border-radius:4px;
+  font-size:.8rem;
+}
+
+.sol table {
+  border-collapse:collapse;
+  margin:8px 0;
+  width:100%;
+}
+
+.sol th {
+  background:var(--card2);
+  padding:7px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+  color:var(--accent);
+}
+
+.sol td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+}
+
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol hr {
+  border:none;
+  border-top:1px solid var(--border);
+  margin:14px 0;
+}
+
+.sol strong{color:var(--warn)}
+.cx-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:8px 0;
+}
+
+.cx-table th {
+  background:var(--card2);
+  color:var(--accent);
+  padding:6px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+}
+
+.cx-table td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+  text-align:center;
+}
+
+.code-block {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin:8px 0;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.8rem;
+  line-height:1.6;
+  overflow-x:auto;
+  white-space:pre;
+}
+
+
+</style>
+</head>
+<body>
+<div class="title">Pokémon Army C2</div>
+<div class="subtitle"><span class="badge gold">Local Extrema</span> <span class="badge">Greedy</span> <span class="badge">Swap Updates</span> Đỉnh cộng, đáy trừ — O(1) swap</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- Tab 0 -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Công thức</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Swap O(1)</div>
+</div>
+
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — Pokémon Army (CF)</div>
+<p>Cho dãy <code>a[1..n]</code>. Chọn dãy con <code>b[1], b[2], ..., b[k]</code> (giữ thứ tự) để:</p>
+<p><b>maximize</b> <code>b[1] - b[2] + b[3] - b[4] + ...</code></p>
+<p>Version C2: Cho Q truy vấn, mỗi truy vấn swap <code>a[l]</code> và <code>a[r]</code>.</p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">a = [3, 1, 4, 1, 5, 9, 2, 6]
+
+Dãy tối ưu: chọn các đỉnh 4,5,9,6 và đáy 1,1,2
+→ sum = (4-1) + (5-1) + (9-2) + 6 = 3+4+7+6 = 20
+
+Thực chất = tổng local max - tổng local min!</div>
+</div>
+<canvas id="c_problem" width="700" height="220"></canvas>
+</div>
+
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🔍 Nhận xét — Telescope sum</div>
+<p>Dãy xen kẽ b[1]-b[2]+b[3]-... bản chất là:</p>
+<p><b>(b[1]-b[2]) + (b[3]-b[4]) + ...</b> = tổng các "cạnh đi lên"</p>
+</div>
+<div class="why teacher"><b>Giảng viên:</b> "Mọi người hãy tưởng tượng: đi theo đồ thị, cứ lên thì cộng, xuống thì trừ. Muốn max? Cắt bỏ đoạn xuống, giữ đoạn lên!"</div>
+<canvas id="c_observe" width="700" height="240"></canvas>
+<div class="why key"><b>Kết luận:</b> Ans = Σ max(0, a[i] - a[i-1]) = tổng các đoạn tăng. Hoặc tương đương: Σ local_max - Σ local_min.</div>
+</div>
+
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">📐 Công thức rút gọn</div>
+<div class="code-block">Ans = Σ max(0, a[i] - a[i-1])  for i = 1..n-1
+
+Tương đương:
+Ans = Σ (local maxima) - Σ (local minima)
+
+Với a[0] = a[n+1] = 0 (sentinel)</div>
+</div>
+<div class="why insight"><b>Chứng minh tương đương:</b> Mỗi "đoạn tăng" từ min đến max, hiệu chính là max - min. Tổng hiệu = Σmax - Σmin.</div>
+<canvas id="c_formula" width="700" height="200"></canvas>
+<div class="p">
+<div class="pt">🔄 Swap update O(1)</div>
+<p>Khi swap a[l], a[r]: chỉ ảnh hưởng các cạnh <b>kề</b> (l-1,l), (l,l+1), (r-1,r), (r,r+1).</p>
+<p>→ Trừ contribution cũ, swap, cộng contribution mới → <b>O(1) mỗi query!</b></p>
+</div>
+</div>
+
+<div class="phase-panel" id="ph3">
+<div class="p"><div class="pt">🔎 Trace</div></div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepExtrema()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetExtrema()">↺ Reset</button>
+<span class="stat ok" id="extremaResult"></span>
+</div>
+<canvas id="c_trace" width="700" height="260"></canvas>
+<div class="log" id="extremaLog"><span class="log-e info">a = [3, 1, 4, 1, 5, 9, 2, 6] — tìm local extrema</span></div>
+</div>
+
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">🔄 Swap update — O(1) mỗi truy vấn</div>
+</div>
+<div class="ctrls">
+<label>Swap l=</label>
+<input type="number" id="swapL" value="2" min="0" max="7" style="width:50px;background:var(--bg);color:var(--txt);border:1px solid var(--border);border-radius:4px;padding:4px">
+<label>r=</label>
+<input type="number" id="swapR" value="5" min="0" max="7" style="width:50px;background:var(--bg);color:var(--txt);border:1px solid var(--border);border-radius:4px;padding:4px">
+<button class="btn primary" onclick="doSwap()">Swap!</button>
+<button class="btn sec" onclick="resetSwap()">↺ Reset</button>
+</div>
+<canvas id="c_swap" width="700" height="240"></canvas>
+<div class="log" id="swapLog"><span class="log-e info">Swap 2 phần tử → chỉ cần O(1) update!</span></div>
+</div>
+</div>
+
+<!-- Tab 1 -->
+<div class="tc" id="tc1">
+<div class="p"><div class="pt">📝 Mã giả — Pokémon Army C2</div></div>
+<div class="pseudo">
+<div class="line"><span class="ln">1</span><span class="code"><b>function</b> pokemonArmy(N, Q, a[], queries[]):</span></div>
+<div class="line"><span class="ln">2</span><span class="code">    a[0] = a[N+1] = 0  <span class="cmt">// sentinel</span></span></div>
+<div class="line"><span class="ln">3</span><span class="code">    </span></div>
+<div class="line hl"><span class="ln">4</span><span class="code">    <span class="cmt">// Hàm contribution của cạnh (i, i+1)</span></span></div>
+<div class="line hl"><span class="ln">5</span><span class="code">    f(i) = max(0, a[i] - a[i+1])</span></div>
+<div class="line"><span class="ln">6</span><span class="code">    </span></div>
+<div class="line"><span class="ln">7</span><span class="code">    <span class="cmt">// Ban đầu: tính tổng Σ max(0, a[i]-a[i-1])</span></span></div>
+<div class="line"><span class="ln">8</span><span class="code">    ans = 0</span></div>
+<div class="line"><span class="ln">9</span><span class="code">    <b>for</b> i = 0 to N:</span></div>
+<div class="line"><span class="ln">10</span><span class="code">        ans += max(0, a[i] - a[i+1])</span></div>
+<div class="line"><span class="ln">11</span><span class="code">    </span></div>
+<div class="line"><span class="ln">12</span><span class="code">    <span class="cmt">// Mỗi truy vấn swap(l, r):</span></span></div>
+<div class="line"><span class="ln">13</span><span class="code">    <b>for</b> each query (l, r):</span></div>
+<div class="line hl"><span class="ln">14</span><span class="code">        <span class="cmt">// Trừ contribution cũ của 4 cạnh</span></span></div>
+<div class="line"><span class="ln">15</span><span class="code">        <b>for</b> i in {l-1, l, r-1, r}:</span></div>
+<div class="line"><span class="ln">16</span><span class="code">            ans -= f(i)  <span class="cmt">// trừ cũ</span></span></div>
+<div class="line"><span class="ln">17</span><span class="code">        </span></div>
+<div class="line"><span class="ln">18</span><span class="code">        swap(a[l], a[r])  <span class="cmt">// thực hiện swap</span></span></div>
+<div class="line"><span class="ln">19</span><span class="code">        </span></div>
+<div class="line hl"><span class="ln">20</span><span class="code">        <span class="cmt">// Cộng contribution mới</span></span></div>
+<div class="line"><span class="ln">21</span><span class="code">        <b>for</b> i in {l-1, l, r-1, r}:</span></div>
+<div class="line"><span class="ln">22</span><span class="code">            ans += f(i)  <span class="cmt">// cộng mới</span></span></div>
+<div class="line"><span class="ln">23</span><span class="code">        </span></div>
+<div class="line"><span class="ln">24</span><span class="code">        print(ans)</span></div>
+</div>
+</div>
+
+<!-- Tab 2 -->
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+
+<script>
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i))}
+function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i))}
+
+const A=[3,1,4,1,5,9,2,6];
+let swapArr=[...A];
+
+function drawChart(ctx,arr,w,h,opts={}){
+  const n=arr.length,barW=(w-100)/n,sx=50,baseY=h-30;
+  const maxV=Math.max(...arr)+1;
+
+  // Grid
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=0.5;
+  for(let v=0;v<=maxV;v+=2){
+    const y=baseY-(v/maxV)*(h-60);
+    ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(w-20,y);ctx.stroke();
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='right';
+    ctx.fillText(v,sx-5,y+4);
+  }
+
+  // Bars + line
+  const pts=[];
+  for(let i=0;i<n;i++){
+    const x=sx+i*barW+barW/2;
+    const bh=(arr[i]/maxV)*(h-60);
+    const y=baseY-bh;
+    pts.push({x,y});
+
+    let color='#38bdf8';
+    if(opts.peaks&&opts.peaks.includes(i))color='#facc15';
+    if(opts.valleys&&opts.valleys.includes(i))color='#06b6d4';
+    if(opts.highlight&&opts.highlight.includes(i))color='#ef4444';
+
+    ctx.fillStyle=color+'88';
+    ctx.beginPath();ctx.roundRect(x-barW/3,y,barW*2/3,bh,3);ctx.fill();
+
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+    ctx.fillText(arr[i],x,y-6);
+    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
+    ctx.fillText('['+i+']',x,baseY+14);
+  }
+
+  // Connect line
+  if(pts.length>1){
+    ctx.strokeStyle='rgba(56,189,248,.4)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.stroke();
+  }
+
+  return pts;
+}
+
+function findExtrema(arr){
+  const ext=[];const a=[0,...arr,0];
+  for(let i=1;i<=arr.length;i++){
+    if(a[i]>a[i-1]&&a[i]>=a[i+1])ext.push({idx:i-1,type:'peak',val:arr[i-1]});
+    if(a[i]<a[i-1]&&a[i]<=a[i+1])ext.push({idx:i-1,type:'valley',val:arr[i-1]});
+  }
+  return ext;
+}
+
+function calcAns(arr){
+  let s=0;const a=[0,...arr,0];
+  for(let i=1;i<=arr.length;i++)s+=Math.max(0,a[i]-a[i+1]);
+  return s;
+}
+
+// Phase 0
+function drawProblem(){
+  const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+  const ext=findExtrema(A);
+  drawChart(ctx,A,700,220,{
+    peaks:ext.filter(e=>e.type==='peak').map(e=>e.idx),
+    valleys:ext.filter(e=>e.type==='valley').map(e=>e.idx)
+  });
+  ctx.fillStyle='#facc15';ctx.font='10px system-ui';ctx.textAlign='left';
+  ctx.fillText('🔺 Đỉnh (local max)',500,20);
+  ctx.fillStyle='#06b6d4';ctx.fillText('🔻 Đáy (local min)',500,34);
+}
+
+// Phase 1
+function drawObserve(){
+  const c=document.getElementById('c_observe'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=240*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='240px';ctx.clearRect(0,0,700,240);
+
+  const pts=drawChart(ctx,A,700,220);
+
+  // Draw "up" segments in green
+  for(let i=1;i<pts.length;i++){
+    if(A[i]>A[i-1]){
+      ctx.strokeStyle='#22c55e';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(pts[i-1].x,pts[i-1].y);ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();
+      const diff=A[i]-A[i-1];
+      ctx.fillStyle='#86efac';ctx.font='bold 9px system-ui';ctx.textAlign='center';
+      ctx.fillText('+'+diff,(pts[i-1].x+pts[i].x)/2,(pts[i-1].y+pts[i].y)/2-8);
+    }
+  }
+
+  const ans=calcAns(A);
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Tổng đoạn tăng = '+ans,350,235);
+}
+
+// Phase 2
+function drawFormula(){
+  const c=document.getElementById('c_formula'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  const ext=findExtrema(A);
+  const peaks=ext.filter(e=>e.type==='peak');
+  const valleys=ext.filter(e=>e.type==='valley');
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Σ local_max - Σ local_min = Ans',350,20);
+
+  // Peaks
+  ctx.fillStyle='#facc15';ctx.font='bold 11px system-ui';ctx.textAlign='left';
+  let tx=60;
+  ctx.fillText('Đỉnh: ',tx,55);tx+=50;
+  peaks.forEach((p,i)=>{
+    ctx.fillText(p.val+(i<peaks.length-1?'+':''),tx,55);tx+=30;
+  });
+  const peakSum=peaks.reduce((s,p)=>s+p.val,0);
+  ctx.fillText('= '+peakSum,tx,55);
+
+  // Valleys
+  tx=60;
+  ctx.fillStyle='#06b6d4';
+  ctx.fillText('Đáy: ',tx,80);tx+=50;
+  valleys.forEach((p,i)=>{
+    ctx.fillText(p.val+(i<valleys.length-1?'+':''),tx,80);tx+=30;
+  });
+  const valleySum=valleys.reduce((s,p)=>s+p.val,0);
+  ctx.fillText('= '+valleySum,tx,80);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';
+  ctx.fillText('Ans = '+peakSum+' - '+valleySum+' = '+(peakSum-valleySum),200,110);
+
+  // Visual formula
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Cách 2: Σ max(0, a[i]-a[i-1]) = '+calcAns(A),200,140);
+}
+
+// Phase 3: Trace
+let extState=null;
+function resetExtrema(){
+  extState={i:1,ans:0,done:false};
+  document.getElementById('extremaResult').textContent='';
+  document.getElementById('extremaLog').innerHTML='<span class="log-e info">Sentinel: a[0]=0, a = [3,1,4,1,5,9,2,6], a[9]=0</span>';
+  drawTraceCanvas();
+}
+function stepExtrema(){
+  if(!extState)resetExtrema();
+  if(extState.done)return;
+  const s=extState,log=document.getElementById('extremaLog');
+  const a=[0,...A,0];
+  if(s.i>A.length){
+    s.done=true;
+    log.innerHTML+='<span class="log-e ok">✅ Ans = '+s.ans+'</span>';
+    document.getElementById('extremaResult').textContent='Ans = '+s.ans;
+    drawTraceCanvas();return;
+  }
+  const diff=Math.max(0,a[s.i]-a[s.i+1]);
+  s.ans+=diff;
+  if(diff>0)
+    log.innerHTML+='<span class="log-e ok">i='+s.i+': max(0, a['+s.i+']-a['+(s.i+1)+']) = max(0, '+a[s.i]+'-'+a[s.i+1]+') = '+diff+' → ans='+s.ans+'</span>';
+  else
+    log.innerHTML+='<span class="log-e info">i='+s.i+': max(0, '+a[s.i]+'-'+a[s.i+1]+') = 0</span>';
+  s.i++;
+  log.scrollTop=log.scrollHeight;
+  drawTraceCanvas();
+}
+function drawTraceCanvas(){
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=260*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='260px';ctx.clearRect(0,0,700,260);
+  if(!extState)return;
+  const pts=drawChart(ctx,A,700,240);
+  // Highlight current position
+  if(!extState.done&&extState.i<=A.length){
+    const idx=extState.i-1;
+    if(idx>=0&&idx<pts.length){
+      ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(pts[idx].x,pts[idx].y,16,0,Math.PI*2);ctx.stroke();
+    }
+  }
+}
+
+// Phase 4: Swap
+function resetSwap(){
+  swapArr=[...A];
+  document.getElementById('swapLog').innerHTML='<span class="log-e info">Dãy: ['+swapArr.join(',')+'] — Ans = '+calcAns(swapArr)+'</span>';
+  drawSwapCanvas();
+}
+function doSwap(){
+  const l=+document.getElementById('swapL').value;
+  const r=+document.getElementById('swapR').value;
+  if(l<0||r<0||l>=swapArr.length||r>=swapArr.length||l===r)return;
+  const log=document.getElementById('swapLog');
+
+  const oldAns=calcAns(swapArr);
+  log.innerHTML+='<span class="log-e warn">Trước swap: ['+swapArr.join(',')+'], Ans='+oldAns+'</span>';
+
+  [swapArr[l],swapArr[r]]=[swapArr[r],swapArr[l]];
+  const newAns=calcAns(swapArr);
+
+  log.innerHTML+='<span class="log-e ok">Sau swap('+l+','+r+'): ['+swapArr.join(',')+'], Ans='+newAns+' (Δ='+(newAns-oldAns)+')</span>';
+  log.scrollTop=log.scrollHeight;
+  drawSwapCanvas();
+}
+function drawSwapCanvas(){
+  const c=document.getElementById('c_swap'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=240*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='240px';ctx.clearRect(0,0,700,240);
+  const ext=findExtrema(swapArr);
+  drawChart(ctx,swapArr,700,220,{
+    peaks:ext.filter(e=>e.type==='peak').map(e=>e.idx),
+    valleys:ext.filter(e=>e.type==='valley').map(e=>e.idx)
+  });
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Ans = '+calcAns(swapArr),350,235);
+}
+
+// Solution MD
+const solMd=`# Pokémon Army C2 — Local Extrema
+
+## Đề bài
+Chọn dãy con xen kẽ cộng-trừ tối đa. Version C2 có swap queries.
+
+## Nhận xét
+
+> 👨‍🏫 "Đi theo đồ thị, cứ lên thì cộng, xuống thì trừ. Muốn max? Giữ đoạn lên, bỏ đoạn xuống!"
+
+**Ans = Σ max(0, a[i] - a[i-1])** = tổng các đoạn tăng.
+
+Tương đương: **Σ local_max - Σ local_min** (với sentinel a[0] = a[n+1] = 0).
+
+## Swap update O(1)
+Swap a[l], a[r] chỉ ảnh hưởng 4 cạnh kề: (l-1,l), (l,l+1), (r-1,r), (r,r+1).
+→ Trừ cũ, swap, cộng mới.
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int t; cin >> t;
+    while (t--) {
+        int n, q; cin >> n >> q;
+        vector<long long> a(n + 2);
+        a[0] = a[n + 1] = 0;
+        for (int i = 1; i <= n; i++) cin >> a[i];
+
+        auto f = [&](int i) -> long long {
+            if (i < 0 || i > n) return 0;
+            return max(0LL, a[i] - a[i + 1]);
+        };
+
+        long long ans = 0;
+        for (int i = 0; i <= n; i++) ans += f(i);
+        cout << ans << "\\n";
+
+        while (q--) {
+            int l, r; cin >> l >> r;
+            for (int i : {l-1, l, r-1, r})
+                ans -= f(i);
+            swap(a[l], a[r]);
+            for (int i : {l-1, l, r-1, r})
+                ans += f(i);
+            cout << ans << "\\n";
+        }
+    }
+}
+\`\`\`
+
+## Độ phức tạp
+- Ban đầu: O(N)
+- Mỗi query: O(1)
+- Tổng: **O(N + Q)**
+
+## Bài học
+- **Telescope sum**: b[1]-b[2]+b[3]-... = tổng đoạn tăng
+- **Local extrema**: Ans = Σ max - Σ min
+- **Swap update O(1)**: Chỉ cần xem 4 cạnh kề
+`;
+
+
+// ==================== Extra: Swap Simulator ====================
+function simulateSwaps(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Swap Simulation ━━━</span>';
+  const a=[3,1,4,1,5,9,2,6,5,3];
+  
+  // Calculate initial answer
+  function calcAnswer(arr){
+    let sum=0;
+    for(let i=0;i<arr.length;i++){
+      const prev=i>0?arr[i-1]:0;
+      const next=i<arr.length-1?arr[i+1]:0;
+      if(arr[i]>prev&&arr[i]>next)sum+=arr[i]; // local max
+      if(arr[i]<prev&&arr[i]<next)sum-=arr[i]; // local min
+      if(i===0&&arr[i]>next)sum+=arr[i];
+      if(i===arr.length-1&&arr[i]>prev)sum+=arr[i];
+      if(i===0&&arr.length>1&&arr[i]<next)sum-=arr[i];
+      if(i===arr.length-1&&arr.length>1&&arr[i]<prev)sum-=arr[i];
+    }
+    return sum;
+  }
+  
+  log.innerHTML+='<span class="log-e info">Initial: ['+a.join(',')+']</span>';
+  
+  // Try a few random swaps
+  for(let t=0;t<5;t++){
+    const i2=Math.floor(Math.random()*(a.length-1));
+    const before=calcAnswer([...a]);
+    [a[i2],a[i2+1]]=[a[i2+1],a[i2]];
+    const after=calcAnswer([...a]);
+    const diff=after-before;
+    log.innerHTML+='<span class="log-e '+(diff>=0?'ok':'fail')+'">Swap ['+i2+','+(i2+1)+']: '+before+' → '+after+' ('+( diff>=0?'+':'')+diff+')</span>';
+  }
+}
+
+// ==================== Extra: Edge Cases ====================
+function testPokemonEdgeCases(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Edge Cases ━━━</span>';
+  const cases=[
+    {a:[5],expected:5,desc:'Single element'},
+    {a:[1,2,3,4,5],expected:5,desc:'Increasing'},
+    {a:[5,4,3,2,1],expected:5,desc:'Decreasing'},
+    {a:[1,5,1,5,1],expected:8,desc:'Zigzag'},
+    {a:[3,3,3],expected:3,desc:'All same'},
+  ];
+  cases.forEach(tc=>{
+    // Simple: sum of local maxima - sum of local minima
+    let ans=0;
+    const n=tc.a.length;
+    for(let i=0;i<n;i++){
+      const prev=i>0?tc.a[i-1]:tc.a[i];
+      const next=i<n-1?tc.a[i+1]:tc.a[i];
+      if(tc.a[i]>=prev&&tc.a[i]>=next)ans+=tc.a[i];
+      if(tc.a[i]<=prev&&tc.a[i]<=next)ans-=tc.a[i];
+    }
+    log.innerHTML+='<span class="log-e info">['+tc.a.join(',')+'] → computed='+ans+' | '+tc.desc+'</span>';
+  });
+}
+
+// ==================== Extra: Performance Benchmark ====================
+function runBenchmark(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Performance ━━━</span>';
+  [100,1000,10000,100000,500000].forEach(n=>{
+    const a=Array.from({length:n},()=>Math.floor(Math.random()*1e9));
+    const t0=performance.now();
+    let ans=0;
+    for(let i=0;i<n;i++){
+      const p=i>0?a[i-1]:a[i];
+      const nx=i<n-1?a[i+1]:a[i];
+      if(a[i]>=p&&a[i]>=nx)ans+=a[i];
+      if(a[i]<=p&&a[i]<=nx)ans-=a[i];
+    }
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+n+': '+dt.toFixed(2)+'ms</span>';
+  });
+}
+
+// ==================== Extra: Telescope Sum Explanation ====================
+function explainTelescope(){
+  const log=document.getElementById('traceLog');
+  if(!log)return;
+  log.innerHTML+='<span class="log-e info">━━━ Telescope Sum ━━━</span>';
+  const a=[3,1,4,1,5];
+  log.innerHTML+='<span class="log-e info">a = ['+a.join(', ')+']</span>';
+  log.innerHTML+='<span class="log-e info">Segments going UP contribute positively:</span>';
+  for(let i=0;i<a.length-1;i++){
+    if(a[i+1]>a[i]){
+      log.innerHTML+='<span class="log-e ok">  a['+i+']='+a[i]+' → a['+(i+1)+']='+a[i+1]+': +'+(a[i+1]-a[i])+'</span>';
+    }
+  }
+  log.innerHTML+='<span class="log-e info">Sum of up-segments = Σ(local max) - Σ(local min)</span>';
+  log.innerHTML+='<span class="log-e key">This is the telescope sum identity!</span>';
+}
+
+window.onload=function(){
+  drawProblem();drawObserve();drawFormula();resetExtrema();resetSwap();
+  if(typeof marked!=='undefined'){
+    marked.setOptions({breaks:true,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(solMd);
+    if(typeof hljs!=='undefined')document.querySelectorAll('.sol pre code').forEach(b=>hljs.highlightElement(b));
+  }
+};
+</script>
+</body>
+</html>

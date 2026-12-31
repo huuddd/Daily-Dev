@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Chia Kẹo — Greedy Sort + Color Constraint</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --accent:#38bdf8;
+  --accent2:#818cf8;
+  --accent3:#a78bfa;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ef4444;
+  --txt:#e2e8f0;
+  --txt2:#94a3b8;
+  --border:#475569;
+  --candy:#ec4899;
+  --limit:#f97316;
+  --taken:#34d399;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  padding:12px;
+  max-width:960px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.title {
+  text-align:center;
+  padding:18px 0 2px;
+  font-size:1.5rem;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--candy),var(--accent2),var(--accent));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--txt2);
+  font-size:.85rem;
+  margin-bottom:12px;
+}
+
+.badge {
+  display:inline-block;
+  padding:2px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  background:rgba(236,72,153,.15);
+  color:var(--candy);
+  border:1px solid rgba(236,72,153,.3);
+}
+
+.badge.orange {
+  background:rgba(249,115,22,.15);
+  color:var(--limit);
+  border-color:rgba(249,115,22,.3);
+}
+
+/* ==================== Tabs ==================== */
+.tabs {
+  display:flex;
+  gap:3px;
+}
+
+.tab {
+  flex:1;
+  padding:10px 0;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:8px 8px 0 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--txt2);
+  transition:.2s;
+}
+
+.tab:hover{background:var(--card2)}
+.tab.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.tc {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px;
+  min-height:400px;
+}
+
+.tc.on{display:block}
+/* ==================== Phases ==================== */
+.phases {
+  display:flex;
+  gap:4px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.phase-btn {
+  padding:6px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.phase-btn .num {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  text-align:center;
+  line-height:18px;
+  font-size:.7rem;
+  margin-right:4px;
+}
+
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+/* ==================== Panels ==================== */
+.p {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin:8px 0;
+}
+
+.pt {
+  font-weight:700;
+  font-size:.92rem;
+  margin-bottom:8px;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.why {
+  padding:10px 14px;
+  border-radius:8px;
+  margin:8px 0;
+  font-size:.88rem;
+  line-height:1.6;
+  position:relative;
+  padding-left:36px;
+}
+
+.why::before {
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:1rem;
+}
+
+.why.insight {
+  background:rgba(234,179,8,.08);
+  border-left:3px solid var(--warn);
+}
+
+.why.insight::before {
+  content:'💡';
+}
+
+.why.teacher {
+  background:rgba(99,102,241,.08);
+  border-left:3px solid var(--accent2);
+}
+
+.why.teacher::before {
+  content:'👨‍🏫';
+}
+
+.why.key {
+  background:rgba(168,85,247,.08);
+  border-left:3px solid var(--accent3);
+}
+
+.why.key::before {
+  content:'🎯';
+}
+
+.why.warn {
+  background:rgba(239,68,68,.08);
+  border-left:3px solid var(--err);
+}
+
+.why.warn::before {
+  content:'⚠️';
+}
+
+/* ==================== Canvas & Controls ==================== */
+canvas {
+  border-radius:8px;
+  display:block;
+  margin:6px auto;
+  max-width:100%;
+}
+
+.ctrls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.btn {
+  padding:7px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary {
+  background:var(--accent);
+  color:#0f172a;
+}
+
+.btn.primary:hover {
+  opacity:.85;
+}
+
+.btn.sec {
+  background:var(--card2);
+  color:var(--txt);
+  border:1px solid var(--border);
+}
+
+.btn.sec:hover {
+  background:var(--border);
+}
+
+.btn:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+label {
+  font-size:.82rem;
+  color:var(--txt2);
+}
+
+select,input[type=number] {
+  background:var(--bg);
+  color:var(--txt);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:4px 8px;
+  font-size:.82rem;
+}
+
+input[type=number]{width:50px}
+/* ==================== Log ==================== */
+.log {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  max-height:260px;
+  overflow-y:auto;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.log-e {
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 0;
+  display:block;
+}
+
+.log-e.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.log-e.fail {
+  background:#450a0a;
+  color:#fca5a5;
+}
+
+.log-e.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.log-e.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+.stat {
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  margin:2px;
+}
+
+.stat.ok {
+  background:#052e16;
+  color:#86efac;
+}
+
+.stat.info {
+  background:#172554;
+  color:#93c5fd;
+}
+
+.stat.warn {
+  background:#422006;
+  color:#fcd34d;
+}
+
+/* ==================== Pseudo ==================== */
+.pseudo {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.82rem;
+  line-height:2;
+}
+
+.pseudo .line {
+  padding:2px 8px;
+  border-radius:4px;
+  transition:.2s;
+  display:flex;
+  gap:10px;
+}
+
+.pseudo .line:hover{background:rgba(56,189,248,.05)}
+.pseudo .line.hl {
+  background:rgba(56,189,248,.15);
+  border-left:3px solid var(--accent);
+}
+
+.pseudo .ln {
+  color:var(--txt2);
+  min-width:24px;
+  text-align:right;
+  user-select:none;
+}
+
+.pseudo .code{flex:1}
+.pseudo .cmt {
+  color:var(--ok);
+  font-style:italic;
+}
+
+/* ==================== Solution ==================== */
+.sol h1,.sol h2,.sol h3,.sol h4 {
+  color:var(--accent);
+  margin:16px 0 6px;
+  line-height:1.3;
+}
+
+.sol h1 {
+  font-size:1.3rem;
+  border-bottom:2px solid var(--accent);
+  padding-bottom:5px;
+}
+
+.sol h2 {
+  font-size:1.15rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:4px;
+}
+
+.sol h3 {
+  font-size:1rem;
+}
+
+.sol h4 {
+  font-size:.92rem;
+  color:var(--accent2);
+}
+
+.sol p{margin:5px 0}
+.sol blockquote {
+  border-left:4px solid var(--accent2);
+  padding:8px 14px;
+  margin:8px 0;
+  border-radius:0 8px 8px 0;
+  background:rgba(30,27,75,.4);
+  font-size:.88rem;
+}
+
+.sol blockquote p{margin:2px 0}
+.sol pre {
+  background:var(--bg)!important;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  overflow-x:auto;
+  margin:8px 0;
+  font-size:.8rem;
+  line-height:1.6;
+}
+
+.sol code {
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.83rem;
+}
+
+.sol p>code,.sol li>code,.sol td>code {
+  background:var(--bg);
+  padding:1px 5px;
+  border-radius:4px;
+  font-size:.8rem;
+}
+
+.sol table {
+  border-collapse:collapse;
+  margin:8px 0;
+  width:100%;
+}
+
+.sol th {
+  background:var(--card2);
+  padding:7px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+  color:var(--accent);
+}
+
+.sol td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.83rem;
+}
+
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol hr {
+  border:none;
+  border-top:1px solid var(--border);
+  margin:14px 0;
+}
+
+.sol strong{color:var(--warn)}
+/* ==================== Misc ==================== */
+.cx-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:8px 0;
+}
+
+.cx-table th {
+  background:var(--card2);
+  color:var(--accent);
+  padding:6px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+}
+
+.cx-table td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+  text-align:center;
+}
+
+.code-block {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin:8px 0;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.8rem;
+  line-height:1.6;
+  overflow-x:auto;
+  white-space:pre;
+}
+
+.candy-grid {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:8px 0;
+}
+
+.candy-item {
+  padding:5px 10px;
+  border-radius:6px;
+  font-size:.78rem;
+  font-weight:600;
+  border:2px solid;
+  text-align:center;
+  min-width:60px;
+}
+
+
+</style>
+</head>
+<body>
+<div class="title">Chia Kẹo</div>
+<div class="subtitle"><span class="badge">Greedy</span> <span class="badge orange">Color Constraint</span> Sort giá trị giảm — ràng buộc cnt[màu] ≤ K</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- ==================== Tab 0: Simulation ==================== -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Thuật toán</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Phân tích</div>
+</div>
+
+<!-- Phase 0: Đề bài -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — Chia Kẹo</div>
+<p>Có <code>N</code> viên kẹo, mỗi viên có <b>giá trị</b> <code>v[i]</code> và <b>màu</b> <code>c[i]</code>.</p>
+<p>Chọn kẹo sao cho <b>không quá K viên cùng màu</b>. Tối đa hóa <b>tổng giá trị</b>.</p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">N=7, K=2
+Kẹo: (v=10,c=🔴) (v=8,c=🔵) (v=7,c=🔴) (v=6,c=🔴) (v=5,c=🟢) (v=3,c=🔵) (v=1,c=🔴)
+
+Sort theo v giảm: 10🔴  8🔵  7🔴  6🔴  5🟢  3🔵  1🔴
+Lấy: 10🔴 ✅ (cnt🔴=1)
+      8🔵  ✅ (cnt🔵=1)
+      7🔴  ✅ (cnt🔴=2)
+      6🔴  ❌ (cnt🔴 sẽ = 3 > K=2!)
+      5🟢  ✅ (cnt🟢=1)
+      3🔵  ✅ (cnt🔵=2)
+      1🔴  ❌ (cnt🔴 đã = 2)
+
+Tổng = 10 + 8 + 7 + 5 + 3 = 33</div>
+</div>
+<canvas id="c_problem" width="700" height="220"></canvas>
+<div class="why teacher"><b>Giảng viên:</b> "Greedy kinh điển: sort theo tiêu chí tối ưu (giá trị), duyệt và lấy nếu thỏa ràng buộc (không quá K cùng màu)."</div>
+</div>
+
+<!-- Phase 1: Nhận xét -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🔍 Nhận xét — Tại sao Greedy đúng?</div>
+<p>Sort giá trị giảm dần. Duyệt từ trái sang, nếu còn chỗ cho màu đó → lấy.</p>
+</div>
+<div class="why insight"><b>Chứng minh:</b> Giả sử có lời giải tối ưu OPT bỏ kẹo i (giá trị cao) nhưng lấy kẹo j (giá trị thấp hơn, cùng màu). Thay j bằng i: tổng tăng, ràng buộc không đổi → OPT không tối ưu (mâu thuẫn).</div>
+<canvas id="c_proof" width="700" height="220"></canvas>
+<div class="why key"><b>Kết luận:</b> Luôn ưu tiên kẹo ngon nhất, chỉ bỏ khi vi phạm giới hạn màu.</div>
+<div class="p">
+<div class="pt">📊 So sánh chiến lược</div>
+<table class="cx-table">
+<tr><th>Chiến lược</th><th>Mô tả</th><th>Đánh giá</th></tr>
+<tr><td>Sort giá trị ↓</td><td>Lấy kẹo ngon nhất trước</td><td style="color:var(--ok)">✅ Tối ưu</td></tr>
+<tr><td>Sort theo màu</td><td>Nhóm cùng màu rồi lấy K cao nhất</td><td style="color:var(--warn)">🟡 Cũng đúng nhưng phức tạp hơn</td></tr>
+<tr><td>Random</td><td>Chọn ngẫu nhiên</td><td style="color:var(--err)">❌ Không tối ưu</td></tr>
+</table>
+</div>
+</div>
+
+<!-- Phase 2: Thuật toán -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">⚡ Thuật toán chi tiết</div>
+<div class="code-block">1. Sort kẹo theo giá trị giảm dần
+2. Khởi tạo cnt[color] = 0 cho mọi màu
+3. total = 0
+4. for each candy (v, c) in sorted order:
+     if cnt[c] < K:
+       cnt[c] += 1
+       total += v
+5. return total</div>
+</div>
+<div class="why warn"><b>Edge case:</b> Nếu K = 0 → không lấy được viên nào → total = 0. Nếu tất cả cùng màu → chỉ lấy được K viên lớn nhất.</div>
+<div class="p">
+<div class="pt">🧮 Ví dụ trực quan</div>
+<canvas id="c_algo" width="700" height="200"></canvas>
+</div>
+<div class="why insight"><b>Time complexity:</b> O(N log N) — bottleneck là sort. Duyệt kẹo chỉ O(N).</div>
+</div>
+
+<!-- Phase 3: Trace tương tác -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">🔎 Trace tương tác</div>
+</div>
+<div class="ctrls">
+<label>K = </label>
+<input type="number" id="inpK" value="2" min="0" max="10">
+<button class="btn primary" onclick="startTrace()">▶ Chạy Trace</button>
+<button class="btn sec" onclick="stepTrace()">⏭ Bước tiếp</button>
+<button class="btn sec" onclick="resetTrace()">↺ Reset</button>
+</div>
+<div class="p">
+<div class="pt">🍬 Danh sách kẹo (click để thêm/bớt)</div>
+<div class="candy-grid" id="candyGrid"></div>
+<button class="btn sec" onclick="addCandy()" style="margin-top:4px">+ Thêm kẹo</button>
+<button class="btn sec" onclick="shuffleCandies()" style="margin-top:4px">🔀 Random</button>
+</div>
+<canvas id="c_trace" width="700" height="260"></canvas>
+<div class="log" id="traceLog"><span class="log-e info">Nhấn ▶ để bắt đầu trace</span></div>
+</div>
+
+<!-- Phase 4: Phân tích -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 Phân tích độ phức tạp</div>
+<table class="cx-table">
+<tr><th>Bước</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>Sort kẹo</td><td>O(N log N)</td><td>Comparison sort</td></tr>
+<tr><td>Duyệt kẹo</td><td>O(N)</td><td>1 pass, check cnt[c]</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(N log N)</b></td><td>Bottleneck: sort</td></tr>
+<tr><td>Bộ nhớ</td><td>O(|C|)</td><td>|C| = số màu (thường ≤ N)</td></tr>
+</table>
+</div>
+<canvas id="c_complexity" width="700" height="200"></canvas>
+<div class="why key"><b>Mẫu "Sort + Constraint Check":</b> Rất phổ biến trong Greedy — sort theo tiêu chí tối ưu, duyệt qua và lấy nếu thỏa constraint.</div>
+<div class="why teacher"><b>Bài tập mở rộng:</b> Nếu thêm ràng buộc "tổng số kẹo lấy ≤ M" thì sao? → Vẫn greedy y hệt, chỉ thêm 1 biến đếm!</div>
+</div>
+</div>
+
+<!-- ==================== Tab 1: Pseudo Code ==================== -->
+<div class="tc" id="tc1">
+<div class="p"><div class="pt">📝 Mã giả chi tiết — Chia Kẹo</div></div>
+<div class="pseudo" id="pseudoCode">
+<div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> chiaKeo(candies, K):</span></div>
+<div class="line" id="psl2"><span class="ln">2</span><span class="code">    n = len(candies)</span></div>
+<div class="line" id="psl3"><span class="ln">3</span><span class="code">    sort candies by value <b>descending</b>  <span class="cmt">// ngon nhất trước</span></span></div>
+<div class="line" id="psl4"><span class="ln">4</span><span class="code">    </span></div>
+<div class="line" id="psl5"><span class="ln">5</span><span class="code">    cnt = {}  <span class="cmt">// đếm số lần lấy mỗi màu</span></span></div>
+<div class="line" id="psl6"><span class="ln">6</span><span class="code">    total = 0</span></div>
+<div class="line" id="psl7"><span class="ln">7</span><span class="code">    taken = []  <span class="cmt">// danh sách kẹo đã lấy</span></span></div>
+<div class="line" id="psl8"><span class="ln">8</span><span class="code">    </span></div>
+<div class="line" id="psl9"><span class="ln">9</span><span class="code">    <b>for</b> i = 0 to n-1:  <span class="cmt">// duyệt kẹo đã sort</span></span></div>
+<div class="line" id="psl10"><span class="ln">10</span><span class="code">        (v, c) = candies[i]</span></div>
+<div class="line" id="psl11"><span class="ln">11</span><span class="code">        </span></div>
+<div class="line" id="psl12"><span class="ln">12</span><span class="code">        <b>if</b> cnt[c] < K:  <span class="cmt">// còn chỗ cho màu này?</span></span></div>
+<div class="line" id="psl13"><span class="ln">13</span><span class="code">            cnt[c] += 1</span></div>
+<div class="line" id="psl14"><span class="ln">14</span><span class="code">            total += v</span></div>
+<div class="line" id="psl15"><span class="ln">15</span><span class="code">            taken.push(candies[i])</span></div>
+<div class="line" id="psl16"><span class="ln">16</span><span class="code">        <b>else</b>:  <span class="cmt">// bỏ qua — đã K viên màu c</span></span></div>
+<div class="line" id="psl17"><span class="ln">17</span><span class="code">            skip</span></div>
+<div class="line" id="psl18"><span class="ln">18</span><span class="code">    </span></div>
+<div class="line" id="psl19"><span class="ln">19</span><span class="code">    <b>return</b> total  <span class="cmt">// tổng giá trị lớn nhất</span></span></div>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+</div>
+<div class="p" id="pseudoState" style="margin-top:8px">
+<div class="pt">📊 Trạng thái biến</div>
+<p>Nhấn ▶ để chạy từng bước</p>
+</div>
+</div>
+
+<!-- ==================== Tab 2: Solution ==================== -->
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+
+<script>
+// ==================== Tab & Phase ====================
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i));}
+function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i));}
+
+// ==================== Colors for candy types ====================
+const COLORS=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f97316'];
+const CNAMES=['🔴','🔵','🟢','🟡','🟣','🩷','🩵','🟠'];
+
+// ==================== Default candies ====================
+let candies=[
+  {v:10,c:0},{v:8,c:1},{v:7,c:0},{v:6,c:0},{v:5,c:2},{v:3,c:1},{v:1,c:0}
+];
+
+function renderCandyGrid(){
+  const g=document.getElementById('candyGrid');
+  g.innerHTML='';
+  candies.forEach((cd,i)=>{
+    const d=document.createElement('div');
+    d.className='candy-item';
+    d.style.borderColor=COLORS[cd.c];
+    d.style.color=COLORS[cd.c];
+    d.innerHTML=CNAMES[cd.c]+' v='+cd.v;
+    d.title='Click để xóa';
+    d.onclick=()=>{candies.splice(i,1);renderCandyGrid();};
+    g.appendChild(d);
+  });
+}
+
+function addCandy(){
+  const v=Math.floor(Math.random()*15)+1;
+  const c=Math.floor(Math.random()*4);
+  candies.push({v,c});
+  renderCandyGrid();
+}
+
+function shuffleCandies(){
+  candies=[];
+  const n=5+Math.floor(Math.random()*6);
+  for(let i=0;i<n;i++){
+    candies.push({v:Math.floor(Math.random()*20)+1,c:Math.floor(Math.random()*4)});
+  }
+  renderCandyGrid();
+}
+
+// ==================== Phase 0: Problem Canvas ====================
+function drawProblem(){
+  const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('N kẹo — mỗi viên có giá trị & màu — chọn ≤ K viên/màu',350,20);
+
+  // Draw sample candies
+  const sample=[{v:10,c:0},{v:8,c:1},{v:7,c:0},{v:6,c:0},{v:5,c:2},{v:3,c:1},{v:1,c:0}];
+  const sx=60,gap=85;
+  for(let i=0;i<sample.length;i++){
+    const x=sx+i*gap,y=60;
+    // Candy shape (rounded rect)
+    ctx.fillStyle=COLORS[sample[i].c]+'33';
+    ctx.strokeStyle=COLORS[sample[i].c];
+    ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x-25,y,50,45,8);ctx.fill();ctx.stroke();
+    // Value
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+    ctx.fillText(sample[i].v,x,y+28);
+    // Color indicator
+    ctx.fillStyle=COLORS[sample[i].c];ctx.font='11px system-ui';
+    ctx.fillText(CNAMES[sample[i].c],x,y+55);
+  }
+
+  // K constraint
+  ctx.fillStyle='#f97316';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('K = 2: mỗi màu lấy tối đa 2 viên',350,145);
+
+  // Result
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Sort giá trị ↓ → lấy greedy → tổng = 10+8+7+5+3 = 33',350,170);
+  ctx.fillStyle='#34d399';ctx.font='bold 12px system-ui';
+  ctx.fillText('Bỏ: v=6🔴 (đã 2🔴), v=1🔴 (đã 2🔴)',350,195);
+}
+
+// ==================== Phase 1: Proof Canvas ====================
+function drawProof(){
+  const c=document.getElementById('c_proof'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Exchange Argument: Thay kẹo giá trị thấp bằng kẹo giá trị cao (cùng màu)',350,20);
+
+  // Before
+  ctx.fillStyle='#94a3b8';ctx.font='bold 11px system-ui';ctx.textAlign='left';
+  ctx.fillText('Giả sử OPT bỏ kẹo i (v=10🔴) nhưng lấy kẹo j (v=6🔴):',50,50);
+
+  // OPT
+  ctx.fillStyle='rgba(239,68,68,.2)';ctx.fillRect(50,65,280,55);
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=1;ctx.strokeRect(50,65,280,55);
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 10px system-ui';ctx.textAlign='left';
+  ctx.fillText('OPT chọn:',60,82);
+  ctx.fillStyle='#ef4444';ctx.font='bold 13px monospace';
+  ctx.fillText('8🔵  7🔴  6🔴  5🟢  3🔵',60,105);
+
+  // Arrow
+  ctx.fillStyle='#38bdf8';ctx.font='bold 20px system-ui';ctx.textAlign='center';
+  ctx.fillText('→',365,95);
+
+  // Better
+  ctx.fillStyle='rgba(34,197,94,.2)';ctx.fillRect(390,65,280,55);
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=1;ctx.strokeRect(390,65,280,55);
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 10px system-ui';ctx.textAlign='left';
+  ctx.fillText('Thay j bằng i:',400,82);
+  ctx.fillStyle='#22c55e';ctx.font='bold 13px monospace';
+  ctx.fillText('10🔴  8🔵  7🔴  5🟢  3🔵',400,105);
+
+  // Comparison
+  ctx.fillStyle='#ef4444';ctx.font='11px system-ui';ctx.textAlign='center';
+  ctx.fillText('Tổng = 29',190,140);
+  ctx.fillStyle='#22c55e';
+  ctx.fillText('Tổng = 33 (+4)',530,140);
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Cùng màu, cùng cnt → ràng buộc không đổi, nhưng tổng tăng!',350,170);
+  ctx.fillStyle='#38bdf8';ctx.font='bold 11px system-ui';
+  ctx.fillText('→ OPT không tối ưu → Mâu thuẫn! → Greedy sort ↓ là đúng.',350,195);
+}
+
+// ==================== Phase 2: Algo Canvas ====================
+function drawAlgo(){
+  const c=document.getElementById('c_algo'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Pipeline: Sort → Duyệt → Lấy/Bỏ',350,20);
+
+  // Pipeline arrows
+  const steps=[
+    {label:'Input',desc:'N kẹo (v,c)',x:80,color:'#94a3b8'},
+    {label:'Sort ↓',desc:'Giá trị giảm',x:230,color:'#38bdf8'},
+    {label:'Check',desc:'cnt[c] < K?',x:380,color:'#f59e0b'},
+    {label:'Take/Skip',desc:'Lấy hoặc bỏ',x:530,color:'#22c55e'},
+  ];
+
+  steps.forEach((s,i)=>{
+    ctx.fillStyle=s.color+'33';ctx.strokeStyle=s.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(s.x-50,50,100,55,8);ctx.fill();ctx.stroke();
+    ctx.fillStyle=s.color;ctx.font='bold 12px system-ui';ctx.textAlign='center';
+    ctx.fillText(s.label,s.x,74);
+    ctx.fillStyle='#e2e8f0';ctx.font='10px system-ui';
+    ctx.fillText(s.desc,s.x,94);
+
+    if(i<steps.length-1){
+      ctx.strokeStyle='#475569';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(s.x+55,77);ctx.lineTo(steps[i+1].x-55,77);ctx.stroke();
+      // Arrowhead
+      ctx.fillStyle='#475569';
+      ctx.beginPath();ctx.moveTo(steps[i+1].x-55,77);ctx.lineTo(steps[i+1].x-62,73);ctx.lineTo(steps[i+1].x-62,81);ctx.fill();
+    }
+  });
+
+  // Output
+  ctx.fillStyle='#ec4899';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Output: max total value',350,145);
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Mảng cnt[] tracking số kẹo đã lấy mỗi màu',350,170);
+}
+
+// ==================== Phase 3: Interactive Trace ====================
+let traceState=null;
+
+function startTrace(){
+  resetTrace();
+  traceState.running=true;
+  stepTrace();
+}
+
+function resetTrace(){
+  const K=parseInt(document.getElementById('inpK').value)||2;
+  const sorted=[...candies].sort((a,b)=>b.v-a.v);
+  traceState={i:0,sorted,K,cnt:{},total:0,taken:[],skipped:[],running:false};
+  document.getElementById('traceLog').innerHTML='<span class="log-e info">K='+K+', sorted: '+sorted.map(c=>c.v+CNAMES[c.c]).join(' ')+'</span>';
+  drawTrace();
+}
+
+function stepTrace(){
+  if(!traceState)resetTrace();
+  const s=traceState;
+  if(s.i>=s.sorted.length){
+    document.getElementById('traceLog').innerHTML+=
+      '<span class="log-e ok">✅ Hoàn tất! Tổng = '+s.total+' (lấy '+s.taken.length+'/'+s.sorted.length+' viên)</span>';
+    s.running=false;
+    drawTrace();
+    return;
+  }
+
+  const candy=s.sorted[s.i];
+  const curCnt=(s.cnt[candy.c]||0);
+  const log=document.getElementById('traceLog');
+
+  if(curCnt<s.K){
+    s.cnt[candy.c]=(curCnt+1);
+    s.total+=candy.v;
+    s.taken.push(s.i);
+    log.innerHTML+='<span class="log-e ok">i='+s.i+': v='+candy.v+CNAMES[candy.c]+' → cnt['+CNAMES[candy.c]+']='+s.cnt[candy.c]+' ≤ K='+s.K+' → ✅ LẤY (total='+s.total+')</span>';
+  }else{
+    s.skipped.push(s.i);
+    log.innerHTML+='<span class="log-e fail">i='+s.i+': v='+candy.v+CNAMES[candy.c]+' → cnt['+CNAMES[candy.c]+']='+curCnt+' ≥ K='+s.K+' → ❌ BỎ</span>';
+  }
+  s.i++;
+  log.scrollTop=log.scrollHeight;
+  drawTrace();
+
+  if(s.running&&s.i<s.sorted.length){
+    setTimeout(()=>stepTrace(),600);
+  }else if(s.i>=s.sorted.length){
+    log.innerHTML+=
+      '<span class="log-e ok">✅ Hoàn tất! Tổng = '+s.total+' (lấy '+s.taken.length+'/'+s.sorted.length+' viên)</span>';
+    s.running=false;
+  }
+}
+
+function drawTrace(){
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=260*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='260px';ctx.clearRect(0,0,700,260);
+
+  if(!traceState)return;
+  const s=traceState;
+  const n=s.sorted.length;
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Sorted by value ↓   |   K = '+s.K,350,18);
+
+  const maxCols=Math.min(n,12);
+  const bw=Math.min(50,(640/maxCols));
+  const gap=Math.min(8,(40/maxCols));
+  const sx=(700-maxCols*(bw+gap))/2;
+  const maxV=Math.max(...s.sorted.map(c2=>c2.v),1);
+
+  for(let i=0;i<maxCols;i++){
+    const cd=s.sorted[i];
+    const x=sx+i*(bw+gap);
+    const h=Math.max(5,(cd.v/maxV)*120);
+    const y=170-h;
+
+    const isTaken=s.taken.includes(i);
+    const isSkipped=s.skipped.includes(i);
+    const isCurrent=i===s.i-1&&s.i>0;
+
+    // Bar
+    if(isTaken){
+      ctx.fillStyle=COLORS[cd.c]+'88';ctx.strokeStyle=COLORS[cd.c];
+    }else if(isSkipped){
+      ctx.fillStyle='#94a3b844';ctx.strokeStyle='#94a3b8';
+    }else{
+      ctx.fillStyle='#47556944';ctx.strokeStyle='#475569';
+    }
+    ctx.lineWidth=isCurrent?3:1;
+    ctx.beginPath();ctx.roundRect(x,y,bw,h,3);ctx.fill();ctx.stroke();
+
+    // Value label
+    ctx.fillStyle=isTaken?'#e2e8f0':isSkipped?'#94a3b8':'#94a3b8';
+    ctx.font=(isCurrent?'bold ':'')+' 10px system-ui';ctx.textAlign='center';
+    ctx.fillText(cd.v,x+bw/2,y-6);
+
+    // Color emoji
+    ctx.font='12px system-ui';
+    ctx.fillText(CNAMES[cd.c],x+bw/2,188);
+
+    // Status icon
+    if(isTaken){ctx.fillStyle='#22c55e';ctx.font='11px system-ui';ctx.fillText('✅',x+bw/2,205);}
+    else if(isSkipped){ctx.fillStyle='#ef4444';ctx.font='11px system-ui';ctx.fillText('❌',x+bw/2,205);}
+
+    // Strikethrough for skipped
+    if(isSkipped){
+      ctx.strokeStyle='#ef444488';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(x,y+h/2);ctx.lineTo(x+bw,y+h/2);ctx.stroke();
+    }
+  }
+
+  // cnt display
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 11px system-ui';ctx.textAlign='left';
+  ctx.fillText('cnt:',30,235);
+  let cx=70;
+  for(const [cIdx,count] of Object.entries(s.cnt)){
+    const full=count>=s.K;
+    ctx.fillStyle=full?'#ef4444':'#22c55e';ctx.font='11px system-ui';
+    ctx.fillText(CNAMES[parseInt(cIdx)]+'='+count+(full?' (FULL)':''),cx,235);
+    cx+=90;
+  }
+
+  // Total
+  ctx.fillStyle='#38bdf8';ctx.font='bold 13px system-ui';ctx.textAlign='right';
+  ctx.fillText('Total = '+s.total,680,235);
+}
+
+// ==================== Phase 4: Complexity ====================
+function drawComplexity(){
+  const c=document.getElementById('c_complexity'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('O(N log N) — Sort chiếm ưu thế',350,20);
+
+  // Bar comparison
+  const items=[
+    {label:'Sort',val:80,color:'#38bdf8',desc:'O(N log N)'},
+    {label:'Scan',val:20,color:'#22c55e',desc:'O(N)'},
+    {label:'Memory',val:10,color:'#a78bfa',desc:'O(|C|)'},
+  ];
+  const barH=30,bsx=100;
+  items.forEach((it,i)=>{
+    const y=50+i*(barH+20);
+    ctx.fillStyle=it.color+'44';
+    ctx.beginPath();ctx.roundRect(bsx,y,it.val*4,barH,4);ctx.fill();
+    ctx.strokeStyle=it.color;ctx.lineWidth=1;ctx.strokeRect(bsx,y,it.val*4,barH);
+    ctx.fillStyle=it.color;ctx.font='bold 11px system-ui';ctx.textAlign='right';
+    ctx.fillText(it.label,bsx-10,y+barH/2+4);
+    ctx.textAlign='left';ctx.fillStyle='#e2e8f0';ctx.font='10px system-ui';
+    ctx.fillText(it.desc,bsx+it.val*4+10,y+barH/2+4);
+  });
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.textAlign='center';
+  ctx.fillText('N = 10⁶ → sort ≈ 20M ops → chạy trong ~0.2s',350,180);
+}
+
+// ==================== Pseudo Code Stepper ====================
+let pseudoSt=null;
+const psCandies=[{v:10,c:0},{v:8,c:1},{v:7,c:0},{v:6,c:0},{v:5,c:2},{v:3,c:1},{v:1,c:0}];
+const psK=2;
+
+function resetPseudo(){
+  pseudoSt={i:0,cnt:{},total:0,done:false};
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>sorted=[10🔴,8🔵,7🔴,6🔴,5🟢,3🔵,1🔴], K=2, total=0, cnt={}</p>';
+}
+
+function stepPseudo(){
+  if(!pseudoSt)resetPseudo();
+  if(pseudoSt.done)return;
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  const s=pseudoSt;
+
+  if(s.i>=psCandies.length){
+    document.getElementById('psl19').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Kết quả</div><p>return total = <b>'+s.total+'</b></p>';
+    s.done=true;
+    return;
+  }
+
+  const cd=psCandies[s.i];
+  document.getElementById('psl9').classList.add('hl');
+  document.getElementById('psl10').classList.add('hl');
+
+  const curCnt=(s.cnt[cd.c]||0);
+  if(curCnt<psK){
+    document.getElementById('psl12').classList.add('hl');
+    document.getElementById('psl13').classList.add('hl');
+    document.getElementById('psl14').classList.add('hl');
+    document.getElementById('psl15').classList.add('hl');
+    s.cnt[cd.c]=curCnt+1;
+    s.total+=cd.v;
+    document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>i='+s.i+': v='+cd.v+CNAMES[cd.c]+', cnt['+CNAMES[cd.c]+']='+s.cnt[cd.c]+' < K='+psK+' → <b>LẤY!</b> total='+s.total+'</p><p>cnt: '+Object.entries(s.cnt).map(([k,v2])=>CNAMES[parseInt(k)]+'='+v2).join(', ')+'</p>';
+  }else{
+    document.getElementById('psl12').classList.add('hl');
+    document.getElementById('psl16').classList.add('hl');
+    document.getElementById('psl17').classList.add('hl');
+    document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>i='+s.i+': v='+cd.v+CNAMES[cd.c]+', cnt['+CNAMES[cd.c]+']='+curCnt+' ≥ K='+psK+' → <b>BỎ!</b></p><p>total='+s.total+', cnt: '+Object.entries(s.cnt).map(([k,v2])=>CNAMES[parseInt(k)]+'='+v2).join(', ')+'</p>';
+  }
+  s.i++;
+}
+
+// ==================== Solution Markdown ====================
+const solMd=`# Chia Kẹo — Sort + Color Constraint
+
+## Đề bài
+N viên kẹo, mỗi viên có giá trị v[i] và màu c[i]. Chọn kẹo sao cho **không quá K viên cùng màu**. Max tổng giá trị.
+
+## Nhận xét
+
+> 👨‍🏫 "Greedy kinh điển — sort theo tiêu chí tối ưu, lấy nếu thỏa constraint."
+
+**Exchange Argument:** Nếu OPT bỏ kẹo giá trị cao (i) nhưng lấy kẹo giá trị thấp hơn cùng màu (j), thay j bằng i → tổng tăng, constraint không đổi → mâu thuẫn.
+
+## Thuật toán
+\`\`\`
+sort candies by value DESC
+cnt = {}, total = 0
+for (v, c) in sorted:
+    if cnt[c] < K:
+        cnt[c]++, total += v
+return total
+\`\`\`
+
+## Code (C++)
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    int n, k;
+    cin >> n >> k;
+    vector<pair<int,int>> a(n);
+    for (auto& [v, c] : a) cin >> v >> c;
+    sort(a.begin(), a.end(), [](auto& x, auto& y) {
+        return x.first > y.first;
+    });
+    map<int,int> cnt;
+    long long total = 0;
+    for (auto& [v, c] : a) {
+        if (cnt[c] < k) {
+            cnt[c]++;
+            total += v;
+        }
+    }
+    cout << total;
+}
+\`\`\`
+
+## Độ phức tạp
+- **Thời gian:** O(N log N) — sort
+- **Bộ nhớ:** O(|C|) — đếm mỗi màu
+
+## Bài học
+- **Mẫu "Sort + Constraint"**: Sort tiêu chí tối ưu, greedy scan với constraint check
+- **Exchange Argument**: Chứng minh greedy đúng bằng phản chứng
+- Luôn chọn **ngon nhất** trước, chỉ từ chối khi **vi phạm giới hạn**
+`;
+
+// ==================== Init ====================
+
+
+// ==================== Extra: Knapsack Comparison ====================
+function drawKnapsackComparison(){
+  const c2=document.getElementById('c_complexity');
+  if(!c2)return;
+  const ctx=c2.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  c2.width=700*dpr;c2.height=200*dpr;ctx.scale(dpr,dpr);
+  c2.style.width='700px';c2.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('So sánh các biến thể Knapsack',350,20);
+
+  const variants=[
+    {name:'Chia Kẹo',constraint:'cnt[c]≤K',algo:'Sort+Greedy',time:'O(NlogN)',ok:true},
+    {name:'0/1 Knapsack',constraint:'weight≤W',algo:'DP',time:'O(NW)',ok:false},
+    {name:'Fractional',constraint:'weight≤W',algo:'Sort ratio',time:'O(NlogN)',ok:true},
+  ];
+  
+  const tw=200,th=40,sx2=50;
+  ctx.fillStyle='#94a3b8';ctx.font='bold 9px system-ui';
+  ctx.textAlign='center';
+  ['Bài toán','Ràng buộc','Thuật toán','Thời gian','Greedy?'].forEach((h,i)=>{
+    ctx.fillText(h,sx2+i*130+65,50);
+  });
+
+  variants.forEach((v,r)=>{
+    const y=65+r*35;
+    ctx.fillStyle=v.ok?'rgba(34,197,94,.08)':'rgba(239,68,68,.08)';
+    ctx.fillRect(sx2,y,650,30);
+    ctx.strokeStyle=v.ok?'rgba(34,197,94,.2)':'rgba(239,68,68,.2)';
+    ctx.lineWidth=1;ctx.strokeRect(sx2,y,650,30);
+    
+    const vals=[v.name,v.constraint,v.algo,v.time,v.ok?'✅ Yes':'❌ No'];
+    ctx.fillStyle='#e2e8f0';ctx.font='10px system-ui';ctx.textAlign='center';
+    vals.forEach((val,i)=>{
+      ctx.fillText(val,sx2+i*130+65,y+19);
+    });
+  });
+
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='center';
+  ctx.fillText('Chia Kẹo = Fractional Knapsack variant với constraint theo nhóm',350,185);
+}
+
+// ==================== Extra: Edge case checker ====================
+function testEdgeCases(){
+  const log=document.getElementById('traceLog');
+  log.innerHTML+='<span class="log-e info">━━━ Edge Cases ━━━</span>';
+  
+  const cases=[
+    {candies:[{v:10,c:0}],K:0,expected:0,desc:'K=0: cannot take any'},
+    {candies:[{v:10,c:0},{v:5,c:0},{v:3,c:0}],K:1,expected:10,desc:'K=1: only best per color'},
+    {candies:[{v:10,c:0},{v:5,c:1},{v:3,c:2}],K:5,expected:18,desc:'K≥N: take all'},
+    {candies:[],K:2,expected:0,desc:'Empty array'},
+    {candies:[{v:1,c:0},{v:1,c:0},{v:1,c:0},{v:1,c:0}],K:2,expected:2,desc:'All same color, K=2'},
+  ];
+  
+  cases.forEach(tc=>{
+    const sorted=[...tc.candies].sort((a,b)=>b.v-a.v);
+    const cnt2={};
+    let total=0;
+    for(const cd of sorted){
+      if((cnt2[cd.c]||0)<tc.K){
+        cnt2[cd.c]=(cnt2[cd.c]||0)+1;
+        total+=cd.v;
+      }
+    }
+    const ok=total===tc.expected;
+    log.innerHTML+='<span class="log-e '+(ok?'ok':'fail')+'">'+(ok?'✅':'❌')+' K='+tc.K+': got '+total+(ok?'':' expected '+tc.expected)+' | '+tc.desc+'</span>';
+  });
+}
+
+// ==================== Extra: Benchmark ====================
+function runBenchmark(){
+  const log=document.getElementById('traceLog');
+  log.innerHTML+='<span class="log-e info">━━━ Benchmark ━━━</span>';
+  [100,1000,10000,100000].forEach(n=>{
+    const arr=Array.from({length:n},()=>({v:Math.floor(Math.random()*1000),c:Math.floor(Math.random()*10)}));
+    const K=3;
+    const t0=performance.now();
+    arr.sort((a,b)=>b.v-a.v);
+    const cnt2={};let total=0;
+    for(const cd of arr){
+      if((cnt2[cd.c]||0)<K){cnt2[cd.c]=(cnt2[cd.c]||0)+1;total+=cd.v;}
+    }
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+n+': '+dt.toFixed(2)+'ms, total='+total+'</span>';
+  });
+}
+
+// ==================== Extra: Multiple constraint visualization ====================
+function drawConstraintVis(){
+  const c2=document.getElementById('c_algo');
+  if(!c2)return;
+  const ctx=c2.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  c2.width=700*dpr;c2.height=200*dpr;ctx.scale(dpr,dpr);
+  c2.style.width='700px';c2.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Constraint Satisfaction — cnt[c] ≤ K',350,18);
+
+  // Draw color buckets
+  const K=2;
+  const colorCounts=[{c:0,cnt:2,max:K},{c:1,cnt:1,max:K},{c:2,cnt:1,max:K}];
+  const bsx=100,bgap=180;
+  
+  colorCounts.forEach((cc,i)=>{
+    const x=bsx+i*bgap;
+    // Bucket outline
+    ctx.strokeStyle=COLORS[cc.c];ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(x-30,60);ctx.lineTo(x-30,140);ctx.lineTo(x+30,140);ctx.lineTo(x+30,60);
+    ctx.stroke();
+    
+    // Fill level
+    const fillH=(cc.cnt/cc.max)*70;
+    ctx.fillStyle=COLORS[cc.c]+'44';
+    ctx.fillRect(x-28,140-fillH,56,fillH);
+    
+    // Count label
+    ctx.fillStyle=COLORS[cc.c];ctx.font='bold 14px system-ui';ctx.textAlign='center';
+    ctx.fillText(cc.cnt+'/'+cc.max,x,155);
+    ctx.fillText(CNAMES[cc.c],x,48);
+    
+    // Warning if full
+    if(cc.cnt>=cc.max){
+      ctx.fillStyle='#ef4444';ctx.font='bold 10px system-ui';
+      ctx.fillText('FULL!',x,170);
+    }
+  });
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.textAlign='center';
+  ctx.fillText('Mỗi "xô" chứa tối đa K viên cùng màu',350,192);
+}
+
+window.onload=function(){
+  renderCandyGrid();
+  drawProblem();
+  drawProof();
+  drawAlgo();
+  drawComplexity();
+
+  if(typeof marked!=='undefined'){
+    marked.setOptions({breaks:true,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(solMd);
+    if(typeof hljs!=='undefined')document.querySelectorAll('.sol pre code').forEach(b=>hljs.highlightElement(b));
+  }
+};
+</script>
+</body>
+</html>
