@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Câu chuyện thú vị — Greedy Fix Character</title>
+<title>Câu chuyện thú vị — Greedy Fix Character + Sort Chênh Lệch</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -77,6 +77,12 @@ body {
   border-color:rgba(129,140,248,.3);
 }
 
+.badge.orange {
+  background:rgba(245,158,11,.15);
+  color:var(--warn);
+  border-color:rgba(245,158,11,.3);
+}
+
 /* ==================== Tabs ==================== */
 .tabs {
   display:flex;
@@ -115,6 +121,7 @@ body {
 }
 
 .tc.on{display:block}
+
 /* ==================== Phases ==================== */
 .phases {
   display:flex;
@@ -156,6 +163,7 @@ body {
 
 .phase-btn.on .num{background:rgba(0,0,0,.2)}
 .phase-panel{display:none}.phase-panel.on{display:block}
+
 /* ==================== Panels ==================== */
 .p {
   background:var(--card2);
@@ -273,6 +281,15 @@ canvas {
   background:var(--border);
 }
 
+.btn.green {
+  background:var(--ok);
+  color:#0f172a;
+}
+
+.btn.green:hover {
+  opacity:.85;
+}
+
 .btn:disabled {
   opacity:.4;
   cursor:not-allowed;
@@ -283,7 +300,7 @@ label {
   color:var(--txt2);
 }
 
-select {
+select, input[type="text"] {
   background:var(--bg);
   color:var(--txt);
   border:1px solid var(--border);
@@ -298,7 +315,7 @@ select {
   border:1px solid var(--border);
   border-radius:8px;
   padding:10px;
-  max-height:260px;
+  max-height:280px;
   overflow-y:auto;
   font-family:'Cascadia Code','Fira Code',monospace;
   font-size:.78rem;
@@ -354,6 +371,130 @@ select {
 .stat.warn {
   background:#422006;
   color:#fcd34d;
+}
+
+/* ==================== Word chips ==================== */
+.word-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:8px 0;
+}
+
+.word-chip {
+  padding:5px 12px;
+  border-radius:8px;
+  border:2px solid var(--border);
+  background:var(--card2);
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.85rem;
+  color:var(--txt);
+  transition:.3s;
+  cursor:default;
+  position:relative;
+}
+
+.word-chip.selected {
+  border-color:var(--ok);
+  background:rgba(34,197,94,.12);
+  box-shadow:0 0 8px rgba(34,197,94,.3);
+}
+
+.word-chip.rejected {
+  border-color:var(--err);
+  background:rgba(239,68,68,.08);
+  opacity:.5;
+}
+
+.word-chip .diff-label {
+  position:absolute;
+  top:-10px;
+  right:-6px;
+  font-size:.65rem;
+  font-weight:700;
+  padding:1px 5px;
+  border-radius:10px;
+}
+
+.word-chip .diff-label.pos {
+  background:var(--diff-pos);
+  color:#0f172a;
+}
+
+.word-chip .diff-label.neg {
+  background:var(--diff-neg);
+  color:#0f172a;
+}
+
+.word-chip .diff-label.zero {
+  background:var(--border);
+  color:var(--txt);
+}
+
+/* ==================== Char selector ==================== */
+.char-select {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin:8px 0;
+}
+
+.char-chip {
+  padding:5px 14px;
+  border-radius:6px;
+  border:2px solid var(--border);
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.85rem;
+  font-weight:700;
+  transition:.2s;
+}
+
+.char-chip:hover{border-color:var(--accent)}
+.char-chip.on {
+  background:var(--fix);
+  color:#0f172a;
+  border-color:var(--fix);
+}
+
+/* ==================== Freq bars ==================== */
+.freq-bars {
+  display:flex;
+  gap:12px;
+  align-items:flex-end;
+  justify-content:center;
+  margin:12px 0;
+  padding:14px;
+  background:var(--bg);
+  border-radius:8px;
+  min-height:120px;
+}
+
+.freq-col {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+
+.freq-bar {
+  width:40px;
+  border-radius:4px 4px 0 0;
+  transition:.4s;
+  min-height:2px;
+}
+
+.freq-label {
+  font-size:.75rem;
+  font-weight:700;
+  color:var(--txt2);
+}
+
+.freq-val {
+  font-size:.7rem;
+  color:var(--txt);
+  font-weight:600;
 }
 
 /* ==================== Pseudo ==================== */
@@ -484,7 +625,8 @@ select {
 }
 
 .sol strong{color:var(--warn)}
-/* ==================== Misc ==================== */
+
+/* ==================== Comparison table ==================== */
 .cx-table {
   width:100%;
   border-collapse:collapse;
@@ -506,6 +648,7 @@ select {
   text-align:center;
 }
 
+/* ==================== Code block ==================== */
 .code-block {
   background:var(--bg);
   border:1px solid var(--border);
@@ -519,38 +662,66 @@ select {
   white-space:pre;
 }
 
-.char-select {
+/* ==================== Summary cards ==================== */
+.summary-row {
   display:flex;
+  gap:8px;
   flex-wrap:wrap;
-  gap:4px;
   margin:8px 0;
 }
 
-.char-chip {
-  padding:4px 10px;
-  border-radius:6px;
+.summary-card {
+  flex:1;
+  min-width:120px;
+  padding:10px 14px;
+  border-radius:8px;
   border:1px solid var(--border);
   background:var(--card2);
+  text-align:center;
+}
+
+.summary-card .sc-label {
+  font-size:.72rem;
   color:var(--txt2);
-  cursor:pointer;
-  font-size:.8rem;
-  font-weight:600;
-  transition:.2s;
+  text-transform:uppercase;
+  letter-spacing:.5px;
 }
 
-.char-chip:hover{border-color:var(--accent)}
-.char-chip.on {
-  background:var(--fix);
-  color:#0f172a;
-  border-color:var(--fix);
+.summary-card .sc-val {
+  font-size:1.3rem;
+  font-weight:800;
+  margin-top:2px;
 }
 
+/* ==================== Animation ==================== */
+@keyframes fadeIn {
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.anim-in {
+  animation:fadeIn .3s ease-out;
+}
+
+@keyframes pulse {
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+
+.pulse {
+  animation:pulse .6s ease-in-out;
+}
 
 </style>
 </head>
 <body>
 <div class="title">Câu chuyện thú vị</div>
-<div class="subtitle"><span class="badge">Greedy</span> <span class="badge purple">Fix Character</span> Cố định ký tự — sort chênh lệch tần suất</div>
+<div class="subtitle">
+  <span class="badge">Greedy</span>
+  <span class="badge purple">Sort chênh lệch</span>
+  <span class="badge orange">Fix Character</span>
+  Cố định ký tự — tham lam chọn nhiều từ nhất
+</div>
 
 <div class="tabs">
 <div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
@@ -572,100 +743,115 @@ select {
 <div class="phase-panel on" id="ph0">
 <div class="p">
 <div class="pt">📋 Đề bài — Câu chuyện thú vị</div>
-<p>Cho hai chuỗi <code>X</code> và <code>Y</code> cùng độ dài. Bạn có thể xóa một số vị trí (cùng vị trí ở cả hai chuỗi).</p>
-<p>Sau khi xóa, cần tồn tại ký tự <code>c</code> sao cho: <b>tần suất c trong X' > tần suất c trong Y'</b>.</p>
-<p><b>Hỏi:</b> Xóa ít nhất bao nhiêu vị trí?</p>
+<p>Cho <code>N</code> từ, mỗi từ chỉ gồm ký tự <code>{a, b, c, d, e}</code>.</p>
+<p>Chọn một số từ nối thành câu chuyện. Câu chuyện <b>thú vị</b> nếu tồn tại 1 ký tự xuất hiện <b>nhiều hơn</b> tổng số lần xuất hiện của tất cả ký tự còn lại.</p>
+<p><b>Hỏi:</b> Số từ <b>nhiều nhất</b> có thể chọn để được câu chuyện thú vị? (0 nếu không thể)</p>
+<p><b>Giới hạn:</b> <code>N ≤ 2×10⁵</code>, tổng độ dài từ ≤ <code>2×10⁵</code></p>
 </div>
 <div class="p">
-<div class="pt">📝 Ví dụ</div>
-<div class="code-block">X = "aabbc"
-Y = "bccda"
+<div class="pt">📝 Ví dụ minh họa</div>
+<div class="code-block">Input:  N = 3, từ = ["bac", "aaada", "e"]
+Output: 3
 
-Thử cố định c = 'a':
-  X có a: vị trí 0,1    → freq_x('a') = 2
-  Y có a: vị trí 4      → freq_y('a') = 1
-  Hiện tại: 2 > 1 → ĐÃ THỎA, xóa 0 vị trí!
-
-Nhưng nếu X = "abc", Y = "abc" → phải xóa ít nhất 1 vị trí.</div>
+Chọn cả 3 từ → nối = "bacaaadae"
+  'a' xuất hiện 5 lần
+  các ký tự khác tổng cộng 4 lần (b:1, c:1, d:1, e:1)
+  5 > 4 → thú vị!</div>
 </div>
-<canvas id="c_problem" width="700" height="200"></canvas>
-<div class="why teacher"><b>Giảng viên:</b> "Mỗi ký tự, ta coi nó là 'nhân vật chính', rồi hỏi: cần xóa bao nhiêu vị trí để nhân vật chính xuất hiện nhiều hơn ở X so với Y?"</div>
+<canvas id="c_problem" width="700" height="220"></canvas>
+<div class="why teacher"><b>Giảng viên:</b> "Chỉ có 5 ký tự → thử cả 5! Với mỗi ký tự ch, hỏi: chọn nhiều từ nhất sao cho ch chiếm đa số."</div>
+<div class="why key"><b>Mấu chốt:</b> Điều kiện "thú vị" = tồn tại ch mà count(ch) > count(tất cả khác). Vì chỉ 5 ký tự, ta thử từng cái.</div>
 </div>
 
 <!-- Phase 1: Nhận xét -->
 <div class="phase-panel" id="ph1">
 <div class="p">
-<div class="pt">🔍 Nhận xét mấu chốt — Cố định ký tự</div>
-<p>Với mỗi ký tự <code>c</code> cố định, tại mỗi vị trí <code>i</code>:</p>
-<p>• Nếu <code>X[i] == c</code> và <code>Y[i] != c</code> → <b>+1</b> (giúp c tăng ở X, không tăng ở Y)</p>
-<p>• Nếu <code>X[i] != c</code> và <code>Y[i] == c</code> → <b>-1</b> (c tăng ở Y, hại ta)</p>
-<p>• Nếu <code>X[i] == c</code> và <code>Y[i] == c</code> → <b>0</b> (hòa)</p>
-<p>• Nếu <code>X[i] != c</code> và <code>Y[i] != c</code> → <b>0</b> (không liên quan)</p>
+<div class="pt">🔍 Nhận xét — Biến đổi chênh lệch</div>
+<p>Với ký tự <code>ch</code> cố định, mỗi từ <code>w</code> có:</p>
+<p>• <code>numb1</code> = số ký tự <code>ch</code> trong <code>w</code></p>
+<p>• <code>numb0</code> = số ký tự khác <code>ch</code> trong <code>w</code></p>
+<p>• <b>Chênh lệch</b> = <code>numb1 - numb0</code></p>
 </div>
-<div class="why insight"><b>Đặt</b> <code>d[i]</code> = contribution của vị trí i khi giữ nó (1 nếu X[i]==c mà Y[i]!=c, -1 nếu ngược, 0 nếu hòa). Ta muốn tổng d > 0 sau khi xóa một số vị trí → <b>xóa các vị trí có d < 0</b>!</div>
-<canvas id="c_observe" width="700" height="240"></canvas>
-<div class="why key"><b>Kết luận:</b> Với mỗi c, đếm d[i]. Xóa = số vị trí có d[i] < 0 mà ta buộc phải xóa. Nếu tổng d dương ban đầu → 0 xóa. Nếu không → xóa các vị trí d[i] < 0 trước (ưu tiên nhỏ nhất).</div>
+<div class="why insight"><b>Vì sao tính chênh lệch?</b> Điều kiện "thú vị" = <code>Σ numb1 > Σ numb0</code> tương đương <code>Σ(numb1 - numb0) > 0</code>. Vậy ta cần chọn tập từ có <b>tổng chênh lệch > 0</b> và <b>số lượng từ tối đa</b>.</div>
+<div class="p">
+<div class="pt">📊 Ví dụ chênh lệch — cố định ch = 'a'</div>
+<div id="diffExample"></div>
+</div>
+<canvas id="c_diff_bars" width="700" height="200"></canvas>
+<div class="why key"><b>Kết luận:</b> Quy 2 đại lượng (numb1, numb0) thành 1 số (chênh lệch). Giống bài Friend&Restaurant (d[i] = y[i] - x[i]).</div>
+<div class="why warn"><b>Lưu ý:</b> Phải thử tất cả 5 ký tự — không thể chỉ chọn ký tự có tổng tần suất cao nhất, vì phân bố trong từng từ mới quan trọng.</div>
 </div>
 
 <!-- Phase 2: Thuật toán -->
 <div class="phase-panel" id="ph2">
 <div class="p">
-<div class="pt">⚡ Thuật toán — Thử 26 ký tự</div>
-<div class="code-block">best = INF
-for each char c in 'a'..'z':
-    score = 0, removes = 0
-    for i = 0..n-1:
-        if X[i] == c and Y[i] != c:  score += 1
-        elif X[i] != c and Y[i] == c: score -= 1
-        // else: d[i] = 0, giữ hay bỏ đều không ảnh hưởng
+<div class="pt">⚡ Thuật toán — Tham lam sort chênh lệch</div>
+<div class="code-block">function calc(ch):
+    Với mỗi từ i, tính save[i] = count(ch, từ[i]) - count(khác ch, từ[i])
 
-    // Nếu score > 0 → đã thỏa, xóa 0
-    // Nếu score <= 0:
-    //   Ta cần xóa vị trí có d[i]=-1 để tăng score lên > 0
-    //   Mỗi lần xóa vị trí d=-1: score += 1, removes += 1
-    //   Cần xóa thêm (1 - score) vị trí có d=-1
-    //   Nhưng nếu không đủ vị trí d=-1 → impossible cho c
+    Sort save giảm dần
 
-    if score > 0: best = min(best, 0)
-    else:
-        need = 1 - score  // cần score = 1 → xóa thêm need vị trí d=-1
-        cnt_neg = count(d[i] == -1)
-        if cnt_neg >= need:
-            best = min(best, need)
+    total = 0, ret = 0
+    Duyệt từ lớn đến nhỏ:
+        if total + save[top] > 0:
+            total += save[top]
+            ret++
+        else:
+            break  // các từ sau còn nhỏ hơn → vô vọng
 
-ans = best  // -1 nếu không ký tự nào khả thi</div>
+    return ret
+
+ans = max(calc('a'), calc('b'), calc('c'), calc('d'), calc('e'))</div>
 </div>
-<div class="why warn"><b>Tinh tế:</b> Ta cũng có thể xóa vị trí d=0 (không giúp gì), nhưng ta <b>không bao giờ</b> cần xóa chúng — chỉ cần xóa d=-1 là đủ. Và cũng không bao giờ xóa d=+1.</div>
+<div class="why insight"><b>Tại sao lấy từ chênh lệch lớn nhất trước?</b> Từ "tốt" (chênh lệch dương) đóng góp vào tổng. Từ "xấu" (chênh lệch âm) làm giảm tổng. Ta muốn lấy càng nhiều từ càng tốt mà tổng vẫn > 0 → lấy từ tốt nhất trước.</div>
 <div class="p">
-<div class="pt">📊 So sánh các chiến lược</div>
+<div class="pt">📊 So sánh hành động với mỗi từ</div>
 <table class="cx-table">
-<tr><th>Hành động</th><th>Ảnh hưởng score</th><th>Có nên?</th></tr>
-<tr><td>Xóa vị trí d = +1</td><td>score -= 1</td><td style="color:var(--err)">❌ Luôn hại</td></tr>
-<tr><td>Xóa vị trí d = 0</td><td>score không đổi</td><td style="color:var(--warn)">🟡 Vô ích</td></tr>
-<tr><td>Xóa vị trí d = -1</td><td>score += 1</td><td style="color:var(--ok)">✅ Có lợi!</td></tr>
+<tr><th>Loại từ</th><th>Chênh lệch</th><th>Hành động</th><th>Giải thích</th></tr>
+<tr><td>Từ "siêu tốt"</td><td style="color:var(--diff-pos)">+3, +5, ...</td><td style="color:var(--ok)">✅ Lấy ngay</td><td>Đóng góp lớn, buff tổng</td></tr>
+<tr><td>Từ "tốt"</td><td style="color:var(--diff-pos)">+1, +2</td><td style="color:var(--ok)">✅ Lấy</td><td>Vẫn đóng góp dương</td></tr>
+<tr><td>Từ "trung lập"</td><td style="color:var(--txt2)">0</td><td style="color:var(--warn)">🟡 Không lấy</td><td>Không giúp, không hại nhưng total cần > 0</td></tr>
+<tr><td>Từ "xấu"</td><td style="color:var(--diff-neg)">-1, -2, ...</td><td style="color:var(--err)">❌ Chỉ lấy nếu còn dư</td><td>Làm giảm tổng</td></tr>
 </table>
 </div>
+<div class="why key"><b>Điều kiện dừng:</b> Nếu thêm từ tiếp mà <code>total</code> không còn > 0 → dừng. Vì các từ sau còn nhỏ hơn (đã sort), thêm vào cũng không giúp gì.</div>
 </div>
 
-<!-- Phase 3: Trace -->
+<!-- Phase 3: Trace tương tác -->
 <div class="phase-panel" id="ph3">
 <div class="p">
 <div class="pt">🔎 Trace tương tác</div>
-<p>Chọn ký tự cố định rồi nhấn ▶ để xem trace.</p>
+<p>Nhập danh sách từ (cách nhau bởi dấu phẩy hoặc khoảng trắng), chọn ký tự cố định rồi nhấn ▶.</p>
 </div>
 <div class="ctrls">
-<label>X = </label>
-<input id="inpX" value="aabbc" style="background:var(--bg);color:var(--txt);border:1px solid var(--border);border-radius:4px;padding:4px 8px;width:120px;font-family:monospace">
-<label>Y = </label>
-<input id="inpY" value="bccda" style="background:var(--bg);color:var(--txt);border:1px solid var(--border);border-radius:4px;padding:4px 8px;width:120px;font-family:monospace">
-<button class="btn primary" onclick="runAllChars()">🔍 Thử tất cả 26 ký tự</button>
+<label>Từ: </label>
+<input id="inpWords" type="text" value="bac, aaada, e" style="width:260px;font-family:monospace" placeholder="bac, aaada, e">
+<button class="btn primary" onclick="runTrace()">▶ Chạy trace</button>
+<button class="btn green" onclick="runAllFiveChars()">🔍 Thử cả 5 ký tự</button>
+<button class="btn sec" onclick="clearLog()">↺ Xóa log</button>
 </div>
 <div class="p">
 <div class="pt">🔤 Chọn ký tự cố định</div>
-<div class="char-select" id="charSelect"></div>
+<div class="char-select" id="charSelect">
+  <div class="char-chip on" onclick="selectChar(this,'a')">a</div>
+  <div class="char-chip" onclick="selectChar(this,'b')">b</div>
+  <div class="char-chip" onclick="selectChar(this,'c')">c</div>
+  <div class="char-chip" onclick="selectChar(this,'d')">d</div>
+  <div class="char-chip" onclick="selectChar(this,'e')">e</div>
 </div>
-<canvas id="c_trace" width="700" height="240"></canvas>
-<div class="log" id="traceLog"><span class="log-e info">Nhấn "Thử tất cả" để xem kết quả với mỗi ký tự</span></div>
+</div>
+
+<div id="wordVizArea"></div>
+
+<div class="summary-row" id="summaryCards" style="display:none">
+  <div class="summary-card"><div class="sc-label">Ký tự cố định</div><div class="sc-val" id="sc-char" style="color:var(--fix)">—</div></div>
+  <div class="summary-card"><div class="sc-label">Từ được chọn</div><div class="sc-val" id="sc-chosen" style="color:var(--ok)">—</div></div>
+  <div class="summary-card"><div class="sc-label">Tổng chênh lệch</div><div class="sc-val" id="sc-total" style="color:var(--accent)">—</div></div>
+  <div class="summary-card"><div class="sc-label">Từ bị bỏ</div><div class="sc-val" id="sc-rejected" style="color:var(--err)">—</div></div>
+</div>
+
+<canvas id="c_trace" width="700" height="220"></canvas>
+<div class="log" id="traceLog"><span class="log-e info">Nhấn ▶ để xem trace chi tiết với ký tự đã chọn</span></div>
 </div>
 
 <!-- Phase 4: Phân tích -->
@@ -674,14 +860,31 @@ ans = best  // -1 nếu không ký tự nào khả thi</div>
 <div class="pt">📊 Phân tích độ phức tạp</div>
 <table class="cx-table">
 <tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
-<tr><td>Thử 26 ký tự</td><td>O(26)</td><td>Vòng for c = 'a'..'z'</td></tr>
-<tr><td>Mỗi ký tự: duyệt chuỗi</td><td>O(N)</td><td>Tính score, đếm d=-1</td></tr>
-<tr><td><b>Tổng</b></td><td><b>O(26 × N)</b></td><td>≈ O(N)</td></tr>
+<tr><td>Thử 5 ký tự</td><td>O(5)</td><td>Vòng for ch ∈ {a,b,c,d,e}</td></tr>
+<tr><td>Mỗi ký tự: tính chênh lệch</td><td>O(tổng độ dài)</td><td>Duyệt mỗi từ, đếm ch và khác ch</td></tr>
+<tr><td>Sort chênh lệch</td><td>O(N log N)</td><td>Sort mảng save[] giảm dần</td></tr>
+<tr><td>Duyệt tham lam</td><td>O(N)</td><td>Lấy từ đến khi total ≤ 0</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(5 × N log N)</b></td><td>≈ O(N log N)</td></tr>
 </table>
 </div>
-<div class="why insight"><b>Vì sao O(26N)?</b> Chỉ có 26 ký tự Latin. Mỗi lần thử 1 ký tự mất O(N) → tổng O(26N) ≈ O(N). Rất nhanh!</div>
+<div class="why insight"><b>Vì sao chỉ 5?</b> Đề bài giới hạn ký tự {a,b,c,d,e}. Nếu đề cho 26 ký tự thì O(26 × N log N), vẫn rất nhanh!</div>
 <canvas id="c_complexity" width="700" height="200"></canvas>
-<div class="why key"><b>Mẫu "Fix & Scan":</b> Khi bài yêu cầu "tồn tại" một thuộc tính nào đó, hãy thử cố định thuộc tính đó (ở đây là ký tự c) rồi giải con bài toán.</div>
+<div class="why key"><b>Mẫu "Cố định + Tham lam":</b> Khi có ít lựa chọn (5 ký tự), thử tất cả. Với mỗi lựa chọn, biến bài toán thành dạng đơn giản hơn.</div>
+<div class="why teacher"><b>Mẫu "Biến đổi chênh lệch":</b> Giống bài Friend&Restaurant (d[i] = y[i] - x[i]). Quy 2 đại lượng thành 1 số duy nhất → sort → tham lam. Đây là pattern cực mạnh!</div>
+<div class="p">
+<div class="pt">🧩 Các bài tương tự</div>
+<table class="cx-table">
+<tr><th>Bài</th><th>Cố định gì?</th><th>Chênh lệch</th><th>Tham lam</th></tr>
+<tr><td>Câu chuyện thú vị</td><td>Ký tự ch</td><td>count(ch) - count(khác)</td><td>Sort desc, lấy đến > 0</td></tr>
+<tr><td>Friend&Restaurant</td><td>—</td><td>d[i] = y[i] - x[i]</td><td>Two pointers</td></tr>
+<tr><td>Majority Element</td><td>Candidate</td><td>+1 (match) / -1 (miss)</td><td>Boyer-Moore</td></tr>
+</table>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="runBenchmark()">⏱ Benchmark tốc độ</button>
+<button class="btn sec" onclick="testEdgeCases()">🧪 Test edge cases</button>
+</div>
+<div class="log" id="benchLog"><span class="log-e info">Nhấn Benchmark để đo tốc độ, hoặc Test edge cases để kiểm thử</span></div>
 </div>
 </div>
 
@@ -689,38 +892,40 @@ ans = best  // -1 nếu không ký tự nào khả thi</div>
 <div class="tc" id="tc1">
 <div class="p"><div class="pt">📝 Mã giả chi tiết — Câu chuyện thú vị</div></div>
 <div class="pseudo" id="pseudoCode">
-<div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> cauChuyenThuVi(X, Y):</span></div>
-<div class="line" id="psl2"><span class="ln">2</span><span class="code">    n = len(X)</span></div>
-<div class="line" id="psl3"><span class="ln">3</span><span class="code">    best = INF  <span class="cmt">// số xóa tối thiểu</span></span></div>
-<div class="line" id="psl4"><span class="ln">4</span><span class="code">    </span></div>
-<div class="line" id="psl5"><span class="ln">5</span><span class="code">    <b>for</b> c = 'a' to 'z':  <span class="cmt">// thử từng ký tự</span></span></div>
-<div class="line" id="psl6"><span class="ln">6</span><span class="code">        score = 0  <span class="cmt">// freq(c,X) - freq(c,Y) hiện tại</span></span></div>
-<div class="line" id="psl7"><span class="ln">7</span><span class="code">        cnt_neg = 0  <span class="cmt">// số vị trí có d = -1</span></span></div>
-<div class="line" id="psl8"><span class="ln">8</span><span class="code">        </span></div>
-<div class="line" id="psl9"><span class="ln">9</span><span class="code">        <b>for</b> i = 0 to n-1:</span></div>
-<div class="line" id="psl10"><span class="ln">10</span><span class="code">            <b>if</b> X[i]==c and Y[i]!=c:  <span class="cmt">// vị trí tốt</span></span></div>
-<div class="line" id="psl11"><span class="ln">11</span><span class="code">                score += 1</span></div>
-<div class="line" id="psl12"><span class="ln">12</span><span class="code">            <b>elif</b> X[i]!=c and Y[i]==c:  <span class="cmt">// vị trí xấu</span></span></div>
-<div class="line" id="psl13"><span class="ln">13</span><span class="code">                score -= 1</span></div>
-<div class="line" id="psl14"><span class="ln">14</span><span class="code">                cnt_neg += 1</span></div>
-<div class="line" id="psl15"><span class="ln">15</span><span class="code">        </span></div>
-<div class="line" id="psl16"><span class="ln">16</span><span class="code">        <b>if</b> score > 0:  <span class="cmt">// đã thỏa rồi!</span></span></div>
-<div class="line" id="psl17"><span class="ln">17</span><span class="code">            best = min(best, 0)</span></div>
-<div class="line" id="psl18"><span class="ln">18</span><span class="code">        <b>else</b>:</span></div>
-<div class="line" id="psl19"><span class="ln">19</span><span class="code">            need = 1 - score  <span class="cmt">// cần score > 0 → xóa thêm</span></span></div>
-<div class="line" id="psl20"><span class="ln">20</span><span class="code">            <b>if</b> cnt_neg >= need:</span></div>
-<div class="line" id="psl21"><span class="ln">21</span><span class="code">                best = min(best, need)</span></div>
+<div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> solve(words, N):</span></div>
+<div class="line" id="psl2"><span class="ln">2</span><span class="code">    ans = 0  <span class="cmt">// số từ nhiều nhất</span></span></div>
+<div class="line" id="psl3"><span class="ln">3</span><span class="code">    </span></div>
+<div class="line" id="psl4"><span class="ln">4</span><span class="code">    <b>for</b> ch ∈ {'a','b','c','d','e'}:  <span class="cmt">// thử từng ký tự</span></span></div>
+<div class="line" id="psl5"><span class="ln">5</span><span class="code">        save = []  <span class="cmt">// mảng chênh lệch</span></span></div>
+<div class="line" id="psl6"><span class="ln">6</span><span class="code">        <b>for</b> i = 0 to N-1:</span></div>
+<div class="line" id="psl7"><span class="ln">7</span><span class="code">            numb1 = count(ch, words[i])  <span class="cmt">// đếm ký tự ch</span></span></div>
+<div class="line" id="psl8"><span class="ln">8</span><span class="code">            numb0 = len(words[i]) - numb1  <span class="cmt">// đếm ký tự khác</span></span></div>
+<div class="line" id="psl9"><span class="ln">9</span><span class="code">            save.push(numb1 - numb0)  <span class="cmt">// chênh lệch</span></span></div>
+<div class="line" id="psl10"><span class="ln">10</span><span class="code">        </span></div>
+<div class="line" id="psl11"><span class="ln">11</span><span class="code">        sort(save, giảm dần)  <span class="cmt">// sort desc</span></span></div>
+<div class="line" id="psl12"><span class="ln">12</span><span class="code">        </span></div>
+<div class="line" id="psl13"><span class="ln">13</span><span class="code">        total = 0, ret = 0</span></div>
+<div class="line" id="psl14"><span class="ln">14</span><span class="code">        <b>for</b> j = 0 to len(save)-1:</span></div>
+<div class="line" id="psl15"><span class="ln">15</span><span class="code">            <b>if</b> total + save[j] > 0:  <span class="cmt">// vẫn thỏa?</span></span></div>
+<div class="line" id="psl16"><span class="ln">16</span><span class="code">                total += save[j]</span></div>
+<div class="line" id="psl17"><span class="ln">17</span><span class="code">                ret += 1</span></div>
+<div class="line" id="psl18"><span class="ln">18</span><span class="code">            <b>else</b>:</span></div>
+<div class="line" id="psl19"><span class="ln">19</span><span class="code">                <b>break</b>  <span class="cmt">// dừng, từ sau còn nhỏ hơn</span></span></div>
+<div class="line" id="psl20"><span class="ln">20</span><span class="code">        </span></div>
+<div class="line" id="psl21"><span class="ln">21</span><span class="code">        ans = max(ans, ret)</span></div>
 <div class="line" id="psl22"><span class="ln">22</span><span class="code">    </span></div>
-<div class="line" id="psl23"><span class="ln">23</span><span class="code">    <b>return</b> best == INF ? -1 : best</span></div>
+<div class="line" id="psl23"><span class="ln">23</span><span class="code">    <b>return</b> ans</span></div>
 </div>
 <div class="ctrls">
 <button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
 <button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+<span id="pseudoCharLabel" style="font-size:.82rem;color:var(--fix);font-weight:700">ch = 'a'</span>
 </div>
 <div class="p" id="pseudoState" style="margin-top:8px">
 <div class="pt">📊 Trạng thái biến</div>
-<p>Nhấn ▶ để chạy từng bước (thử c='a')</p>
+<p>Nhấn ▶ để chạy từng bước. words = ["bac", "aaada", "e"]</p>
 </div>
+<div class="why insight"><b>Mẹo đọc:</b> Dòng 7-9 tính chênh lệch: mỗi từ đóng góp bao nhiêu cho ký tự ch (dương = tốt, âm = xấu). Dòng 15-17 tham lam: lấy từ tốt nhất trước, dừng khi total ≤ 0.</div>
 </div>
 
 <!-- ==================== Tab 2: Solution (Markdown) ==================== -->
@@ -734,246 +939,375 @@ function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classLi
 function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i))}
 
 // ==================== Helpers ====================
-function getXY(){
-  return {X:document.getElementById('inpX').value,Y:document.getElementById('inpY').value};
+let currentChar='a';
+
+function parseWords(){
+  const raw=document.getElementById('inpWords').value.trim();
+  return raw.split(/[\s,]+/).filter(w=>w.length>0).map(w=>w.toLowerCase());
+}
+
+function selectChar(el,ch){
+  currentChar=ch;
+  document.querySelectorAll('.char-chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function clearLog(){
+  document.getElementById('traceLog').innerHTML='<span class="log-e info">Log đã xóa. Nhấn ▶ để chạy lại.</span>';
+}
+
+function countChar(word,ch){
+  let c=0;for(const x of word)if(x===ch)c++;return c;
 }
 
 // ==================== Phase 0: Problem Visualization ====================
 function drawProblem(){
   const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
+
+  const words=['bac','aaada','e'];
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+  ctx.fillText('Chọn từ → nối thành câu chuyện thú vị',350,22);
+
+  // Draw word boxes
+  const sx=90,gap=200;
+  const colors=['#38bdf8','#818cf8','#a78bfa'];
+  words.forEach((w,i)=>{
+    const x=sx+i*gap;
+    // Word box
+    ctx.fillStyle=colors[i]+'22';
+    ctx.beginPath();ctx.roundRect(x-40,38,120,42,8);ctx.fill();
+    ctx.strokeStyle=colors[i];ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x-40,38,120,42,8);ctx.stroke();
+    ctx.fillStyle=colors[i];ctx.font='bold 16px monospace';ctx.textAlign='center';
+    ctx.fillText('"'+w+'"',x+20,66);
+  });
+
+  // Arrow down
+  ctx.fillStyle='#94a3b8';ctx.font='20px system-ui';ctx.textAlign='center';
+  ctx.fillText('⬇',350,100);
+  ctx.font='11px system-ui';
+  ctx.fillText('Nối tất cả',350,118);
+
+  // Combined string
+  const combined='bacaaadae';
+  ctx.font='bold 15px monospace';ctx.textAlign='center';
+  const totalW=combined.length*22;
+  const startX=(700-totalW)/2;
+  for(let i=0;i<combined.length;i++){
+    const ch=combined[i];
+    const isA=ch==='a';
+    ctx.fillStyle=isA?'rgba(20,184,166,.2)':'rgba(71,85,105,.3)';
+    ctx.beginPath();ctx.roundRect(startX+i*22,130,20,28,4);ctx.fill();
+    ctx.strokeStyle=isA?'#14b8a6':'#475569';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(startX+i*22,130,20,28,4);ctx.stroke();
+    ctx.fillStyle=isA?'#14b8a6':'#94a3b8';
+    ctx.fillText(ch,startX+i*22+10,151);
+  }
+
+  // Count
+  ctx.fillStyle='#14b8a6';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText("'a' × 5",250,185);
+  ctx.fillStyle='#94a3b8';
+  ctx.fillText('khác × 4 (b:1, c:1, d:1, e:1)',450,185);
+
+  // Result
+  ctx.fillStyle='#34d399';ctx.font='bold 13px system-ui';
+  ctx.fillText('5 > 4 → Thú vị! ✅   Đáp án: 3 từ',350,210);
+}
+
+// ==================== Phase 1: Diff bars ====================
+function drawDiffBars(){
+  const c=document.getElementById('c_diff_bars'),ctx=c.getContext('2d');
   const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
   c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
 
-  const X='aabbc',Y='bccda';
-  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
-  ctx.fillText('X vs Y — cùng xóa vị trí',350,20);
+  const words=['bac','aaada','e'];
+  const ch='a';
+  const diffs=words.map(w=>{
+    const n1=countChar(w,ch);
+    return{word:w,n1,n0:w.length-n1,diff:n1-(w.length-n1)};
+  });
 
-  const sx=100,gap=90;
-  // Draw positions
-  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
-  for(let i=0;i<X.length;i++){
-    const x=sx+i*gap;
-    ctx.fillText('pos '+i,x,45);
-    // X char
-    ctx.fillStyle='rgba(56,189,248,.2)';ctx.fillRect(x-20,55,40,30);
-    ctx.strokeStyle='#38bdf8';ctx.lineWidth=1;ctx.strokeRect(x-20,55,40,30);
-    ctx.fillStyle='#38bdf8';ctx.font='bold 14px monospace';ctx.fillText(X[i],x,76);
-    // Y char
-    ctx.fillStyle='rgba(168,85,247,.2)';ctx.fillRect(x-20,95,40,30);
-    ctx.strokeStyle='#a78bfa';ctx.lineWidth=1;ctx.strokeRect(x-20,95,40,30);
-    ctx.fillStyle='#a78bfa';ctx.font='bold 14px monospace';ctx.fillText(Y[i],x,116);
-
-    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
-  }
-
-  // Labels
-  ctx.fillStyle='#38bdf8';ctx.font='bold 11px system-ui';ctx.textAlign='right';
-  ctx.fillText('X:',sx-30,76);
-  ctx.fillStyle='#a78bfa';
-  ctx.fillText('Y:',sx-30,116);
-
-  // Note
-  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.textAlign='center';
-  ctx.fillText('Xóa cùng vị trí ở cả X và Y → tìm ký tự c mà freq(c,X\') > freq(c,Y\')',350,160);
-  ctx.fillStyle='#14b8a6';ctx.font='bold 11px system-ui';
-  ctx.fillText('Thử c = \'a\': freq(a,X)=2 > freq(a,Y)=1 → Đã thỏa! Xóa 0',350,180);
-}
-
-// ==================== Phase 1: Observation ====================
-function drawObserve(){
-  const c=document.getElementById('c_observe'),ctx=c.getContext('2d');
-  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=240*dpr;ctx.scale(dpr,dpr);
-  c.style.width='700px';c.style.height='240px';ctx.clearRect(0,0,700,240);
-
-  const X='aabbc',Y='bccda';
-  const fixChar='a';
   ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-  ctx.fillText('Cố định c = \''+fixChar+'\' — Tính d[i] cho mỗi vị trí',350,20);
+  ctx.fillText("Chênh lệch mỗi từ khi ch = 'a'",350,18);
 
-  const sx=60,gap=120;
-  for(let i=0;i<X.length;i++){
-    const x=sx+i*gap;
-    // Position header
-    ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='center';
-    ctx.fillText('pos '+i,x,42);
+  const baseY=120,barW=80,gap=100,sx=(700-words.length*(barW+gap))/2+barW/2;
 
-    // X[i] and Y[i]
-    const xIsC = X[i]===fixChar;
-    const yIsC = Y[i]===fixChar;
-    ctx.fillStyle=xIsC?'#14b8a6':'#94a3b8';ctx.font='bold 13px monospace';
-    ctx.fillText('X['+i+']='+X[i],x,62);
-    ctx.fillStyle=yIsC?'#14b8a6':'#94a3b8';
-    ctx.fillText('Y['+i+']='+Y[i],x,80);
+  diffs.forEach((d,i)=>{
+    const x=sx+i*(barW+gap);
+    // Word label
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 12px monospace';ctx.textAlign='center';
+    ctx.fillText('"'+d.word+'"',x,40);
 
-    // d[i]
-    let d=0;
-    if(xIsC&&!yIsC)d=1;
-    else if(!xIsC&&yIsC)d=-1;
-    const dColor=d>0?'#34d399':d<0?'#fb7185':'#94a3b8';
-    ctx.fillStyle=dColor;ctx.font='bold 16px system-ui';
-    ctx.fillText('d='+(d>0?'+':'')+d,x,110);
+    // Info: n1 and n0
+    ctx.fillStyle='#14b8a6';ctx.font='10px system-ui';
+    ctx.fillText('a:'+d.n1+' khác:'+d.n0,x,56);
 
-    // Explanation
-    ctx.font='9px system-ui';
-    if(d>0)ctx.fillText('tốt!',x,126);
-    else if(d<0)ctx.fillText('xấu!',x,126);
-    else ctx.fillText('trung lập',x,126);
-  }
+    // Bar
+    const h=Math.abs(d.diff)*25;
+    const color=d.diff>0?'#34d399':d.diff<0?'#fb7185':'#475569';
+    ctx.fillStyle=color+'88';
+    if(d.diff>=0){
+      ctx.beginPath();ctx.roundRect(x-barW/2,baseY-h,barW,h||2,4);ctx.fill();
+    }else{
+      ctx.beginPath();ctx.roundRect(x-barW/2,baseY,barW,h,4);ctx.fill();
+    }
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;
+    if(d.diff>=0)ctx.strokeRect(x-barW/2,baseY-h,barW,h||2);
+    else ctx.strokeRect(x-barW/2,baseY,barW,h);
 
-  // Summary
-  const dVals = [];
-  for(let i=0;i<X.length;i++){
-    let d=0;
-    if(X[i]===fixChar&&Y[i]!==fixChar)d=1;
-    else if(X[i]!==fixChar&&Y[i]===fixChar)d=-1;
-    dVals.push(d);
-  }
-  const score=dVals.reduce((a,b)=>a+b,0);
-  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-  ctx.fillText('d = ['+dVals.map(v=>v>0?'+'+v:v).join(', ')+']',350,160);
-  ctx.fillText('score = Σd = '+score,350,182);
-  if(score>0){
-    ctx.fillStyle='#34d399';
-    ctx.fillText('score > 0 → ĐÃ THỎA, xóa 0 vị trí!',350,206);
-  }else{
-    ctx.fillStyle='#fb7185';
-    ctx.fillText('score ≤ 0 → cần xóa '+(1-score)+' vị trí d=-1',350,206);
-  }
+    // Diff label
+    ctx.fillStyle=color;ctx.font='bold 14px system-ui';ctx.textAlign='center';
+    if(d.diff>=0)ctx.fillText((d.diff>0?'+':'')+d.diff,x,baseY-h-8);
+    else ctx.fillText(d.diff,x,baseY+h+18);
+  });
 
-  // Draw bar chart of d values
-  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
-  ctx.fillText('(Nhấn phase "Trace" để thử với chuỗi khác)',350,228);
+  // Zero line
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(50,baseY);ctx.lineTo(650,baseY);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='left';
+  ctx.fillText('0',35,baseY+4);
+
+  // Sort instruction
+  ctx.fillStyle='#38bdf8';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+  ctx.fillText('Sort giảm dần: [+3, -1, -1] → Lấy +3, rồi -1, rồi -1 (tổng vẫn > 0)',350,190);
 }
 
 // ==================== Phase 3: Interactive Trace ====================
-function runAllChars(){
-  const {X,Y}=getXY();
-  const n=X.length;
-  if(n!==Y.length||n===0){
-    document.getElementById('traceLog').innerHTML='<span class="log-e fail">X và Y phải cùng độ dài!</span>';
-    return;
-  }
+function runTrace(){
+  const words=parseWords();
+  const ch=currentChar;
   const log=document.getElementById('traceLog');
   log.innerHTML='';
 
-  let best=Infinity,bestChar='';
-  const charResults=[];
-  const chars=new Set([...X,...Y]);
+  if(words.length===0){
+    log.innerHTML='<span class="log-e fail">Danh sách từ trống!</span>';
+    return;
+  }
 
-  for(const c of 'abcdefghijklmnopqrstuvwxyz'){
-    if(!chars.has(c))continue;
-    let score=0,cntNeg=0;
-    for(let i=0;i<n;i++){
-      if(X[i]===c&&Y[i]!==c)score++;
-      else if(X[i]!==c&&Y[i]===c){score--;cntNeg++;}
+  // Step 1: compute diffs
+  log.innerHTML+='<span class="log-e info">━━━ Cố định ch = \''+ch+'\' ━━━</span>';
+  const diffs=[];
+  words.forEach((w,i)=>{
+    const n1=countChar(w,ch);
+    const n0=w.length-n1;
+    const d=n1-n0;
+    diffs.push({word:w,idx:i,n1,n0,diff:d});
+    const cls=d>0?'ok':d<0?'fail':'info';
+    log.innerHTML+='<span class="log-e '+cls+'">Từ "'+w+'": '+ch+'='+n1+', khác='+n0+' → chênh lệch = '+(d>0?'+':'')+d+'</span>';
+  });
+
+  // Step 2: sort desc
+  diffs.sort((a,b)=>b.diff-a.diff);
+  log.innerHTML+='<span class="log-e info">Sort giảm dần: ['+diffs.map(d=>(d.diff>0?'+':'')+d.diff).join(', ')+']</span>';
+
+  // Step 3: greedy
+  let total=0,ret=0;
+  const chosen=[];
+  const rejected=[];
+  for(let j=0;j<diffs.length;j++){
+    if(total+diffs[j].diff>0){
+      total+=diffs[j].diff;
+      ret++;
+      chosen.push(diffs[j]);
+      log.innerHTML+='<span class="log-e ok">Bước '+(j+1)+': lấy "'+diffs[j].word+'" (diff='+(diffs[j].diff>0?'+':'')+diffs[j].diff+') → total='+total+' > 0 ✅ ret='+ret+'</span>';
+    }else{
+      rejected.push(diffs[j]);
+      log.innerHTML+='<span class="log-e fail">Bước '+(j+1)+': bỏ "'+diffs[j].word+'" (diff='+(diffs[j].diff>0?'+':'')+diffs[j].diff+') → total='+(total+diffs[j].diff)+' ≤ 0 ❌ DỪNG</span>';
+      for(let k=j+1;k<diffs.length;k++)rejected.push(diffs[k]);
+      break;
     }
-    let removes=-1;
-    if(score>0)removes=0;
-    else{
-      const need=1-score;
-      if(cntNeg>=need)removes=need;
-    }
-    charResults.push({c,score,cntNeg,removes});
-    if(removes>=0&&removes<best){best=removes;bestChar=c;}
-
-    const cls=removes===0?'ok':removes>0?'warn':'fail';
-    const msg=removes>=0?
-      (removes===0?'ĐÃ THỎA (score='+score+' > 0)':'Cần xóa '+removes+' vị trí (score='+score+', cnt_neg='+cntNeg+')'):
-      'KHÔNG KHẢ THI (score='+score+', cnt_neg='+cntNeg+', thiếu '+(1-score-cntNeg)+')';
-    log.innerHTML+='<span class="log-e '+cls+'">c=\''+c+'\': '+msg+'</span>';
   }
 
-  if(best===Infinity){
-    log.innerHTML+='<span class="log-e fail">❌ Không có ký tự nào khả thi → -1</span>';
-  }else{
-    log.innerHTML+='<span class="log-e ok">✅ best = '+best+' (ký tự \''+bestChar+'\')</span>';
-  }
+  log.innerHTML+='<span class="log-e '+(ret>0?'ok':'warn')+'">calc(\''+ch+'\') = '+ret+'</span>';
 
-  // Build char select chips
-  const sel=document.getElementById('charSelect');
-  sel.innerHTML='';
-  for(const r of charResults){
-    const chip=document.createElement('div');
-    chip.className='char-chip'+(r.c===bestChar?' on':'');
-    chip.textContent=r.c;
-    chip.title='score='+r.score+', xóa='+(r.removes>=0?r.removes:'×');
-    chip.onclick=()=>{drawCharTrace(r.c);document.querySelectorAll('.char-chip').forEach(c2=>c2.classList.remove('on'));chip.classList.add('on');};
-    sel.appendChild(chip);
-  }
+  // Update summary cards
+  document.getElementById('summaryCards').style.display='flex';
+  document.getElementById('sc-char').textContent="'"+ch+"'";
+  document.getElementById('sc-chosen').textContent=ret;
+  document.getElementById('sc-total').textContent=total>0?'+'+total:total;
+  document.getElementById('sc-rejected').textContent=rejected.length;
 
-  drawCharTrace(bestChar);
+  // Build word visualization
+  buildWordViz(words,ch,diffs,chosen,rejected);
+  drawTraceChart(diffs,chosen,rejected,ch);
 }
 
-function drawCharTrace(fixChar){
-  const {X,Y}=getXY();
-  const n=X.length;
+function buildWordViz(words,ch,sortedDiffs,chosen,rejected){
+  const area=document.getElementById('wordVizArea');
+  area.innerHTML='<div class="p"><div class="pt">📦 Từ sau sort (chênh lệch giảm dần)</div><div class="word-row" id="wordChips"></div></div>';
+  const row=document.getElementById('wordChips');
+
+  sortedDiffs.forEach((d,i)=>{
+    const isChosen=chosen.includes(d);
+    const chip=document.createElement('div');
+    chip.className='word-chip anim-in '+(isChosen?'selected':'rejected');
+    chip.style.animationDelay=(i*0.08)+'s';
+
+    // Highlight the target char in the word
+    let html='';
+    for(const c of d.word){
+      if(c===ch)html+='<span style="color:var(--fix);font-weight:800">'+c+'</span>';
+      else html+='<span style="color:var(--txt2)">'+c+'</span>';
+    }
+    chip.innerHTML=html+'<span class="diff-label '+(d.diff>0?'pos':d.diff<0?'neg':'zero')+'">'+(d.diff>0?'+':'')+d.diff+'</span>';
+    chip.title=d.word+': '+ch+'='+d.n1+', khác='+d.n0+', diff='+d.diff;
+    row.appendChild(chip);
+  });
+}
+
+function drawTraceChart(sortedDiffs,chosen,rejected,ch){
   const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
-  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=240*dpr;ctx.scale(dpr,dpr);
-  c.style.width='700px';c.style.height='240px';ctx.clearRect(0,0,700,240);
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=220*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='220px';ctx.clearRect(0,0,700,220);
 
   ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-  ctx.fillText('Cố định c = \''+fixChar+'\'',350,18);
+  ctx.fillText("Tổng tích lũy khi lấy từ — ch = '"+ch+"'",350,18);
 
-  const maxCols=Math.min(n,10);
-  const barW=Math.min(55,(650/maxCols));
-  const gap=Math.min(12,(50/maxCols));
-  const sx=(700-maxCols*(barW+gap))/2;
-  const baseY=160;
-  let score=0,cntNeg=0;
+  const n=sortedDiffs.length;
+  if(n===0)return;
+  const barW=Math.min(60,600/n);
+  const gap=Math.min(10,40/n);
+  const sx=(700-n*(barW+gap))/2;
+  const baseY=140;
+  const maxAbs=Math.max(1,...sortedDiffs.map(d=>Math.abs(d.diff)))*1.2;
+  const scale=50/maxAbs;
 
-  for(let i=0;i<maxCols;i++){
+  let runTotal=0;
+  const totals=[];
+  sortedDiffs.forEach((d,i)=>{
+    const isChosen=chosen.includes(d);
+    if(isChosen)runTotal+=d.diff;
+    totals.push({total:isChosen?runTotal:null,chosen:isChosen,diff:d.diff,word:d.word});
+  });
+
+  // Draw bars for diffs
+  sortedDiffs.forEach((d,i)=>{
     const x=sx+i*(barW+gap);
-    let d=0;
-    if(X[i]===fixChar&&Y[i]!==fixChar){d=1;score++;}
-    else if(X[i]!==fixChar&&Y[i]===fixChar){d=-1;score--;cntNeg++;}
+    const isChosen=chosen.includes(d);
+    const h=Math.abs(d.diff)*scale;
+    const color=isChosen?(d.diff>0?'#34d399':'#fbbf24'):'#fb718588';
 
-    // Draw bar
-    const h=d===0?2:40;
-    const color=d>0?'#34d399':d<0?'#fb7185':'#475569';
     ctx.fillStyle=color+'88';
-    if(d>=0){
-      ctx.beginPath();ctx.roundRect(x,baseY-h,barW,h,3);ctx.fill();
+    if(d.diff>=0){
+      ctx.beginPath();ctx.roundRect(x,baseY-h,barW,h||2,3);ctx.fill();
     }else{
       ctx.beginPath();ctx.roundRect(x,baseY,barW,h,3);ctx.fill();
     }
     ctx.strokeStyle=color;ctx.lineWidth=1;
-    if(d>=0)ctx.strokeRect(x,baseY-h,barW,h);
+    if(d.diff>=0)ctx.strokeRect(x,baseY-h,barW,h||2);
     else ctx.strokeRect(x,baseY,barW,h);
 
-    // d label
-    ctx.fillStyle=color;ctx.font='bold 11px system-ui';ctx.textAlign='center';
-    if(d>0)ctx.fillText('+1',x+barW/2,baseY-h-6);
-    else if(d<0)ctx.fillText('-1',x+barW/2,baseY+h+14);
-    else ctx.fillText('0',x+barW/2,baseY-8);
+    // Diff value
+    ctx.fillStyle=isChosen?'#e2e8f0':'#94a3b8';ctx.font='bold 9px system-ui';ctx.textAlign='center';
+    if(d.diff>=0)ctx.fillText((d.diff>0?'+':'')+d.diff,x+barW/2,baseY-h-4);
+    else ctx.fillText(d.diff,x+barW/2,baseY+h+12);
 
-    // X/Y chars
-    const xC=X[i]===fixChar?'#14b8a6':'#94a3b8';
-    const yC=Y[i]===fixChar?'#14b8a6':'#94a3b8';
-    ctx.fillStyle=xC;ctx.font='bold 10px monospace';
-    ctx.fillText(X[i],x+barW/2,38);
-    ctx.fillStyle=yC;
-    ctx.fillText(Y[i],x+barW/2,54);
+    // Word name
+    ctx.fillStyle=isChosen?'#e2e8f0':'#64748b';ctx.font='9px monospace';
+    const label=d.word.length>7?d.word.slice(0,6)+'…':d.word;
+    ctx.fillText(label,x+barW/2,baseY+65);
 
-    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';
-    ctx.fillText('['+i+']',x+barW/2,68);
-  }
+    // Chosen/rejected icon
+    ctx.font='12px system-ui';
+    ctx.fillText(isChosen?'✅':'❌',x+barW/2,baseY+80);
+  });
 
-  // Labels
-  ctx.fillStyle='#38bdf8';ctx.font='bold 10px system-ui';ctx.textAlign='right';
-  ctx.fillText('X:',sx-8,38);
-  ctx.fillStyle='#a78bfa';ctx.fillText('Y:',sx-8,54);
+  // Draw running total line
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.setLineDash([]);
+  ctx.beginPath();
+  let prevX=null,prevY=null;
+  let rt=0;
+  sortedDiffs.forEach((d,i)=>{
+    const isChosen=chosen.includes(d);
+    if(!isChosen)return;
+    rt+=d.diff;
+    const x=sx+i*(barW+gap)+barW/2;
+    const y=baseY-rt*scale;
+    if(prevX!==null){ctx.lineTo(x,y);}
+    else{ctx.moveTo(x,y);}
+    prevX=x;prevY=y;
+  });
+  ctx.stroke();
+
+  // Dots on the line
+  rt=0;
+  sortedDiffs.forEach((d,i)=>{
+    const isChosen=chosen.includes(d);
+    if(!isChosen)return;
+    rt+=d.diff;
+    const x=sx+i*(barW+gap)+barW/2;
+    const y=baseY-rt*scale;
+    ctx.fillStyle='#38bdf8';
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#38bdf8';ctx.font='bold 9px system-ui';ctx.textAlign='center';
+    ctx.fillText('Σ='+rt,x,y-8);
+  });
 
   // Zero line
-  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.setLineDash([4,3]);
-  ctx.beginPath();ctx.moveTo(sx-5,baseY);ctx.lineTo(sx+maxCols*(barW+gap),baseY);ctx.stroke();
+  ctx.strokeStyle='#94a3b844';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(sx-10,baseY);ctx.lineTo(sx+n*(barW+gap),baseY);ctx.stroke();
   ctx.setLineDash([]);
+}
 
-  // Score summary
-  const removes=score>0?0:(cntNeg>=1-score?1-score:-1);
-  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-  ctx.fillText('score = '+score+', cnt_neg = '+cntNeg,350,222);
-  ctx.fillStyle=removes>=0?'#34d399':'#fb7185';
-  ctx.fillText(removes>=0?'→ Xóa '+removes+' vị trí':'→ Không khả thi',350,238);
+// ==================== Run all 5 chars ====================
+function runAllFiveChars(){
+  const words=parseWords();
+  const log=document.getElementById('traceLog');
+  log.innerHTML='';
+
+  if(words.length===0){
+    log.innerHTML='<span class="log-e fail">Danh sách từ trống!</span>';
+    return;
+  }
+
+  let bestAns=0,bestChar='?';
+  const results=[];
+
+  for(const ch of 'abcde'){
+    const diffs=words.map(w=>{
+      const n1=countChar(w,ch);
+      return n1-(w.length-n1);
+    });
+    diffs.sort((a,b)=>b-a);
+
+    let total=0,ret=0;
+    for(let j=0;j<diffs.length;j++){
+      if(total+diffs[j]>0){total+=diffs[j];ret++;}
+      else break;
+    }
+    results.push({ch,ret,total});
+    if(ret>bestAns){bestAns=ret;bestChar=ch;}
+
+    const cls=ret>0?'ok':'warn';
+    log.innerHTML+='<span class="log-e '+cls+'">calc(\''+ch+'\') = '+ret+' (tổng = '+total+')</span>';
+  }
+
+  log.innerHTML+='<span class="log-e ok">━━━━━━━━━━━━━━━━━━━━━━━━━</span>';
+  if(bestAns>0){
+    log.innerHTML+='<span class="log-e ok">✅ ans = max('+results.map(r=>r.ret).join(', ')+') = '+bestAns+' (ký tự \''+bestChar+'\')</span>';
+  }else{
+    log.innerHTML+='<span class="log-e fail">❌ Không tìm được câu chuyện thú vị → 0</span>';
+  }
+
+  // Update summary
+  document.getElementById('summaryCards').style.display='flex';
+  document.getElementById('sc-char').textContent="'"+bestChar+"'";
+  document.getElementById('sc-chosen').textContent=bestAns;
+  document.getElementById('sc-total').textContent=results.find(r=>r.ch===bestChar)?.total||0;
+  document.getElementById('sc-rejected').textContent=words.length-bestAns;
+
+  // Auto-select best char
+  currentChar=bestChar;
+  document.querySelectorAll('.char-chip').forEach(c=>{
+    c.classList.toggle('on',c.textContent===bestChar);
+  });
+
+  // Run trace visualization for best char
+  runTrace();
 }
 
 // ==================== Phase 4: Complexity ====================
@@ -983,304 +1317,326 @@ function drawComplexity(){
   c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
 
   ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
-  ctx.fillText('Fix & Scan — 26 lần duyệt',350,20);
+  ctx.fillText('Fix & Sort — 5 ký tự × (N log N mỗi lần)',350,20);
 
-  // Visual: 26 boxes
-  const cols=13,rows=2,bw=42,bh=30,gap=5,sx=(700-cols*(bw+gap))/2;
-  for(let r=0;r<rows;r++){
-    for(let cIdx=0;cIdx<cols;cIdx++){
-      const i=r*cols+cIdx;
-      if(i>=26)break;
-      const x=sx+cIdx*(bw+gap);
-      const y=50+r*(bh+gap+10);
-      const ch=String.fromCharCode(97+i);
-      ctx.fillStyle='rgba(20,184,166,.15)';
-      ctx.strokeStyle='rgba(20,184,166,.3)';
-      ctx.lineWidth=1;
-      ctx.beginPath();ctx.roundRect(x,y,bw,bh,4);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#14b8a6';ctx.font='bold 12px monospace';ctx.textAlign='center';
-      ctx.fillText(ch,x+bw/2,y+bh/2+4);
-    }
+  // Draw 5 character boxes with arrows
+  const chars='abcde';
+  const bw=80,bh=55,gap=20,sx=(700-5*(bw+gap))/2;
+  for(let i=0;i<5;i++){
+    const x=sx+i*(bw+gap);
+    const y=50;
+    // Box
+    const hue=[174,231,265,43,348][i];
+    ctx.fillStyle='hsla('+hue+',60%,50%,.12)';
+    ctx.strokeStyle='hsla('+hue+',60%,50%,.5)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(x,y,bw,bh,8);ctx.fill();ctx.stroke();
+
+    // Char
+    ctx.fillStyle='hsla('+hue+',60%,65%,1)';ctx.font='bold 20px monospace';ctx.textAlign='center';
+    ctx.fillText("'"+chars[i]+"'",x+bw/2,y+25);
+
+    // Cost
+    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';
+    ctx.fillText('O(N log N)',x+bw/2,y+45);
   }
 
-  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.textAlign='center';
-  ctx.fillText('Mỗi ô = 1 lần duyệt O(N) → Tổng = 26 × O(N) ≈ O(N)',350,160);
+  // Total formula
+  ctx.fillStyle='#38bdf8';ctx.font='bold 14px system-ui';ctx.textAlign='center';
+  ctx.fillText('5 × O(N log N) = O(N log N)',350,140);
 
-  // Arrow
-  ctx.fillStyle='#38bdf8';ctx.font='bold 13px system-ui';
-  ctx.fillText('→ Rất nhanh! N = 10⁶ chạy trong ~0.1s',350,185);
+  ctx.fillStyle='#34d399';ctx.font='bold 12px system-ui';
+  ctx.fillText('N = 200,000 → sort ~ 3.5 triệu ops × 5 = 17.5 triệu ops → ~0.05s',350,165);
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Nút cổ chai: sort. Phần scan O(N) không đáng kể.',350,188);
 }
 
 // ==================== Pseudo Code Stepper ====================
 let pseudoState=null;
+const PS_WORDS=['bac','aaada','e'];
+const PS_CHARS='abcde';
+
 function resetPseudo(){
-  pseudoState={i:0,c:'a',score:0,cntNeg:0,phase:'scan',done:false};
+  pseudoState={charIdx:0,phase:'init',wordIdx:0,save:[],total:0,ret:0,ans:0,sorted:false,greedyIdx:0,done:false};
   document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
-  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái biến</div><p>X="aabbc", Y="bccda", c=\'a\', score=0, cnt_neg=0</p>';
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái biến</div><p>words = ["bac", "aaada", "e"], ans = 0</p>';
+  document.getElementById('pseudoCharLabel').textContent="ch = 'a'";
 }
+
 function stepPseudo(){
   if(!pseudoState)resetPseudo();
   if(pseudoState.done)return;
   const s=pseudoState;
-  const X='aabbc',Y='bccda';
   document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
 
-  if(s.phase==='scan'){
-    if(s.i>=X.length){
-      s.phase='check';
+  const ch=PS_CHARS[s.charIdx];
+  document.getElementById('pseudoCharLabel').textContent="ch = '"+ch+"'";
+
+  if(s.phase==='init'){
+    document.getElementById('psl4').classList.add('hl');
+    document.getElementById('psl5').classList.add('hl');
+    s.save=[];s.wordIdx=0;s.total=0;s.ret=0;s.sorted=false;s.greedyIdx=0;
+    s.phase='compute';
+    updatePseudoState('Bắt đầu ch = \''+ch+'\', save = []');
+    return;
+  }
+
+  if(s.phase==='compute'){
+    if(s.wordIdx>=PS_WORDS.length){
+      s.phase='sort';
       stepPseudo();
       return;
     }
+    const w=PS_WORDS[s.wordIdx];
+    const n1=countChar(w,ch);
+    const n0=w.length-n1;
+    const diff=n1-n0;
+    s.save.push(diff);
+    document.getElementById('psl6').classList.add('hl');
+    document.getElementById('psl7').classList.add('hl');
+    document.getElementById('psl8').classList.add('hl');
     document.getElementById('psl9').classList.add('hl');
-    const xIsC=X[s.i]===s.c;
-    const yIsC=Y[s.i]===s.c;
-    let msg='i='+s.i+': X['+s.i+']=\''+X[s.i]+'\', Y['+s.i+']=\''+Y[s.i]+'\'';
-    if(xIsC&&!yIsC){
-      s.score++;
-      document.getElementById('psl10').classList.add('hl');
-      document.getElementById('psl11').classList.add('hl');
-      msg+=' → X==c, Y!=c → score++ = '+s.score;
-    }else if(!xIsC&&yIsC){
-      s.score--;s.cntNeg++;
-      document.getElementById('psl12').classList.add('hl');
-      document.getElementById('psl13').classList.add('hl');
-      document.getElementById('psl14').classList.add('hl');
-      msg+=' → X!=c, Y==c → score-- = '+s.score+', cnt_neg='+s.cntNeg;
-    }else{
-      msg+=' → d=0 (trung lập)';
+    updatePseudoState('"'+w+'": '+ch+'='+n1+', khác='+n0+' → diff='+(diff>0?'+':'')+diff+'\nsave = ['+s.save.map(d=>(d>0?'+':'')+d).join(', ')+']');
+    s.wordIdx++;
+    return;
+  }
+
+  if(s.phase==='sort'){
+    document.getElementById('psl11').classList.add('hl');
+    s.save.sort((a,b)=>b-a);
+    s.sorted=true;
+    updatePseudoState('Sort giảm dần: ['+s.save.map(d=>(d>0?'+':'')+d).join(', ')+']');
+    s.phase='greedy';
+    return;
+  }
+
+  if(s.phase==='greedy'){
+    if(s.greedyIdx>=s.save.length){
+      s.phase='result';
+      stepPseudo();
+      return;
     }
-    s.i++;
-    document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p>'+msg+'</p><p>c=\''+s.c+'\', score='+s.score+', cnt_neg='+s.cntNeg+'</p>';
-  }else if(s.phase==='check'){
-    if(s.score>0){
+    const val=s.save[s.greedyIdx];
+    if(s.total+val>0){
+      s.total+=val;
+      s.ret++;
+      document.getElementById('psl14').classList.add('hl');
+      document.getElementById('psl15').classList.add('hl');
       document.getElementById('psl16').classList.add('hl');
       document.getElementById('psl17').classList.add('hl');
-      document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Kết quả</div><p>score='+s.score+' > 0 → best = 0 → <b>Xóa 0 vị trí!</b></p>';
+      updatePseudoState('j='+s.greedyIdx+': total+('+(val>0?'+':'')+val+')='+s.total+' > 0 → LẤY! ret='+s.ret);
+      s.greedyIdx++;
     }else{
-      const need=1-s.score;
       document.getElementById('psl18').classList.add('hl');
       document.getElementById('psl19').classList.add('hl');
-      document.getElementById('psl20').classList.add('hl');
-      if(s.cntNeg>=need){
-        document.getElementById('psl21').classList.add('hl');
-        document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Kết quả</div><p>score='+s.score+', need='+need+', cnt_neg='+s.cntNeg+' ≥ need → <b>Xóa '+need+' vị trí</b></p>';
-      }else{
-        document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Kết quả</div><p>score='+s.score+', need='+need+', cnt_neg='+s.cntNeg+' < need → <b>Không khả thi cho c=\''+s.c+'\'</b></p>';
-      }
+      updatePseudoState('j='+s.greedyIdx+': total+('+(val>0?'+':'')+val+')='+(s.total+val)+' ≤ 0 → DỪNG');
+      s.phase='result';
     }
-    s.done=true;
+    return;
+  }
+
+  if(s.phase==='result'){
+    s.ans=Math.max(s.ans,s.ret);
+    document.getElementById('psl21').classList.add('hl');
+    updatePseudoState('calc(\''+ch+'\') = '+s.ret+' → ans = max(ans, '+s.ret+') = '+s.ans);
+    s.charIdx++;
+    if(s.charIdx>=5){
+      document.getElementById('psl23').classList.add('hl');
+      updatePseudoState('Đã thử hết 5 ký tự → return ans = '+s.ans);
+      s.done=true;
+    }else{
+      s.phase='init';
+    }
+    return;
   }
 }
 
-// ==================== Tab 2: Solution Markdown ====================
-const solMd=`# Câu chuyện thú vị — Cố định ký tự
+function updatePseudoState(msg){
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p style="white-space:pre-line">'+msg+'</p>';
+}
+
+// ==================== Benchmark ====================
+function runBenchmark(){
+  const log=document.getElementById('benchLog');
+  log.innerHTML='<span class="log-e info">━━━ Benchmark ━━━</span>';
+  const sizes=[100,500,2000,10000,50000];
+  sizes.forEach(sz=>{
+    const words=[];
+    let totalLen=0;
+    for(let i=0;i<sz;i++){
+      const len=1+Math.floor(Math.random()*10);
+      let w='';
+      for(let j=0;j<len;j++)w+='abcde'[Math.floor(Math.random()*5)];
+      words.push(w);
+      totalLen+=len;
+    }
+    const t0=performance.now();
+    let ans=0;
+    for(const ch of 'abcde'){
+      const save=words.map(w=>{const n1=countChar(w,ch);return n1-(w.length-n1);});
+      save.sort((a,b)=>b-a);
+      let total=0,ret=0;
+      for(let j=0;j<save.length;j++){
+        if(total+save[j]>0){total+=save[j];ret++;}
+        else break;
+      }
+      ans=Math.max(ans,ret);
+    }
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+sz+' (tổng len='+totalLen+'): '+dt.toFixed(2)+'ms → ans='+ans+'</span>';
+  });
+}
+
+// ==================== Edge case tests ====================
+function testEdgeCases(){
+  const log=document.getElementById('benchLog');
+  log.innerHTML+='<span class="log-e info">━━━ Edge Case Tests ━━━</span>';
+
+  function solve(words){
+    let ans=0;
+    for(const ch of 'abcde'){
+      const save=words.map(w=>{const n1=countChar(w,ch);return n1-(w.length-n1);});
+      save.sort((a,b)=>b-a);
+      let total=0,ret=0;
+      for(let j=0;j<save.length;j++){
+        if(total+save[j]>0){total+=save[j];ret++;}
+        else break;
+      }
+      ans=Math.max(ans,ret);
+    }
+    return ans;
+  }
+
+  const cases=[
+    {words:['bac','aaada','e'],expected:3,desc:'Ví dụ đề bài'},
+    {words:['a'],expected:1,desc:'Một từ 1 ký tự'},
+    {words:['ab','cd','ea'],expected:0,desc:'Không từ nào có ký tự chiếm đa số'},
+    {words:['aaa','bbb','ccc'],expected:1,desc:'Mỗi từ 1 ký tự duy nhất'},
+    {words:['aaaaa','ab','ba'],expected:3,desc:'Từ siêu tốt buff cả tập'},
+    {words:['abc','abc','abc'],expected:0,desc:'Tất cả cân bằng'},
+    {words:['a','a','a','b'],expected:4,desc:'Nhiều từ tốt + 1 từ xấu'},
+    {words:['aab','abb','bba','bab'],expected:2,desc:'Nửa tốt nửa xấu'},
+  ];
+
+  cases.forEach(tc=>{
+    const ans=solve(tc.words);
+    const ok=ans===tc.expected;
+    log.innerHTML+='<span class="log-e '+(ok?'ok':'fail')+'">'+(ok?'✅':'❌')+' ['+tc.words.map(w=>'"'+w+'"').join(',')+'] → '+ans+(ok?'':' (expected '+tc.expected+')')+' | '+tc.desc+'</span>';
+  });
+}
+
+// ==================== Solution Markdown ====================
+const solMd=`# Câu chuyện thú vị — Greedy chọn từ theo chênh lệch
 
 ## Đề bài
-Cho X, Y cùng độ dài. Xóa một số vị trí (cùng vị trí ở cả hai) sao cho tồn tại ký tự c mà freq(c, X') > freq(c, Y'). Tìm **min số vị trí xóa**.
+Cho \`N\` từ, mỗi từ chỉ gồm ký tự \`{a, b, c, d, e}\`. Chọn một số từ nối thành câu chuyện.
 
-## Nhận xét mấu chốt
+Câu chuyện **thú vị** nếu tồn tại 1 ký tự xuất hiện **nhiều hơn** tổng số lần xuất hiện của tất cả ký tự còn lại.
 
-> 👨‍🏫 "Mỗi ký tự, ta coi nó là 'nhân vật chính', rồi hỏi: cần xóa bao nhiêu vị trí để nhân vật chính thắng?"
+**Hỏi:** Số từ **nhiều nhất** có thể chọn? (0 nếu không thể)
 
-Với mỗi ký tự c cố định, tại vị trí i:
-- X[i]==c, Y[i]!=c → d[i] = **+1** (tốt)
-- X[i]!=c, Y[i]==c → d[i] = **-1** (xấu)
-- Khác → d[i] = 0
+**Giới hạn:** \`N ≤ 2×10⁵\`, tổng độ dài từ ≤ \`2×10⁵\`
 
-**score = Σ d[i]**. Nếu score > 0 → đã thỏa. Nếu không → xóa các vị trí d=-1 (mỗi lần xóa: score += 1).
+## Phân tích — Cố định ký tự
 
-## Thuật toán
+> 🎯 Chỉ có 5 ký tự → thử cả 5. Với mỗi ký tự \`ch\`, tìm cách chọn nhiều từ nhất sao cho \`count(ch) > count(others)\`.
+
+Với ký tự \`ch\` cố định, mỗi từ \`w\` có:
+- \`numb1\` = số ký tự \`ch\` trong \`w\`
+- \`numb0\` = số ký tự khác \`ch\` trong \`w\`
+- **Chênh lệch** = \`numb1 - numb0\`
+
+> 💡 Điều kiện "thú vị" = \`Σ numb1 > Σ numb0\` ⟺ \`Σ(numb1 - numb0) > 0\`
+
+## Thuật toán — Tham lam sort chênh lệch
+
 \`\`\`
-for c in 'a'..'z':
-    score = 0, cnt_neg = 0
-    for i in 0..n-1:
-        if X[i]==c and Y[i]!=c: score++
-        if X[i]!=c and Y[i]==c: score--, cnt_neg++
-    if score > 0: best = min(best, 0)
-    elif cnt_neg >= 1-score: best = min(best, 1-score)
+function calc(ch):
+    Với mỗi từ i, tính save[i] = count(ch, từ[i]) - count(khác ch, từ[i])
+    Sort save giảm dần
+    total = 0, ret = 0
+    Duyệt từ lớn đến nhỏ:
+        if total + save[top] > 0:
+            total += save[top]; ret++
+        else: break
+    return ret
+
+ans = max(calc('a'), ..., calc('e'))
 \`\`\`
 
-## Code (C++)
-\`\`\`cpp
-#include <bits/stdc++.h>
-using namespace std;
-int main() {
-    string x, y;
-    cin >> x >> y;
-    int n = x.size(), best = INT_MAX;
-    for (char c = 'a'; c <= 'z'; c++) {
-        int score = 0, neg = 0;
-        for (int i = 0; i < n; i++) {
-            if (x[i] == c && y[i] != c) score++;
-            else if (x[i] != c && y[i] == c) { score--; neg++; }
-        }
-        if (score > 0) best = min(best, 0);
-        else if (neg >= 1 - score) best = min(best, 1 - score);
-    }
-    cout << (best == INT_MAX ? -1 : best);
-}
+## Trace minh họa
+
+\`\`\`
+Input: N=3, từ = ["bac", "aaada", "e"]
+
+Thử ch = 'a':
+  "bac":   a=1, khác=2 → save = -1
+  "aaada": a=4, khác=1 → save = +3
+  "e":     a=0, khác=1 → save = -1
+
+  Sort giảm dần: [3, -1, -1]
+
+  Bước 1: total = 0 + 3 = 3 > 0 → lấy! ret=1
+  Bước 2: total = 3 + (-1) = 2 > 0 → lấy! ret=2
+  Bước 3: total = 2 + (-1) = 1 > 0 → lấy! ret=3
+
+  → calc('a') = 3
+→ ans = 3
 \`\`\`
 
 ## Độ phức tạp
-O(26 × N) ≈ **O(N)**
 
-## Bài học
-- **Mẫu "Fix & Scan"**: Khi bài yêu cầu "tồn tại" → thử cố định rồi scan
-- **d[i] = ±1 trick**: Đưa về bài "max sum" đơn giản
-- **26 ký tự**: Luôn nhớ |Σ| = 26 cho bảng chữ cái Latin
+| Thành phần | Chi phí |
+|:----------:|:-------:|
+| Thử 5 ký tự | O(5) |
+| Tính chênh lệch | O(tổng độ dài) |
+| Sort | O(N log N) |
+| **Tổng** | **O(5 × N log N)** |
+
+## Bài học rút ra
+
+> 🎯 **Mẫu "Cố định + Tham lam":** Khi có ít lựa chọn, thử tất cả. Với mỗi lựa chọn, biến bài toán thành dạng đơn giản hơn.
+
+> 🎯 **Biến đổi "chênh lệch":** Giống bài Friend&Restaurant (\`d[i] = y[i] - x[i]\`). Quy 2 đại lượng thành 1 số → sort → tham lam.
+
+> ⚠️ **Bẫy:** Phải thử tất cả 5 ký tự — ký tự xuất hiện nhiều nhất tổng thể chưa chắc tối ưu, vì phân bố trong từng từ mới quan trọng.
+
+## Code (C++)
+
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main(){
+    int n; cin >> n;
+    vector<string> w(n);
+    for(auto &s : w) cin >> s;
+    int ans = 0;
+    for(char ch = 'a'; ch <= 'e'; ch++){
+        vector<int> save(n);
+        for(int i = 0; i < n; i++){
+            int cnt = 0;
+            for(char c : w[i]) if(c == ch) cnt++;
+            save[i] = 2*cnt - (int)w[i].size();
+        }
+        sort(save.rbegin(), save.rend());
+        int total = 0, ret = 0;
+        for(int j = 0; j < n; j++){
+            if(total + save[j] > 0){
+                total += save[j]; ret++;
+            } else break;
+        }
+        ans = max(ans, ret);
+    }
+    cout << ans;
+}
+\`\`\`
 `;
 
 // ==================== Init ====================
-
-
-// ==================== Extra: Animated Scan ====================
-function startAnimScan(){
-  const {X,Y}=getXY();
-  const n=X.length;
-  if(n!==Y.length||n===0)return;
-  animScanState={X,Y,chars:[...'abcdefghijklmnopqrstuvwxyz'].filter(c=>X.includes(c)||Y.includes(c)),ci:0,step:0,bestChar:'',bestCost:Infinity};
-  animNextChar();
-}
-
-let animScanState=null;
-function animNextChar(){
-  if(!animScanState)return;
-  const s=animScanState;
-  if(s.ci>=s.chars.length){
-    const log=document.getElementById('traceLog');
-    log.innerHTML+='<span class="log-e ok">🏆 Animation done! best='+s.bestCost+' (char ''+s.bestChar+'')</span>';
-    return;
-  }
-  const ch=s.chars[s.ci];
-  let score=0,neg=0;
-  for(let i=0;i<s.X.length;i++){
-    if(s.X[i]===ch&&s.Y[i]!==ch)score++;
-    else if(s.X[i]!==ch&&s.Y[i]===ch){score--;neg++;}
-  }
-  let cost=-1;
-  if(score>0)cost=0;
-  else if(neg>=1-score)cost=1-score;
-  if(cost>=0&&cost<s.bestCost){s.bestCost=cost;s.bestChar=ch;}
-  s.ci++;
-  setTimeout(animNextChar,200);
-}
-
-// ==================== Extra: Pattern Gallery ====================
-function drawPatternGallery(){
-  // This draws a mini gallery of similar Fix-and-Scan problems
-  const c2=document.getElementById('c_complexity');
-  if(!c2)return;
-  const ctx=c2.getContext('2d');
-  const dpr=window.devicePixelRatio||1;
-  c2.width=700*dpr;c2.height=200*dpr;ctx.scale(dpr,dpr);
-  c2.style.width='700px';c2.style.height='200px';ctx.clearRect(0,0,700,200);
-
-  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
-  ctx.fillText('Mẫu Fix & Scan — Các bài tương tự',350,20);
-
-  const patterns=[
-    {name:'Câu chuyện thú vị',fix:'ký tự c',scan:'đếm freq',cost:'O(26N)',x:120},
-    {name:'Majority Element',fix:'candidate',scan:'count ≥ N/2?',cost:'O(N)',x:350},
-    {name:'2-Coloring',fix:'start color',scan:'check edges',cost:'O(2×(V+E))',x:580},
-  ];
-  
-  patterns.forEach((p,i)=>{
-    const y=50;
-    ctx.fillStyle='rgba(20,184,166,.1)';ctx.strokeStyle='rgba(20,184,166,.3)';
-    ctx.lineWidth=1;
-    ctx.beginPath();ctx.roundRect(p.x-80,y,160,120,8);ctx.fill();ctx.stroke();
-    
-    ctx.fillStyle='#14b8a6';ctx.font='bold 10px system-ui';ctx.textAlign='center';
-    ctx.fillText(p.name,p.x,y+20);
-    
-    ctx.fillStyle='#e2e8f0';ctx.font='9px system-ui';
-    ctx.fillText('Fix: '+p.fix,p.x,y+45);
-    ctx.fillText('Scan: '+p.scan,p.x,y+62);
-    ctx.fillText('Cost: '+p.cost,p.x,y+79);
-    
-    // Mini icon
-    ctx.fillStyle='#38bdf8';ctx.font='16px system-ui';
-    ctx.fillText(i===0?'📖':i===1?'🗳️':'🎨',p.x,y+105);
-  });
-
-  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';ctx.textAlign='center';
-  ctx.fillText('Nhận dạng: "tồn tại thuộc tính X" → thử cố định X, giải bài con',350,192);
-}
-
-// ==================== Extra: D-value histogram ====================
-function drawDHistogram(fixChar){
-  const {X,Y}=getXY();
-  const n=X.length;
-  if(n!==Y.length)return;
-  let cntPos=0,cntNeg=0,cntZero=0;
-  for(let i=0;i<n;i++){
-    if(X[i]===fixChar&&Y[i]!==fixChar)cntPos++;
-    else if(X[i]!==fixChar&&Y[i]===fixChar)cntNeg++;
-    else cntZero++;
-  }
-  const log=document.getElementById('traceLog');
-  log.innerHTML+='<span class="log-e info">Histogram c=''+fixChar+'': +1×'+cntPos+' | 0×'+cntZero+' | -1×'+cntNeg+'</span>';
-  log.innerHTML+='<span class="log-e info">Score='+cntPos+'-'+cntNeg+'='+(cntPos-cntNeg)+'</span>';
-}
-
-// ==================== Extra: Edge case tester ====================
-function testEdgeCases(){
-  const cases=[
-    {X:'aaa',Y:'bbb',expected:0,desc:'All X=a, no a in Y'},
-    {X:'abc',Y:'abc',expected:1,desc:'Identical strings'},
-    {X:'ab',Y:'ba',expected:0,desc:'Swapped, both have score>0'},
-    {X:'a',Y:'a',expected:-1,desc:'Single same char'},
-    {X:'ab',Y:'ab',expected:1,desc:'Same 2-char strings'},
-  ];
-  const log=document.getElementById('traceLog');
-  log.innerHTML+='<span class="log-e info">━━━ Edge Case Tests ━━━</span>';
-  
-  cases.forEach(tc=>{
-    let best=Infinity;
-    for(let ci=0;ci<26;ci++){
-      const ch=String.fromCharCode(97+ci);
-      let score=0,neg=0;
-      for(let i=0;i<tc.X.length;i++){
-        if(tc.X[i]===ch&&tc.Y[i]!==ch)score++;
-        else if(tc.X[i]!==ch&&tc.Y[i]===ch){score--;neg++;}
-      }
-      if(score>0)best=Math.min(best,0);
-      else if(neg>=1-score)best=Math.min(best,1-score);
-    }
-    const ans=best===Infinity?-1:best;
-    const ok=ans===tc.expected;
-    log.innerHTML+='<span class="log-e '+(ok?'ok':'fail')+'">'+(ok?'✅':'❌')+' X="'+tc.X+'", Y="'+tc.Y+'" → '+ans+(ok?'':' (expected '+tc.expected+')')+' | '+tc.desc+'</span>';
-  });
-}
-
-// ==================== Extra: Performance benchmark ====================
-function runBenchmark(){
-  const log=document.getElementById('traceLog');
-  log.innerHTML+='<span class="log-e info">━━━ Benchmark ━━━</span>';
-  const sizes=[100,1000,10000,50000];
-  sizes.forEach(sz=>{
-    const X=Array.from({length:sz},()=>String.fromCharCode(97+Math.floor(Math.random()*5))).join('');
-    const Y=Array.from({length:sz},()=>String.fromCharCode(97+Math.floor(Math.random()*5))).join('');
-    const t0=performance.now();
-    let best=Infinity;
-    for(let ci=0;ci<26;ci++){
-      const ch=String.fromCharCode(97+ci);
-      let score=0,neg=0;
-      for(let i=0;i<sz;i++){
-        if(X[i]===ch&&Y[i]!==ch)score++;
-        else if(X[i]!==ch&&Y[i]===ch){score--;neg++;}
-      }
-      if(score>0)best=Math.min(best,0);
-      else if(neg>=1-score)best=Math.min(best,1-score);
-    }
-    const dt=performance.now()-t0;
-    log.innerHTML+='<span class="log-e ok">N='+sz+': '+dt.toFixed(2)+'ms (ans='+(best===Infinity?-1:best)+')</span>';
-  });
-}
-
 window.onload=function(){
   drawProblem();
-  drawObserve();
+  drawDiffBars();
   drawComplexity();
 
   if(typeof marked!=='undefined'){
