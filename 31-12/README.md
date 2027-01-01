@@ -2,7 +2,7 @@
 
 > **Tháng 2 — Basic Technique**
 > Giảng viên: Đinh Nguyên Khôi
-> Tổng cộng: **9 bài tập** (3 bài sửa trong lý thuyết + 6 bài tập về nhà)
+> Tổng cộng: **10 bài tập** (3 bài sửa trong lý thuyết + 6 bài tập về nhà + 1 bài bổ sung)
 
 ---
 
@@ -19,6 +19,7 @@
 | 7 | [Chia kẹo](07-ChiaKeo/ChiaKeo.md) | TopAlgo | Greedy + Sort giá trị | Lấy ngon nhất, ràng buộc cnt[màu] ≤ K | O(N log N) | ~1500 |
 | 8 | [Dãy con xen kẽ](08-DayConXenKe/DayConXenKe.md) | TopAlgo | Greedy online | Cùng dấu → thay nếu tốt hơn | O(N) | ~1400 |
 | 9 | [Bước nhảy xa nhất](09-BuocNhayXaNhat/BuocNhayXaNhat.md) | TopAlgo | Greedy + Two Pointers | Nhảy xa nhất có thể mỗi bước | O(N) | ~1300 |
+| 10 | [Chia Nhóm Đồng Đều](10-ChiaNhomDongDeu/ChiaNhomDongDeu.md) | TopAlgo | Greedy + Sort Partition | Sort → kéo dài nhóm tối đa | O(N log N) | ~1200 |
 
 ---
 
@@ -37,6 +38,7 @@
 | BWPoints | Sort tọa độ, quét kề nhau khác màu | Sort + scan |
 | Câu chuyện thú vị | Cố định ch, sort chênh lệch giảm dần | Enum + sort + greedy pick |
 | Chia kẹo | Sort ngon nhất, ràng buộc cnt ≤ K | Sort value + constraint check |
+| Chia Nhóm Đồng Đều | Sort → chia đoạn liên tiếp, range ≤ K | Sort + linear partition |
 
 ### 🧠 Greedy + Observation (Nhận xét đặc biệt)
 | Bài | Mô tả | Template |
@@ -80,6 +82,23 @@ for item in a:
 ```
 
 **Áp dụng:** Câu chuyện thú vị, Chia kẹo
+
+### Template 4: Sort + Partition (Chia đoạn liên tiếp)
+
+```
+sort(a)
+ans = 0
+minValue = a[0]
+
+for i = 0 to n-1:
+    if a[i] - minValue > K:
+        ans++
+        minValue = a[i]
+
+return ans + 1
+```
+
+**Áp dụng:** Chia Nhóm Đồng Đều
 
 ### Template 3: Nhảy xa nhất
 
@@ -131,7 +150,10 @@ solution/
 ├── 08-DayConXenKe/
 │   ├── DayConXenKe.md
 │   └── index.html
-└── 09-BuocNhayXaNhat/
-    ├── BuocNhayXaNhat.md
+├── 09-BuocNhayXaNhat/
+│   ├── BuocNhayXaNhat.md
+│   └── index.html
+└── 10-ChiaNhomDongDeu/
+    ├── ChiaNhomDongDeu.md
     └── index.html
 ```

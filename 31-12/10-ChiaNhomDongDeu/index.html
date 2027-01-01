@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Chia Nhóm Đồng Đều — Greedy Sort + Partition</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --card2:#334155;
+  --accent:#38bdf8;
+  --accent2:#818cf8;
+  --accent3:#a78bfa;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ef4444;
+  --txt:#e2e8f0;
+  --txt2:#94a3b8;
+  --border:#475569;
+  --fix:#14b8a6;
+  --diff-pos:#34d399;
+  --diff-neg:#fb7185;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  padding:12px;
+  max-width:960px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.title {
+  text-align:center;
+  padding:18px 0 2px;
+  font-size:1.5rem;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2),var(--fix));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--txt2);
+  font-size:.85rem;
+  margin-bottom:12px;
+}
+
+.badge {
+  display:inline-block;
+  padding:2px 10px;
+  border-radius:20px;
+  font-size:.75rem;
+  font-weight:700;
+  background:rgba(56,189,248,.15);
+  color:var(--accent);
+  border:1px solid rgba(56,189,248,.3);
+}
+
+.badge.green {
+  background:rgba(34,197,94,.15);
+  color:var(--ok);
+  border-color:rgba(34,197,94,.3);
+}
+
+.badge.purple {
+  background:rgba(129,140,248,.15);
+  color:var(--accent2);
+  border-color:rgba(129,140,248,.3);
+}
+
+/* ==================== Tabs ==================== */
+.tabs {
+  display:flex;
+  gap:3px;
+}
+
+.tab {
+  flex:1;
+  padding:10px 0;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-bottom:none;
+  border-radius:8px 8px 0 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--txt2);
+  transition:.2s;
+}
+
+.tab:hover{background:var(--card2)}
+.tab.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.tc {
+  display:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:0 0 8px 8px;
+  padding:16px;
+  min-height:400px;
+}
+
+.tc.on{display:block}
+
+/* ==================== Phases ==================== */
+.phases {
+  display:flex;
+  gap:4px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.phase-btn {
+  padding:6px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card2);
+  color:var(--txt2);
+  cursor:pointer;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+.phase-btn:hover{border-color:var(--accent)}
+.phase-btn.on {
+  background:var(--accent);
+  color:#0f172a;
+  font-weight:700;
+  border-color:var(--accent);
+}
+
+.phase-btn .num {
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:rgba(255,255,255,.15);
+  text-align:center;
+  line-height:18px;
+  font-size:.7rem;
+  margin-right:4px;
+}
+
+.phase-btn.on .num{background:rgba(0,0,0,.2)}
+.phase-panel{display:none}.phase-panel.on{display:block}
+
+/* ==================== Panels ==================== */
+.p {
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin:8px 0;
+}
+
+.pt {
+  font-weight:700;
+  font-size:.92rem;
+  margin-bottom:8px;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.why {
+  padding:10px 14px;
+  border-radius:8px;
+  margin:8px 0;
+  font-size:.88rem;
+  line-height:1.6;
+  position:relative;
+  padding-left:36px;
+}
+
+.why::before {
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:1rem;
+}
+
+.why.insight {
+  background:rgba(234,179,8,.08);
+  border-left:3px solid var(--warn);
+}
+
+.why.insight::before{content:'💡'}
+
+.why.teacher {
+  background:rgba(99,102,241,.08);
+  border-left:3px solid var(--accent2);
+}
+
+.why.teacher::before{content:'👨‍🏫'}
+
+.why.key {
+  background:rgba(168,85,247,.08);
+  border-left:3px solid var(--accent3);
+}
+
+.why.key::before{content:'🎯'}
+
+.why.warn {
+  background:rgba(239,68,68,.08);
+  border-left:3px solid var(--err);
+}
+
+.why.warn::before{content:'⚠️'}
+
+/* ==================== Canvas & Controls ==================== */
+canvas {
+  border-radius:8px;
+  display:block;
+  margin:6px auto;
+  max-width:100%;
+}
+
+.ctrls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.btn {
+  padding:7px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:.82rem;
+  font-weight:600;
+  transition:.2s;
+}
+
+.btn.primary{background:var(--accent);color:#0f172a}
+.btn.primary:hover{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+.btn.sec:hover{background:var(--border)}
+.btn.green{background:var(--ok);color:#0f172a}
+.btn.green:hover{opacity:.85}
+.btn.orange{background:var(--warn);color:#0f172a}
+.btn.orange:hover{opacity:.85}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+label {
+  font-size:.82rem;
+  color:var(--txt2);
+}
+
+input[type="text"], input[type="number"] {
+  background:var(--bg);
+  color:var(--txt);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:4px 8px;
+  font-size:.82rem;
+  font-family:'Cascadia Code','Fira Code',monospace;
+}
+
+/* ==================== Log ==================== */
+.log {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  max-height:300px;
+  overflow-y:auto;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+.log-e {
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 0;
+  display:block;
+}
+
+.log-e.ok{background:#052e16;color:#86efac}
+.log-e.fail{background:#450a0a;color:#fca5a5}
+.log-e.info{background:#172554;color:#93c5fd}
+.log-e.warn{background:#422006;color:#fcd34d}
+.log-e.group{background:#1e1b4b;color:#c4b5fd}
+
+/* ==================== Group visualization ==================== */
+.group-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:10px 0;
+}
+
+.group-box {
+  border:2px solid var(--border);
+  border-radius:10px;
+  padding:8px 12px;
+  background:var(--card2);
+  min-width:60px;
+  transition:.3s;
+}
+
+.group-box .g-label {
+  font-size:.7rem;
+  color:var(--txt2);
+  text-align:center;
+  margin-bottom:4px;
+  font-weight:600;
+}
+
+.group-box .g-items {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  justify-content:center;
+}
+
+.g-item {
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:5px;
+  font-size:.8rem;
+  font-weight:700;
+  font-family:monospace;
+  background:var(--bg);
+  border:1px solid var(--border);
+  transition:.3s;
+}
+
+.g-item.current {
+  border-color:var(--accent);
+  background:rgba(56,189,248,.15);
+  color:var(--accent);
+  box-shadow:0 0 8px rgba(56,189,248,.3);
+}
+
+.g-item.settled {
+  border-color:var(--ok);
+  color:var(--ok);
+}
+
+.group-box .g-range {
+  font-size:.68rem;
+  color:var(--warn);
+  text-align:center;
+  margin-top:4px;
+}
+
+/* ==================== Summary cards ==================== */
+.summary-row {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:8px 0;
+}
+
+.summary-card {
+  flex:1;
+  min-width:100px;
+  padding:10px 14px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--card2);
+  text-align:center;
+}
+
+.summary-card .sc-label {
+  font-size:.72rem;
+  color:var(--txt2);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+.summary-card .sc-val {
+  font-size:1.3rem;
+  font-weight:800;
+  margin-top:2px;
+}
+
+/* ==================== Comparison table ==================== */
+.cx-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:8px 0;
+}
+
+.cx-table th {
+  background:var(--card2);
+  color:var(--accent);
+  padding:6px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+}
+
+.cx-table td {
+  padding:5px 10px;
+  border:1px solid var(--border);
+  font-size:.8rem;
+  text-align:center;
+}
+
+/* ==================== Code block ==================== */
+.code-block {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  margin:8px 0;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.8rem;
+  line-height:1.6;
+  overflow-x:auto;
+  white-space:pre;
+}
+
+/* ==================== Pseudo ==================== */
+.pseudo {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  font-family:'Cascadia Code','Fira Code',monospace;
+  font-size:.82rem;
+  line-height:2;
+}
+
+.pseudo .line {
+  padding:2px 8px;
+  border-radius:4px;
+  transition:.2s;
+  display:flex;
+  gap:10px;
+}
+
+.pseudo .line:hover{background:rgba(56,189,248,.05)}
+.pseudo .line.hl {
+  background:rgba(56,189,248,.15);
+  border-left:3px solid var(--accent);
+}
+
+.pseudo .ln {
+  color:var(--txt2);
+  min-width:24px;
+  text-align:right;
+  user-select:none;
+}
+
+.pseudo .code{flex:1}
+.pseudo .cmt{color:var(--ok);font-style:italic}
+
+/* ==================== Solution ==================== */
+.sol h1,.sol h2,.sol h3,.sol h4{color:var(--accent);margin:16px 0 6px;line-height:1.3}
+.sol h1{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:5px}
+.sol h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:4px}
+.sol h3{font-size:1rem}
+.sol h4{font-size:.92rem;color:var(--accent2)}
+.sol p{margin:5px 0}
+.sol blockquote{border-left:4px solid var(--accent2);padding:8px 14px;margin:8px 0;border-radius:0 8px 8px 0;background:rgba(30,27,75,.4);font-size:.88rem}
+.sol blockquote p{margin:2px 0}
+.sol pre{background:var(--bg)!important;border:1px solid var(--border);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;font-size:.8rem;line-height:1.6}
+.sol code{font-family:'Cascadia Code','Fira Code',monospace;font-size:.83rem}
+.sol p>code,.sol li>code,.sol td>code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.8rem}
+.sol table{border-collapse:collapse;margin:8px 0;width:100%}
+.sol th{background:var(--card2);padding:7px 10px;border:1px solid var(--border);font-size:.83rem;color:var(--accent)}
+.sol td{padding:5px 10px;border:1px solid var(--border);font-size:.83rem}
+.sol ul,.sol ol{margin:5px 0 5px 18px}.sol li{margin:2px 0}
+.sol hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.sol strong{color:var(--warn)}
+
+/* ==================== Animations ==================== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim-in{animation:fadeIn .3s ease-out}
+
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.pulse{animation:pulse .5s ease-in-out}
+
+@keyframes slideRight{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.slide-in{animation:slideRight .4s ease-out}
+
+/* ==================== K-range indicator ==================== */
+.k-indicator {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:6px 0;
+  padding:6px 12px;
+  border-radius:6px;
+  background:rgba(56,189,248,.08);
+  border:1px solid rgba(56,189,248,.2);
+  font-size:.82rem;
+}
+
+.k-bar {
+  flex:1;
+  height:8px;
+  background:var(--bg);
+  border-radius:4px;
+  overflow:hidden;
+  position:relative;
+}
+
+.k-fill {
+  height:100%;
+  border-radius:4px;
+  transition:.4s;
+}
+
+</style>
+</head>
+<body>
+<div class="title">Chia Nhóm Đồng Đều</div>
+<div class="subtitle">
+  <span class="badge">Greedy</span>
+  <span class="badge green">Sort</span>
+  <span class="badge purple">Partition</span>
+  Sort tăng dần — tham lam kéo dài nhóm tối đa
+</div>
+
+<div class="tabs">
+<div class="tab on" onclick="switchTab(0)">🎮 Mô phỏng</div>
+<div class="tab" onclick="switchTab(1)">📝 Mã giả</div>
+<div class="tab" onclick="switchTab(2)">📖 Lời giải</div>
+</div>
+
+<!-- ==================== Tab 0: Simulation ==================== -->
+<div class="tc on" id="tc0">
+<div class="phases">
+<div class="phase-btn on" onclick="setPhase(0)"><span class="num">1</span>Đề bài</div>
+<div class="phase-btn" onclick="setPhase(1)"><span class="num">2</span>Nhận xét</div>
+<div class="phase-btn" onclick="setPhase(2)"><span class="num">3</span>Thuật toán</div>
+<div class="phase-btn" onclick="setPhase(3)"><span class="num">4</span>Trace</div>
+<div class="phase-btn" onclick="setPhase(4)"><span class="num">5</span>Phân tích</div>
+</div>
+
+<!-- Phase 0: Đề bài -->
+<div class="phase-panel on" id="ph0">
+<div class="p">
+<div class="pt">📋 Đề bài — Chia Nhóm Đồng Đều</div>
+<p>Cho <code>N</code> học viên, học viên thứ <code>i</code> có trình độ <code>a[i]</code>.</p>
+<p>Chia <b>tất cả</b> học viên thành <b>ít nhóm nhất</b> sao cho mỗi nhóm: <code>max - min ≤ K</code>.</p>
+<p>Mỗi học viên phải thuộc đúng một nhóm. Thứ tự không quan trọng.</p>
+<p><b>Giới hạn:</b> <code>N ≤ 200,000</code>, <code>0 ≤ K ≤ 10⁹</code></p>
+</div>
+<div class="p">
+<div class="pt">📝 Ví dụ</div>
+<div class="code-block">N = 7, K = 3
+a = [10, 2, 4, 12, 3, 20, 11]
+
+Sau sort: [2, 3, 4, 10, 11, 12, 20]
+
+Nhóm 1: {2, 3, 4}   → max-min = 4-2 = 2 ≤ 3 ✅
+Nhóm 2: {10, 11, 12} → max-min = 12-10 = 2 ≤ 3 ✅
+Nhóm 3: {20}         → max-min = 0 ≤ 3 ✅
+
+→ Đáp án: 3 nhóm</div>
+</div>
+<canvas id="c_problem" width="700" height="260"></canvas>
+<div class="why teacher"><b>Giảng viên:</b> "Thứ tự ban đầu không quan trọng → sort! Sau khi sort, mỗi nhóm là một đoạn liên tiếp. Bài toán trở thành: cắt mảng thành ít đoạn nhất."</div>
+</div>
+
+<!-- Phase 1: Nhận xét -->
+<div class="phase-panel" id="ph1">
+<div class="p">
+<div class="pt">🔍 Nhận xét 1 — Tại sao sort?</div>
+<p>Vì thứ tự ban đầu không quan trọng (nhóm không cần liên tiếp), ta sort để nhóm các phần tử gần nhau lại.</p>
+<p>Sau khi sort, mỗi nhóm sẽ là một <b>đoạn liên tiếp</b>. Vì sao?</p>
+</div>
+<div class="why insight"><b>Chứng minh:</b> Giả sử nhóm chứa a[i] và a[j] (i &lt; j) mà bỏ qua a[k] (i &lt; k &lt; j). Thì a[i] ≤ a[k] ≤ a[j] → thêm a[k] vào nhóm không ảnh hưởng max-min → thêm được mà không mất gì. Vậy ta luôn có thể biến mọi nhóm thành đoạn liên tiếp.</div>
+<canvas id="c_sort_proof" width="700" height="200"></canvas>
+<div class="p">
+<div class="pt">🔍 Nhận xét 2 — Tham lam: kéo dài tối đa</div>
+<p>Muốn ít nhóm → mỗi nhóm nhiều người nhất có thể → <b>kéo dài nhóm cho đến khi vi phạm range</b>.</p>
+</div>
+<div class="why key"><b>Tại sao tham lam đúng?</b> Giả sử tách sớm hơn (tạo nhóm mới khi chưa cần). Phần tử bị chuyển lẽ ra có thể ở nhóm cũ → tách sớm chỉ tăng hoặc giữ nguyên số nhóm, không giảm.</div>
+<div class="why warn"><b>So sánh:</b> Bài này khác Ferris Wheel (nhóm ≤ 2 người, ghép cặp). Ở đây nhóm không giới hạn size, chỉ giới hạn range → scan tuyến tính, không cần two pointers.</div>
+</div>
+
+<!-- Phase 2: Thuật toán -->
+<div class="phase-panel" id="ph2">
+<div class="p">
+<div class="pt">⚡ Thuật toán — Sort + Quét tham lam</div>
+<div class="code-block">sort(a)                          // O(N log N)
+
+ans = 0
+minValue = a[0]                  // min của nhóm hiện tại
+
+for i = 0 to n-1:
+    if a[i] - minValue > k:      // chênh lệch vượt K
+        ans++                    // mở nhóm mới
+        minValue = a[i]          // reset min = phần tử hiện tại
+
+return ans + 1                   // +1 vì nhóm cuối chưa đếm</div>
+</div>
+<div class="why insight"><b>Vì sao chỉ cần kiểm tra <code>a[i] - minValue</code>?</b> Sau khi sort, a[i] luôn là giá trị lớn nhất gặp cho đến nay → a[i] = max hiện tại. minValue = phần tử đầu nhóm = min. Vậy chênh lệch = a[i] - minValue.</div>
+<div class="p">
+<div class="pt">📊 So sánh cách tiếp cận</div>
+<table class="cx-table">
+<tr><th>Phương pháp</th><th>ĐPT</th><th>Đúng?</th><th>Nhận xét</th></tr>
+<tr><td>Brute force: thử mọi cách chia</td><td>O(2^N)</td><td style="color:var(--ok)">✅</td><td>Quá chậm</td></tr>
+<tr><td>DP trên mảng đã sort</td><td>O(N²)</td><td style="color:var(--ok)">✅</td><td>TLE với N=200,000</td></tr>
+<tr><td style="color:var(--ok)"><b>Sort + Greedy scan</b></td><td style="color:var(--ok)"><b>O(N log N)</b></td><td style="color:var(--ok)"><b>✅</b></td><td style="color:var(--ok)"><b>Tối ưu!</b></td></tr>
+</table>
+</div>
+<div class="why key"><b>Đừng quên +1!</b> Vòng lặp chỉ đếm số lần "mở nhóm mới" = số lần tách. Nhóm cuối cùng không bao giờ trigger ans++ → phải +1.</div>
+</div>
+
+<!-- Phase 3: Trace tương tác -->
+<div class="phase-panel" id="ph3">
+<div class="p">
+<div class="pt">🔎 Trace tương tác</div>
+<p>Nhập mảng và K, nhấn ▶ để xem từng bước, hoặc ⏩ để chạy hết.</p>
+</div>
+<div class="ctrls">
+<label>a[] =</label>
+<input id="inpArr" type="text" value="10 2 4 12 3 20 11" style="width:240px" placeholder="10 2 4 12 3 20 11">
+<label>K =</label>
+<input id="inpK" type="number" value="3" style="width:60px">
+<button class="btn primary" onclick="startTrace()">▶ Từng bước</button>
+<button class="btn green" onclick="runFullTrace()">⏩ Chạy hết</button>
+<button class="btn sec" onclick="resetTrace()">↺ Reset</button>
+</div>
+
+<div class="summary-row" id="summaryCards" style="display:none">
+  <div class="summary-card"><div class="sc-label">Phần tử</div><div class="sc-val" id="sc-n" style="color:var(--accent)">—</div></div>
+  <div class="summary-card"><div class="sc-label">K (range)</div><div class="sc-val" id="sc-k" style="color:var(--warn)">—</div></div>
+  <div class="summary-card"><div class="sc-label">Số nhóm</div><div class="sc-val" id="sc-groups" style="color:var(--ok)">—</div></div>
+  <div class="summary-card"><div class="sc-label">Bước hiện tại</div><div class="sc-val" id="sc-step" style="color:var(--accent2)">—</div></div>
+</div>
+
+<canvas id="c_trace" width="700" height="280"></canvas>
+
+<div id="groupVizArea"></div>
+
+<div class="log" id="traceLog"><span class="log-e info">Nhấn ▶ để xem trace từng bước hoặc ⏩ chạy hết</span></div>
+</div>
+
+<!-- Phase 4: Phân tích -->
+<div class="phase-panel" id="ph4">
+<div class="p">
+<div class="pt">📊 Phân tích độ phức tạp</div>
+<table class="cx-table">
+<tr><th>Thành phần</th><th>Chi phí</th><th>Giải thích</th></tr>
+<tr><td>Sort</td><td>O(N log N)</td><td>std::sort</td></tr>
+<tr><td>Quét tham lam</td><td>O(N)</td><td>1 lần duyệt</td></tr>
+<tr><td><b>Tổng</b></td><td><b>O(N log N)</b></td><td>Nút cổ chai ở sort</td></tr>
+<tr><td>Bộ nhớ</td><td>O(N)</td><td>Mảng a[]</td></tr>
+</table>
+</div>
+<canvas id="c_complexity" width="700" height="180"></canvas>
+<div class="why key"><b>Mẫu "Sort + Greedy Partition":</b> Khi cần chia phần tử thành nhóm với ràng buộc range (max-min), sort trước rồi chia đoạn liên tiếp.</div>
+<div class="why teacher"><b>Simplify:</b> Code gốc dùng cả maxValue và minValue. Nhưng sau sort, maxValue luôn = a[i] → chỉ cần minValue! Đừng code phức tạp khi đã sort.</div>
+<div class="p">
+<div class="pt">🧩 Các bài tương tự — Greedy Partition</div>
+<table class="cx-table">
+<tr><th>Bài</th><th>Sort?</th><th>Ràng buộc nhóm</th><th>Kết quả</th></tr>
+<tr><td>Chia Nhóm Đồng Đều</td><td>✅</td><td>max - min ≤ K</td><td>Min số nhóm</td></tr>
+<tr><td>Ferris Wheel</td><td>✅</td><td>sum ≤ W, size ≤ 2</td><td>Min số gondola</td></tr>
+<tr><td>Jump Game II</td><td>❌</td><td>Phủ liên tiếp</td><td>Min số nhảy</td></tr>
+<tr><td>Partition Labels</td><td>❌</td><td>Ký tự không lặp qua đoạn</td><td>Min đoạn / Max đoạn</td></tr>
+</table>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="runBenchmark()">⏱ Benchmark</button>
+<button class="btn orange" onclick="testEdgeCases()">🧪 Edge cases</button>
+<button class="btn sec" onclick="testCustom()">📝 Test nhiều K</button>
+</div>
+<div class="log" id="benchLog"><span class="log-e info">Nhấn Benchmark hoặc Edge cases để kiểm thử</span></div>
+</div>
+</div>
+
+<!-- ==================== Tab 1: Pseudo Code ==================== -->
+<div class="tc" id="tc1">
+<div class="p"><div class="pt">📝 Mã giả chi tiết — Chia Nhóm Đồng Đều</div></div>
+<div class="pseudo" id="pseudoCode">
+<div class="line" id="psl1"><span class="ln">1</span><span class="code"><b>function</b> chiaNhom(a[], n, k):</span></div>
+<div class="line" id="psl2"><span class="ln">2</span><span class="code">    sort(a)  <span class="cmt">// sắp xếp tăng dần</span></span></div>
+<div class="line" id="psl3"><span class="ln">3</span><span class="code">    </span></div>
+<div class="line" id="psl4"><span class="ln">4</span><span class="code">    ans = 0  <span class="cmt">// số lần mở nhóm mới</span></span></div>
+<div class="line" id="psl5"><span class="ln">5</span><span class="code">    minValue = a[0]  <span class="cmt">// min của nhóm hiện tại</span></span></div>
+<div class="line" id="psl6"><span class="ln">6</span><span class="code">    </span></div>
+<div class="line" id="psl7"><span class="ln">7</span><span class="code">    <b>for</b> i = 0 to n-1:</span></div>
+<div class="line" id="psl8"><span class="ln">8</span><span class="code">        <b>if</b> a[i] - minValue > k:  <span class="cmt">// vượt range K</span></span></div>
+<div class="line" id="psl9"><span class="ln">9</span><span class="code">            ans++  <span class="cmt">// mở nhóm mới</span></span></div>
+<div class="line" id="psl10"><span class="ln">10</span><span class="code">            minValue = a[i]  <span class="cmt">// reset min</span></span></div>
+<div class="line" id="psl11"><span class="ln">11</span><span class="code">        <span class="cmt">// else: a[i] vẫn nằm trong range → tiếp tục</span></span></div>
+<div class="line" id="psl12"><span class="ln">12</span><span class="code">    </span></div>
+<div class="line" id="psl13"><span class="ln">13</span><span class="code">    <b>return</b> ans + 1  <span class="cmt">// +1 cho nhóm cuối</span></span></div>
+</div>
+<div class="ctrls">
+<button class="btn primary" onclick="stepPseudo()">▶ Bước tiếp</button>
+<button class="btn sec" onclick="resetPseudo()">↺ Reset</button>
+</div>
+<div class="p" id="pseudoState" style="margin-top:8px">
+<div class="pt">📊 Trạng thái biến</div>
+<p>Nhấn ▶ để chạy từng bước. a = [2, 3, 4, 10, 11, 12, 20], K = 3</p>
+</div>
+<div class="why insight"><b>Mẹo đọc:</b> Dòng 8 là trái tim: kiểm tra a[i] - minValue > K. Sau sort, a[i] luôn = max → chỉ cần so với min (dòng 5). Dòng 13: +1 vì nhóm cuối không bao giờ trigger ans++.</div>
+</div>
+
+<!-- ==================== Tab 2: Solution (Markdown) ==================== -->
+<div class="tc" id="tc2">
+<div class="sol" id="solContent"></div>
+</div>
+
+<script>
+// ==================== Tab & Phase management ====================
+function switchTab(i){document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));document.querySelectorAll('.tc').forEach((t,j)=>t.classList.toggle('on',j===i))}
+function setPhase(i){document.querySelectorAll('.phase-btn').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelectorAll('.phase-panel').forEach((p,j)=>p.classList.toggle('on',j===i))}
+
+// ==================== Helpers ====================
+function parseArr(){
+  return document.getElementById('inpArr').value.trim().split(/[\s,]+/).map(Number).filter(x=>!isNaN(x));
+}
+
+function getK(){
+  return parseInt(document.getElementById('inpK').value)||0;
+}
+
+// Color palette for groups
+const GROUP_COLORS=[
+  '#38bdf8','#34d399','#818cf8','#f59e0b','#fb7185',
+  '#a78bfa','#14b8a6','#f472b6','#facc15','#22d3ee',
+  '#c084fc','#4ade80','#fb923c','#67e8f9','#e879f9'
+];
+
+// ==================== Phase 0: Problem Visualization ====================
+function drawProblem(){
+  const c=document.getElementById('c_problem'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=260*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='260px';ctx.clearRect(0,0,700,260);
+
+  const orig=[10,2,4,12,3,20,11];
+  const sorted=[2,3,4,10,11,12,20];
+  const groups=[[2,3,4],[10,11,12],[20]];
+  const K=3;
+
+  // Title
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Chia N=7 học viên thành ít nhóm nhất (K=3)',350,18);
+
+  // Original array
+  ctx.fillStyle='#94a3b8';ctx.font='bold 10px system-ui';ctx.textAlign='left';
+  ctx.fillText('Dãy gốc:',20,44);
+  const bw=50,gap=8,sx=95;
+  orig.forEach((v,i)=>{
+    const x=sx+i*(bw+gap);
+    ctx.fillStyle='rgba(71,85,105,.4)';
+    ctx.beginPath();ctx.roundRect(x,30,bw,28,5);ctx.fill();
+    ctx.strokeStyle='#475569';ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(x,30,bw,28,5);ctx.stroke();
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 13px monospace';ctx.textAlign='center';
+    ctx.fillText(v,x+bw/2,50);
+  });
+
+  // Arrow
+  ctx.fillStyle='#94a3b8';ctx.font='16px system-ui';ctx.textAlign='center';
+  ctx.fillText('⬇ sort',350,80);
+
+  // Sorted array
+  ctx.fillStyle='#94a3b8';ctx.font='bold 10px system-ui';ctx.textAlign='left';
+  ctx.fillText('Sau sort:',20,106);
+  sorted.forEach((v,i)=>{
+    const x=sx+i*(bw+gap);
+    // Determine group
+    let gi=0;
+    if(v>=10&&v<=12)gi=1;
+    else if(v>=20)gi=2;
+    const color=GROUP_COLORS[gi];
+    ctx.fillStyle=color+'22';
+    ctx.beginPath();ctx.roundRect(x,92,bw,28,5);ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,92,bw,28,5);ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 13px monospace';ctx.textAlign='center';
+    ctx.fillText(v,x+bw/2,112);
+  });
+
+  // Group brackets
+  const gRanges=[[0,2],[3,5],[6,6]];
+  gRanges.forEach((g,gi)=>{
+    const x1=sx+g[0]*(bw+gap);
+    const x2=sx+g[1]*(bw+gap)+bw;
+    const y=128;
+    const color=GROUP_COLORS[gi];
+    ctx.strokeStyle=color;ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(x1,y);ctx.lineTo(x1,y+10);ctx.lineTo(x2,y+10);ctx.lineTo(x2,y);
+    ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 10px system-ui';ctx.textAlign='center';
+    ctx.fillText('Nhóm '+(gi+1),((x1+x2)/2),y+24);
+
+    // Range info
+    const mn=sorted[g[0]],mx=sorted[g[1]];
+    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';
+    ctx.fillText((mx-mn)+' ≤ '+K+' ✅',((x1+x2)/2),y+38);
+  });
+
+  // K range indicator
+  ctx.fillStyle='var(--warn)';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('K = '+K+' → max - min trong mỗi nhóm phải ≤ '+K,350,196);
+
+  // Result
+  ctx.fillStyle='#34d399';ctx.font='bold 14px system-ui';
+  ctx.fillText('Đáp án: 3 nhóm ✅',350,224);
+
+  // Note
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
+  ctx.fillText('Không thể chia thành 2 nhóm: bất kỳ cách nào cũng có nhóm chênh lệch > 3',350,248);
+}
+
+// ==================== Phase 1: Sort proof visualization ====================
+function drawSortProof(){
+  const c=document.getElementById('c_sort_proof'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=200*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='200px';ctx.clearRect(0,0,700,200);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Vì sao nhóm = đoạn liên tiếp sau sort?',350,18);
+
+  // Number line
+  const vals=[2,5,8,11,15];
+  const lineY=80,sx=80,ex=620;
+  ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sx,lineY);ctx.lineTo(ex,lineY);ctx.stroke();
+
+  const scale=(ex-sx)/(15-2);
+  const positions=vals.map(v=>sx+(v-2)*scale);
+
+  // Draw points
+  vals.forEach((v,i)=>{
+    const x=positions[i];
+    ctx.fillStyle=i===0||i===4?'#38bdf8':i===2?'#fb7185':'#475569';
+    ctx.beginPath();ctx.arc(x,lineY,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 11px monospace';ctx.textAlign='center';
+    ctx.fillText(v,x,lineY-14);
+  });
+
+  // Labels for a[i], a[k], a[j]
+  ctx.font='bold 10px system-ui';
+  ctx.fillStyle='#38bdf8';ctx.fillText('a[i]',positions[0],lineY+22);
+  ctx.fillStyle='#fb7185';ctx.fillText('a[k]',positions[2],lineY+22);
+  ctx.fillStyle='#38bdf8';ctx.fillText('a[j]',positions[4],lineY+22);
+
+  // Group bracket for i and j
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+  ctx.beginPath();
+  ctx.moveTo(positions[0],lineY+30);ctx.lineTo(positions[0],lineY+40);
+  ctx.lineTo(positions[4],lineY+40);ctx.lineTo(positions[4],lineY+30);
+  ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#38bdf8';ctx.font='10px system-ui';
+  ctx.fillText('nhóm chứa a[i] và a[j]',(positions[0]+positions[4])/2,lineY+55);
+
+  // Explanation
+  ctx.fillStyle='#14b8a6';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+  ctx.fillText('a[i] ≤ a[k] ≤ a[j] → thêm a[k] vào nhóm, max-min KHÔNG ĐỔI!',350,160);
+  ctx.fillStyle='#94a3b8';ctx.font='10px system-ui';
+  ctx.fillText('→ Luôn có thể biến mọi nhóm thành đoạn liên tiếp (sau sort)',350,180);
+}
+
+// ==================== Phase 3: Interactive Trace ====================
+let traceState=null;
+
+function resetTrace(){
+  traceState=null;
+  document.getElementById('traceLog').innerHTML='<span class="log-e info">Nhấn ▶ để xem trace từng bước</span>';
+  document.getElementById('summaryCards').style.display='none';
+  document.getElementById('groupVizArea').innerHTML='';
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+}
+
+function initTrace(){
+  const arr=parseArr();
+  const k=getK();
+  if(arr.length===0){
+    document.getElementById('traceLog').innerHTML='<span class="log-e fail">Mảng trống!</span>';
+    return null;
+  }
+  const sorted=[...arr].sort((a,b)=>a-b);
+  return{
+    orig:arr,sorted,k,n:arr.length,
+    i:0,ans:0,minVal:sorted[0],
+    groups:[[sorted[0]]],
+    groupMins:[sorted[0]],
+    done:false
+  };
+}
+
+function startTrace(){
+  if(!traceState||traceState.done){
+    traceState=initTrace();
+    if(!traceState)return;
+    document.getElementById('traceLog').innerHTML='';
+    const log=document.getElementById('traceLog');
+    log.innerHTML+='<span class="log-e info">Dãy gốc: ['+traceState.orig.join(', ')+']</span>';
+    log.innerHTML+='<span class="log-e info">Sau sort: ['+traceState.sorted.join(', ')+']</span>';
+    log.innerHTML+='<span class="log-e info">K = '+traceState.k+'</span>';
+    log.innerHTML+='<span class="log-e group">Nhóm 1 bắt đầu: min = '+traceState.sorted[0]+'</span>';
+    traceState.i=1; // skip first element
+    updateTraceSummary();
+    drawTraceCanvas();
+    buildGroupViz();
+    return;
+  }
+  stepTrace();
+}
+
+function stepTrace(){
+  if(!traceState||traceState.done)return;
+  const s=traceState;
+  const log=document.getElementById('traceLog');
+
+  if(s.i>=s.n){
+    s.done=true;
+    log.innerHTML+='<span class="log-e ok">━━━━━━━━━━━━━━━━━━━━━━━━━</span>';
+    log.innerHTML+='<span class="log-e ok">✅ Đáp án = '+(s.ans+1)+' nhóm (ans='+s.ans+' + 1)</span>';
+    updateTraceSummary();
+    drawTraceCanvas();
+    buildGroupViz();
+    return;
+  }
+
+  const val=s.sorted[s.i];
+  const diff=val-s.minVal;
+
+  if(diff>s.k){
+    s.ans++;
+    log.innerHTML+='<span class="log-e fail">i='+s.i+': a['+s.i+']='+val+', '+val+'-'+s.minVal+'='+diff+' > '+s.k+' → MỞ NHÓM MỚI! ans='+s.ans+'</span>';
+    s.minVal=val;
+    s.groups.push([val]);
+    s.groupMins.push(val);
+  }else{
+    log.innerHTML+='<span class="log-e ok">i='+s.i+': a['+s.i+']='+val+', '+val+'-'+s.minVal+'='+diff+' ≤ '+s.k+' → tiếp tục</span>';
+    s.groups[s.groups.length-1].push(val);
+  }
+
+  s.i++;
+  updateTraceSummary();
+  drawTraceCanvas();
+  buildGroupViz();
+
+  // Auto scroll log
+  log.scrollTop=log.scrollHeight;
+}
+
+function runFullTrace(){
+  traceState=initTrace();
+  if(!traceState)return;
+  const s=traceState;
+  const log=document.getElementById('traceLog');
+  log.innerHTML='';
+  log.innerHTML+='<span class="log-e info">Dãy gốc: ['+s.orig.join(', ')+']</span>';
+  log.innerHTML+='<span class="log-e info">Sau sort: ['+s.sorted.join(', ')+']</span>';
+  log.innerHTML+='<span class="log-e info">K = '+s.k+'</span>';
+  log.innerHTML+='<span class="log-e group">Nhóm 1 bắt đầu: min = '+s.sorted[0]+'</span>';
+
+  for(let i=1;i<s.n;i++){
+    const val=s.sorted[i];
+    const diff=val-s.minVal;
+    if(diff>s.k){
+      s.ans++;
+      log.innerHTML+='<span class="log-e fail">i='+i+': a['+i+']='+val+', '+val+'-'+s.minVal+'='+diff+' > '+s.k+' → MỞ NHÓM MỚI! ans='+s.ans+'</span>';
+      s.minVal=val;
+      s.groups.push([val]);
+      s.groupMins.push(val);
+    }else{
+      log.innerHTML+='<span class="log-e ok">i='+i+': a['+i+']='+val+', '+val+'-'+s.minVal+'='+diff+' ≤ '+s.k+' → tiếp tục</span>';
+      s.groups[s.groups.length-1].push(val);
+    }
+  }
+  s.i=s.n;s.done=true;
+  log.innerHTML+='<span class="log-e ok">━━━━━━━━━━━━━━━━━━━━━━━━━</span>';
+  log.innerHTML+='<span class="log-e ok">✅ Đáp án = '+(s.ans+1)+' nhóm</span>';
+
+  updateTraceSummary();
+  drawTraceCanvas();
+  buildGroupViz();
+}
+
+function updateTraceSummary(){
+  if(!traceState)return;
+  const s=traceState;
+  document.getElementById('summaryCards').style.display='flex';
+  document.getElementById('sc-n').textContent=s.n;
+  document.getElementById('sc-k').textContent=s.k;
+  document.getElementById('sc-groups').textContent=s.done?(s.ans+1):('≥'+(s.ans+1));
+  document.getElementById('sc-step').textContent=s.done?'Xong':s.i+'/'+s.n;
+}
+
+function drawTraceCanvas(){
+  if(!traceState)return;
+  const s=traceState;
+  const c=document.getElementById('c_trace'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=280*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='280px';ctx.clearRect(0,0,700,280);
+
+  const n=s.n;
+  if(n===0)return;
+  const maxVal=Math.max(...s.sorted);
+  const minVal=Math.min(...s.sorted);
+  const range=maxVal-minVal||1;
+
+  // Bar chart of sorted array
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('Mảng đã sort — Phân nhóm (K='+s.k+')',350,16);
+
+  const barW=Math.min(50,Math.max(12,600/n));
+  const gap=Math.min(6,Math.max(1,40/n));
+  const sx=(700-n*(barW+gap))/2;
+  const baseY=220;
+  const maxH=150;
+
+  // Determine which group each element belongs to
+  let gi=0;
+  const elemGroups=[];
+  let curMin=s.sorted[0];
+  elemGroups.push(0);
+  for(let i=1;i<n;i++){
+    if(i<s.i){
+      if(s.sorted[i]-curMin>s.k){
+        gi++;curMin=s.sorted[i];
+      }
+      elemGroups.push(gi);
+    }else{
+      elemGroups.push(-1); // not yet processed
+    }
+  }
+
+  // Draw bars
+  for(let i=0;i<n;i++){
+    const x=sx+i*(barW+gap);
+    const h=((s.sorted[i]-minVal)/range)*maxH+8;
+    const gIdx=elemGroups[i];
+    const color=gIdx>=0?GROUP_COLORS[gIdx%GROUP_COLORS.length]:'#475569';
+    const isCurrent=(i===s.i-1&&!s.done);
+
+    // Bar
+    ctx.fillStyle=color+(isCurrent?'':'88');
+    ctx.beginPath();ctx.roundRect(x,baseY-h,barW,h,3);ctx.fill();
+    if(isCurrent){
+      ctx.strokeStyle='#fff';ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(x,baseY-h,barW,h,3);ctx.stroke();
+    }
+
+    // Value label (only if bars are wide enough)
+    if(barW>=18){
+      ctx.fillStyle=isCurrent?'#fff':color;ctx.font='bold '+(barW>=30?'10':'8')+'px monospace';ctx.textAlign='center';
+      ctx.fillText(s.sorted[i],x+barW/2,baseY-h-4);
+    }
+  }
+
+  // Group separators
+  let sepMin=s.sorted[0];
+  for(let i=1;i<Math.min(n,s.i);i++){
+    if(s.sorted[i]-sepMin>s.k){
+      const x=sx+i*(barW+gap)-gap/2;
+      ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.setLineDash([4,3]);
+      ctx.beginPath();ctx.moveTo(x,baseY-maxH-10);ctx.lineTo(x,baseY+5);ctx.stroke();
+      ctx.setLineDash([]);
+      sepMin=s.sorted[i];
+    }
+  }
+
+  // K range from current minValue
+  if(!s.done&&s.i>0){
+    const kEndVal=s.minVal+s.k;
+    // Draw K range indicator
+    ctx.fillStyle='rgba(245,158,11,.1)';
+    const kStartX=sx;
+    // find where minVal and minVal+K are
+    let mnIdx=-1,kEndIdx=-1;
+    for(let i=0;i<n;i++){
+      if(mnIdx<0&&s.sorted[i]>=s.minVal)mnIdx=i;
+      if(s.sorted[i]<=kEndVal)kEndIdx=i;
+    }
+    if(mnIdx>=0&&kEndIdx>=0){
+      const x1=sx+mnIdx*(barW+gap);
+      const x2=sx+kEndIdx*(barW+gap)+barW;
+      ctx.fillStyle='rgba(245,158,11,.08)';
+      ctx.fillRect(x1,baseY-maxH-15,x2-x1,maxH+20);
+      ctx.strokeStyle='#f59e0b';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+      ctx.strokeRect(x1,baseY-maxH-15,x2-x1,maxH+20);
+      ctx.setLineDash([]);
+      ctx.fillStyle='#f59e0b';ctx.font='bold 9px system-ui';ctx.textAlign='center';
+      ctx.fillText('range K='+s.k+' (min='+s.minVal+', max cho phép='+(s.minVal+s.k)+')',(x1+x2)/2,baseY+18);
+    }
+  }
+
+  // Group count
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  const numGroups=s.done?s.ans+1:s.ans+1;
+  ctx.fillText(s.done?'Tổng: '+(s.ans+1)+' nhóm':'Đang xử lý... ('+(s.ans+1)+' nhóm cho đến nay)',350,baseY+38);
+
+  // Legend
+  const usedGroups=Math.min(s.groups.length,6);
+  const legSx=(700-(usedGroups*80))/2;
+  for(let g=0;g<usedGroups;g++){
+    const x=legSx+g*80;
+    ctx.fillStyle=GROUP_COLORS[g%GROUP_COLORS.length];
+    ctx.beginPath();ctx.roundRect(x,baseY+48,12,12,2);ctx.fill();
+    ctx.fillStyle='#94a3b8';ctx.font='9px system-ui';ctx.textAlign='left';
+    ctx.fillText('Nhóm '+(g+1),x+16,baseY+58);
+  }
+}
+
+function buildGroupViz(){
+  if(!traceState)return;
+  const s=traceState;
+  const area=document.getElementById('groupVizArea');
+  area.innerHTML='';
+
+  const container=document.createElement('div');
+  container.className='p anim-in';
+  container.innerHTML='<div class="pt">📦 Các nhóm đã chia</div>';
+
+  const row=document.createElement('div');
+  row.className='group-row';
+
+  s.groups.forEach((g,gi)=>{
+    const box=document.createElement('div');
+    box.className='group-box slide-in';
+    box.style.borderColor=GROUP_COLORS[gi%GROUP_COLORS.length];
+    box.style.animationDelay=(gi*0.1)+'s';
+
+    const label=document.createElement('div');
+    label.className='g-label';
+    label.textContent='Nhóm '+(gi+1);
+    label.style.color=GROUP_COLORS[gi%GROUP_COLORS.length];
+    box.appendChild(label);
+
+    const items=document.createElement('div');
+    items.className='g-items';
+    g.forEach((v,vi)=>{
+      const item=document.createElement('span');
+      item.className='g-item';
+      item.textContent=v;
+      item.style.color=GROUP_COLORS[gi%GROUP_COLORS.length];
+      item.style.borderColor=GROUP_COLORS[gi%GROUP_COLORS.length]+'66';
+      items.appendChild(item);
+    });
+    box.appendChild(items);
+
+    if(g.length>1){
+      const rangeDiv=document.createElement('div');
+      rangeDiv.className='g-range';
+      const mn=Math.min(...g),mx=Math.max(...g);
+      rangeDiv.textContent='range: '+mx+'-'+mn+'='+(mx-mn)+(mx-mn<=s.k?' ≤ K ✅':' > K ❌');
+      box.appendChild(rangeDiv);
+    }else{
+      const rangeDiv=document.createElement('div');
+      rangeDiv.className='g-range';
+      rangeDiv.textContent='range: 0 ≤ K ✅';
+      box.appendChild(rangeDiv);
+    }
+
+    row.appendChild(box);
+  });
+
+  container.appendChild(row);
+  area.appendChild(container);
+}
+
+// ==================== Phase 4: Complexity ====================
+function drawComplexity(){
+  const c=document.getElementById('c_complexity'),ctx=c.getContext('2d');
+  const dpr=window.devicePixelRatio||1;c.width=700*dpr;c.height=180*dpr;ctx.scale(dpr,dpr);
+  c.style.width='700px';c.style.height='180px';ctx.clearRect(0,0,700,180);
+
+  ctx.fillStyle='#e2e8f0';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('Pipeline: Sort → Scan',350,18);
+
+  // Two stages
+  const stages=[
+    {label:'Sort',cost:'O(N log N)',color:'#38bdf8',x:200,w:160},
+    {label:'Greedy Scan',cost:'O(N)',color:'#34d399',x:420,w:160},
+  ];
+
+  stages.forEach(s=>{
+    ctx.fillStyle=s.color+'22';
+    ctx.beginPath();ctx.roundRect(s.x-s.w/2,50,s.w,60,10);ctx.fill();
+    ctx.strokeStyle=s.color;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(s.x-s.w/2,50,s.w,60,10);ctx.stroke();
+    ctx.fillStyle=s.color;ctx.font='bold 14px system-ui';ctx.textAlign='center';
+    ctx.fillText(s.label,s.x,78);
+    ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+    ctx.fillText(s.cost,s.x,97);
+  });
+
+  // Arrow
+  ctx.fillStyle='#94a3b8';ctx.font='20px system-ui';ctx.textAlign='center';
+  ctx.fillText('→',310,82);
+
+  // Total
+  ctx.fillStyle='#38bdf8';ctx.font='bold 14px system-ui';
+  ctx.fillText('Tổng: O(N log N)   |   N = 200,000 → ~0.05s',350,140);
+
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+  ctx.fillText('Nút cổ chai ở sort. Phần scan chỉ O(N) — không đáng kể.',350,162);
+}
+
+// ==================== Pseudo Code Stepper ====================
+let pseudoState=null;
+const PS_ARR=[2,3,4,10,11,12,20];
+const PS_K=3;
+
+function resetPseudo(){
+  pseudoState={i:0,ans:0,minVal:PS_ARR[0],done:false};
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái biến</div><p>a = [2,3,4,10,11,12,20], K=3, ans=0, minValue=2</p>';
+}
+
+function stepPseudo(){
+  if(!pseudoState)resetPseudo();
+  if(pseudoState.done)return;
+  const s=pseudoState;
+  document.querySelectorAll('.pseudo .line').forEach(l=>l.classList.remove('hl'));
+
+  if(s.i===0){
+    document.getElementById('psl2').classList.add('hl');
+    document.getElementById('psl4').classList.add('hl');
+    document.getElementById('psl5').classList.add('hl');
+    updatePsState('sort → [2,3,4,10,11,12,20]\nans = 0, minValue = 2');
+    s.i=1;
+    return;
+  }
+
+  if(s.i>=PS_ARR.length){
+    document.getElementById('psl13').classList.add('hl');
+    updatePsState('Vòng lặp kết thúc\nreturn ans+1 = '+(s.ans+1));
+    s.done=true;
+    return;
+  }
+
+  const val=PS_ARR[s.i];
+  const diff=val-s.minVal;
+
+  document.getElementById('psl7').classList.add('hl');
+  document.getElementById('psl8').classList.add('hl');
+
+  if(diff>PS_K){
+    s.ans++;
+    s.minVal=val;
+    document.getElementById('psl9').classList.add('hl');
+    document.getElementById('psl10').classList.add('hl');
+    updatePsState('i='+s.i+': a['+s.i+']='+val+', '+val+'-'+(val-diff)+'='+diff+' > '+PS_K+' → MỞ MỚI!\nans='+s.ans+', minValue='+s.minVal);
+  }else{
+    document.getElementById('psl11').classList.add('hl');
+    updatePsState('i='+s.i+': a['+s.i+']='+val+', '+val+'-'+s.minVal+'='+diff+' ≤ '+PS_K+' → tiếp tục\nans='+s.ans+', minValue='+s.minVal);
+  }
+  s.i++;
+}
+
+function updatePsState(msg){
+  document.getElementById('pseudoState').innerHTML='<div class="pt">📊 Trạng thái</div><p style="white-space:pre-line">'+msg+'</p>';
+}
+
+// ==================== Benchmark ====================
+function runBenchmark(){
+  const log=document.getElementById('benchLog');
+  log.innerHTML='<span class="log-e info">━━━ Benchmark ━━━</span>';
+  const sizes=[100,1000,10000,50000,200000];
+  sizes.forEach(sz=>{
+    const a=Array.from({length:sz},()=>Math.floor(Math.random()*1e9));
+    const k=Math.floor(Math.random()*1e6);
+    const t0=performance.now();
+    a.sort((x,y)=>x-y);
+    let ans=0,mn=a[0];
+    for(let i=1;i<sz;i++){
+      if(a[i]-mn>k){ans++;mn=a[i];}
+    }
+    ans++;
+    const dt=performance.now()-t0;
+    log.innerHTML+='<span class="log-e ok">N='+sz+', K='+k+': '+dt.toFixed(2)+'ms → '+ans+' nhóm</span>';
+  });
+}
+
+// ==================== Edge case tests ====================
+function testEdgeCases(){
+  const log=document.getElementById('benchLog');
+  log.innerHTML+='<span class="log-e info">━━━ Edge Case Tests ━━━</span>';
+
+  function solve(arr,k){
+    const a=[...arr].sort((x,y)=>x-y);
+    let ans=0,mn=a[0];
+    for(let i=1;i<a.length;i++){
+      if(a[i]-mn>k){ans++;mn=a[i];}
+    }
+    return ans+1;
+  }
+
+  const cases=[
+    {a:[10,2,4,12,3,20,11],k:3,expected:3,desc:'Ví dụ 1'},
+    {a:[1,1,2,2],k:0,expected:2,desc:'K=0, giá trị trùng'},
+    {a:[5],k:10,expected:1,desc:'N=1'},
+    {a:[1,2,3,4,5],k:100,expected:1,desc:'K rất lớn → 1 nhóm'},
+    {a:[1,2,3,4,5],k:0,expected:5,desc:'K=0, giá trị khác nhau'},
+    {a:[1,1,1,1],k:0,expected:1,desc:'Tất cả bằng nhau, K=0'},
+    {a:[1,5,9,13,17],k:3,expected:5,desc:'Cách đều, mỗi nhóm 1'},
+    {a:[1,2,3,5,6,7,10,11],k:2,expected:3,desc:'3 cụm'},
+  ];
+
+  cases.forEach(tc=>{
+    const ans=solve(tc.a,tc.k);
+    const ok=ans===tc.expected;
+    log.innerHTML+='<span class="log-e '+(ok?'ok':'fail')+'">'+(ok?'✅':'❌')+' ['+tc.a.join(',')+'] K='+tc.k+' → '+ans+(ok?'':' (expected '+tc.expected+')')+' | '+tc.desc+'</span>';
+  });
+}
+
+// ==================== Test multiple K values ====================
+function testCustom(){
+  const arr=parseArr();
+  if(arr.length===0)return;
+  const log=document.getElementById('benchLog');
+  log.innerHTML+='<span class="log-e info">━━━ Thử nhiều K cho ['+arr.join(',')+'] ━━━</span>';
+
+  function solve(arr,k){
+    const a=[...arr].sort((x,y)=>x-y);
+    let ans=0,mn=a[0];
+    for(let i=1;i<a.length;i++){
+      if(a[i]-mn>k){ans++;mn=a[i];}
+    }
+    return ans+1;
+  }
+
+  const sorted=[...arr].sort((a,b)=>a-b);
+  const maxRange=sorted[sorted.length-1]-sorted[0];
+  const kValues=[0,1,2,3,5,10,maxRange,maxRange+1];
+  const unique=[...new Set(kValues)].sort((a,b)=>a-b);
+
+  unique.forEach(k=>{
+    const ans=solve(arr,k);
+    log.innerHTML+='<span class="log-e info">K='+k+' → '+ans+' nhóm'+(ans===1?' (1 nhóm = tất cả vào 1)':'')+'</span>';
+  });
+}
+
+// ==================== Solution Markdown ====================
+const solMd=`# Chia Nhóm Đồng Đều — Greedy Sort + Quét tuyến tính
+
+## Đề bài
+Cho \`N\` học viên với trình độ \`a[i]\`. Chia tất cả thành **ít nhóm nhất** sao cho mỗi nhóm: \`max - min ≤ K\`.
+
+**Giới hạn:** \`N ≤ 200,000\`, \`0 ≤ K ≤ 10⁹\`
+
+## Nhận xét mấu chốt
+
+> 👨‍🏫 "Thứ tự ban đầu không quan trọng → sort! Sau sort, mỗi nhóm = đoạn liên tiếp."
+
+Chứng minh: nếu nhóm chứa a[i] và a[j] nhưng bỏ qua a[k] (i < k < j), thì a[i] ≤ a[k] ≤ a[j] → thêm a[k] vào, max-min không đổi.
+
+## Thuật toán
+
+\`\`\`
+sort(a)
+ans = 0, minValue = a[0]
+for i = 0 to n-1:
+    if a[i] - minValue > k:
+        ans++
+        minValue = a[i]
+return ans + 1
+\`\`\`
+
+## Trace minh họa
+
+\`\`\`
+N=7, K=3: [10,2,4,12,3,20,11]
+Sau sort: [2, 3, 4, 10, 11, 12, 20]
+
+i=0: 2-2=0   ≤ 3 → nhóm 1: {2}
+i=1: 3-2=1   ≤ 3 → nhóm 1: {2,3}
+i=2: 4-2=2   ≤ 3 → nhóm 1: {2,3,4}
+i=3: 10-2=8  > 3 → MỞ MỚI! nhóm 2: {10}
+i=4: 11-10=1 ≤ 3 → nhóm 2: {10,11}
+i=5: 12-10=2 ≤ 3 → nhóm 2: {10,11,12}
+i=6: 20-10=10 > 3 → MỞ MỚI! nhóm 3: {20}
+
+Đáp án = 2 + 1 = 3
+\`\`\`
+
+## Code (C++)
+
+\`\`\`cpp
+#include <bits/stdc++.h>
+using namespace std;
+int main(){
+    int t; cin >> t;
+    while(t--){
+        int n, k; cin >> n >> k;
+        vector<int> a(n);
+        for(auto &x : a) cin >> x;
+        sort(a.begin(), a.end());
+        int ans = 1, mn = a[0];
+        for(int i = 1; i < n; i++){
+            if(a[i] - mn > k){ ans++; mn = a[i]; }
+        }
+        cout << ans << '\\n';
+    }
+}
+\`\`\`
+
+## Độ phức tạp
+**O(N log N)** — nút cổ chai ở sort. Quét tham lam chỉ O(N).
+
+## Bài học
+- **Mẫu "Sort + Greedy Partition"**: Chia nhóm theo range → sort trước, chia đoạn liên tiếp
+- **Kéo dài tối đa**: Muốn ít nhóm → mỗi nhóm lớn nhất có thể
+- **Đừng quên +1**: Nhóm cuối không trigger \`ans++\`
+- **Simplify**: Sau sort, max luôn = a[i], chỉ cần track min
+`;
+
+// ==================== Init ====================
+window.onload=function(){
+  drawProblem();
+  drawSortProof();
+  drawComplexity();
+
+  if(typeof marked!=='undefined'){
+    marked.setOptions({breaks:true,gfm:true});
+    document.getElementById('solContent').innerHTML=marked.parse(solMd);
+    if(typeof hljs!=='undefined')document.querySelectorAll('.sol pre code').forEach(b=>hljs.highlightElement(b));
+  }
+};
+</script>
+</body>
+</html>
